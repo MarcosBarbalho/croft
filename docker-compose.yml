@@ -1,0 +1,49 @@
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: blog-api
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "${API_PORT:-3333}:3333"
+    env_file:
+      - .env
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+      - sqlite_data:/app/data
+      - uploads_data:/app/uploads
+    networks:
+      - croft
+    command: npm run dev
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: blog-web
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    env_file:
+      - .env
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - croft
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  sqlite_data:
+  uploads_data:
+
+networks:
+  croft:
+    name: croft
+    driver: bridge
