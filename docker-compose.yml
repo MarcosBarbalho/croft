@@ -87,15 +87,6 @@ services:
              || aws --endpoint-url http://s3:8333 s3 mb s3://$${S3_BUCKET}; do sleep 2; done"
     restart: "no"
 
-  playwright:
-    # Servidor Playwright para os browser tests (Pest 4). Sobe só com o profile "browser".
-    # A integração com o Pest será validada quando configurarmos os testes E2E.
-    image: mcr.microsoft.com/playwright:v1.57.0-noble
-    profiles: ["browser"]
-    command: npx -y playwright@1.57.0 run-server --port 3000 --host 0.0.0.0
-    ipc: host
-    depends_on:
-      - app
 
 volumes:
   mysql-data:

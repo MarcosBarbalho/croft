@@ -85,5 +85,5 @@ vitest: ## Testes JS (make vitest c="--watch")
 vitest-coverage: ## Testes JS com cobertura mínima de 90%
 	$(NODE) npm run test:coverage
 
-browser: ## Sobe o Playwright para browser tests
-	$(DC) --profile browser up -d playwright
+browser: ## Browser tests (Pest + Playwright) — make browser c="--filter=Home"
+	$(APP) ./vendor/bin/pest tests/Browser $(c)

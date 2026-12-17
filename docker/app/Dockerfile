@@ -25,6 +25,22 @@ RUN apt-get update \
         sockets \
         pcov
 
+# Node (mesma major do serviço `node`), usado pelos browser tests do Pest
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+# Playwright + Chromium para os browser tests do Pest.
+# A versão DEVE ser a mesma de "playwright" no package.json.
+# Fixada em 1.59.1 (versão do pest-plugin-browser 4.3.1): a partir de alguma versão
+# posterior, `playwright run-server` encerra quando o stdin fecha, e o Pest o inicia
+# com stdin fechado. Só atualizar junto com o plugin e rodando `make browser`.
+ARG PLAYWRIGHT_VERSION=1.59.1
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npx -y "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /root/.npm
+
 # Apache: document root em /public, .htaccess habilitado (como no LiteSpeed da Hostinger)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 COPY docker/app/apache.conf /etc/apache2/sites-available/000-default.conf
