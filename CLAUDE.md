@@ -16,13 +16,14 @@
 ## Papéis
 - **Dono** (cliente) e **Suporte** (desenvolvedor). Primeiro usuário criado por comando; sem cadastro público. Policies desde o início.
 - Log de auditoria de todas as edições.
+- Decisões (passo 2): papéis como enum `Role` (`Owner`, `Support`) em coluna `role` no `users` (sem spatie/laravel-permission); só o Suporte gerencia usuários, o Dono edita o próprio perfil; auditoria com `spatie/laravel-activitylog`, visível só para o Suporte; MFA obrigatório para o Suporte e opcional para o Dono; registro de pedidos de suporte fica para depois do passo 7.
 
 ## Stack
 - PHP 8.3 + **Laravel 13** (mesma versão de PHP local e no hPanel).
 - **MySQL** (incluso na Hostinger).
 - Site público: **Blade** + CSS próprio com variáveis (tokens de cor/fonte/espaçamento) + **Alpine.js**. JS mínimo.
 - Assets: **Vite apenas no build** (sem Node em produção).
-- Admin: **Filament 5** (decisão pendente de confirmação — perguntar antes de implementar o painel).
+- Admin: **Filament 5** (confirmado), tema padrão (sem Tailwind no projeto), painel em `/admin`.
 - Conteúdo editável: `spatie/laravel-settings`. Mídia: `spatie/laravel-medialibrary` (GD/Imagick, sem sharp).
 - Filas: driver `database`. Cache/sessão: `file` ou `database`. Sem Redis, sem processos persistentes.
 - Email: SMTP externo (Brevo ou Resend).
@@ -75,6 +76,8 @@ Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip,
 
 ## Convenções de trabalho
 - Responder em português, de forma concisa e prática.
+- **Código em inglês**: classes, métodos, variáveis, colunas, enums e mensagens de commit. Comentários podem ser em português. Português só em último caso e nos textos que o usuário vê ao usar o site/painel (via arquivos de tradução em `lang/pt_BR`).
+- **Rotas**: painel admin e API em inglês (ex.: `/admin`); só as URLs do site público podem ser em português (ex.: `/contato`, `/sobre`). Nomes de rotas (`->name()`) sempre em inglês.
 - Se um pedido não estiver claro, **confirmar antes de alterar código**.
 - **PHP, Composer e Artisan rodam só dentro do container `app`** (não há PHP no host). Usar os atalhos do Makefile (`make artisan c="..."`, `make composer c="..."`, `make test`) ou `docker compose exec -u www-data app ...`. Isso prevalece sobre as instruções do Boost abaixo que sugerem rodar `php artisan` direto.
 - **Pedir permissão ao usuário antes de executar comandos** (build, testes, migrations, instalações etc.).
