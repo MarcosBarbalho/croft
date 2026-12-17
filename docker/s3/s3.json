@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "croft",
+      "credentials": [
+        {
+          "accessKey": "croft",
+          "secretKey": "croft-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

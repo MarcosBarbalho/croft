@@ -1,0 +1,102 @@
+# Ambiente de desenvolvimento.
+# Variáveis DB_* vêm do .env do Laravel (o Compose lê o .env da raiz automaticamente).
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: croft-app:dev
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      s3:
+        condition: service_started
+
+  mysql:
+    # Provisório: ajustar para a mesma versão da Hostinger (ver hPanel).
+    image: ${DB_IMAGE:-mariadb:11.4}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: ${DB_DATABASE:-croft}
+      MARIADB_USER: ${DB_USERNAME:-croft}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${DB_FORWARD_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  node:
+    image: node:24-alpine
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "${VITE_PORT:-5173}:5173"
+    # Só sobe o Vite quando o projeto já tiver package.json
+    command: >
+      sh -c "if [ -f package.json ]; then npm install && npm run dev -- --host 0.0.0.0;
+             else echo 'package.json ausente; aguardando.'; sleep infinity; fi"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+
+  s3:
+    # Simula o Cloudflare R2 (API S3) com SeaweedFS.
+    # Endpoint para o Laravel: http://s3:8333 (de fora do Docker: http://localhost:8333)
+    # Credenciais de dev em docker/s3/s3.json
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    ports:
+      - "${S3_FORWARD_PORT:-8333}:8333"
+    volumes:
+      - s3-data:/data
+      - ./docker/s3/s3.json:/etc/seaweedfs/s3.json:ro
+
+  s3-setup:
+    # Cria o bucket de backup (tenta até o S3 responder) e encerra
+    image: amazon/aws-cli:latest
+    depends_on:
+      - s3
+    environment:
+      AWS_ACCESS_KEY_ID: croft
+      AWS_SECRET_ACCESS_KEY: croft-secret
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-croft-backup}
+    entrypoint: >
+      sh -c "until aws --endpoint-url http://s3:8333 s3api head-bucket --bucket $${S3_BUCKET} 2>/dev/null
+             || aws --endpoint-url http://s3:8333 s3 mb s3://$${S3_BUCKET}; do sleep 2; done"
+    restart: "no"
+
+  playwright:
+    # Servidor Playwright para os browser tests (Pest 4). Sobe só com o profile "browser".
+    # A integração com o Pest será validada quando configurarmos os testes E2E.
+    image: mcr.microsoft.com/playwright:v1.57.0-noble
+    profiles: ["browser"]
+    command: npx -y playwright@1.57.0 run-server --port 3000 --host 0.0.0.0
+    ipc: host
+    depends_on:
+      - app
+
+volumes:
+  mysql-data:
+  s3-data:
