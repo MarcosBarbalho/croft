@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\Role;
 use App\Models\User;
 
 it('redirects guests from the panel to the login page', function (): void {
@@ -11,8 +10,26 @@ it('renders the panel login page', function (): void {
     $this->get('/admin/login')->assertOk();
 });
 
-it('lets every role open the panel dashboard', function (Role $role): void {
-    $user = User::factory()->state(['role' => $role])->create();
+it('renders the password reset request page', function (): void {
+    $this->get('/admin/password-reset/request')->assertOk();
+});
 
-    $this->actingAs($user)->get('/admin')->assertOk();
-})->with(Role::cases());
+it('lets the owner open the panel without multi-factor authentication', function (): void {
+    $this->actingAs(User::factory()->owner()->create())->get('/admin')->assertOk();
+});
+
+it('renders the profile page', function (): void {
+    $this->actingAs(User::factory()->owner()->create())->get('/admin/profile')->assertOk();
+});
+
+it('forces support without multi-factor authentication to set it up', function (): void {
+    $this->actingAs(User::factory()->support()->create())
+        ->get('/admin')
+        ->assertRedirect('/admin/multi-factor-authentication/set-up');
+});
+
+it('lets support with multi-factor authentication open the panel', function (): void {
+    $this->actingAs(User::factory()->support()->withMultiFactorAuthentication()->create())
+        ->get('/admin')
+        ->assertOk();
+});
