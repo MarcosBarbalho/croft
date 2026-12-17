@@ -4,4 +4,5 @@ arch('php')->preset()->php();
 
 arch('security')->preset()->security();
 
-arch('laravel')->preset()->laravel();
+// Filament panel providers follow Filament's "*PanelProvider" naming convention.
+arch('laravel')->preset()->laravel()->ignoring('App\Providers\Filament');
