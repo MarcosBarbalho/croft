@@ -7,7 +7,7 @@ NODE     := $(DC) run --rm --no-deps node
 
 .DEFAULT_GOAL := help
 .PHONY: help build up down restart ps logs shell laravel install composer artisan npm \
-        migrate fresh test coverage mutate stan pint lint vitest browser
+        migrate fresh test coverage mutate stan pint lint vitest vitest-coverage browser
 
 help: ## Lista os comandos
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -79,8 +79,11 @@ lint: ## Verifica formatação + análise estática
 	$(APP) ./vendor/bin/pint --test
 	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G
 
-vitest: ## Testes JS
-	$(NODE) npx vitest run $(c)
+vitest: ## Testes JS (make vitest c="--watch")
+	$(NODE) npm run test -- $(c)
+
+vitest-coverage: ## Testes JS com cobertura mínima de 90%
+	$(NODE) npm run test:coverage
 
 browser: ## Sobe o Playwright para browser tests
 	$(DC) --profile browser up -d playwright
