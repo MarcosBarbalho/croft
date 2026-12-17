@@ -66,8 +66,8 @@ test: ## Testes Pest (make test c="--filter=Post")
 coverage: ## Testes com cobertura mínima de 90%
 	$(APP) ./vendor/bin/pest --coverage --min=90
 
-mutate: ## Mutation testing
-	$(APP) ./vendor/bin/pest --mutate $(c)
+mutate: ## Mutation testing (make mutate c="--class=App\\Models\\User")
+	$(APP) ./vendor/bin/pest --mutate --everything --covered-only --parallel $(c)
 
 stan: ## Larastan
 	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G
