@@ -52,7 +52,9 @@ SEO: meta tags, Open Graph, sitemap.xml, RSS, Schema.org.
 - Bucket na conta Cloudflare do cliente; token restrito ao bucket. Teste de restauração periódico.
 
 ## Ambiente de desenvolvimento (Docker)
-Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip, exif, PCOV), `mysql` (mesma versão da Hostinger), `node` (Vite dev), `mailpit`, `s3` (SeaweedFS, simula o R2; MinIO descartado por ter parado de publicar imagens) + `s3-setup` (cria o bucket), `playwright`. Atalhos via Makefile (`make up`, `make test`, `make coverage`).
+Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip, exif, sockets, PCOV; inclui Node + Playwright/Chromium para os browser tests), `mysql` (mesma versão da Hostinger), `node` (Vite dev), `mailpit`, `s3` (SeaweedFS, simula o R2; MinIO descartado por ter parado de publicar imagens) + `s3-setup` (cria o bucket). Atalhos via Makefile (`make up`, `make test`, `make coverage`, `make browser`).
+- Playwright roda **dentro do `app`**: o pest-plugin-browser inicia o Playwright localmente e serve o Laravel em `127.0.0.1` no próprio processo, então um container separado não funciona.
+- Playwright fixado em **1.59.1** (versão do pest-plugin-browser 4.3.1) no `package.json` e no `Dockerfile` (`PLAYWRIGHT_VERSION`). Versões mais novas encerram o `run-server` quando o stdin fecha e quebram o Pest. Atualizar só junto com o plugin.
 
 ## Testes (cobertura ampla, front e back)
 - **Pest**: unitários, feature (rotas públicas, formulários, autorização, Filament via helpers Livewire, backup contra o S3 local (SeaweedFS), agendamentos com time travel) e `arch()`.
