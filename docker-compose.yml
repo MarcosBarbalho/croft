@@ -55,7 +55,7 @@ services:
              else echo 'package.json ausente; aguardando.'; sleep infinity; fi"
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.30.2
     ports:
       - "${MAILPIT_UI_PORT:-8025}:8025"
       - "${MAILPIT_SMTP_PORT:-1025}:1025"
@@ -64,7 +64,7 @@ services:
     # Simula o Cloudflare R2 (API S3) com SeaweedFS.
     # Endpoint para o Laravel: http://s3:8333 (de fora do Docker: http://localhost:8333)
     # Credenciais de dev em docker/s3/s3.json
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:4.58
     command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
     ports:
       - "${S3_FORWARD_PORT:-8333}:8333"
@@ -74,7 +74,7 @@ services:
 
   s3-setup:
     # Cria o bucket de backup (tenta até o S3 responder) e encerra
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:2.44.2
     depends_on:
       - s3
     environment:
