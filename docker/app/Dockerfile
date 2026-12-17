@@ -22,6 +22,7 @@ RUN apt-get update \
         bcmath \
         opcache \
         pcntl \
+        sockets \
         pcov
 
 # Apache: document root em /public, .htaccess habilitado (como no LiteSpeed da Hostinger)
