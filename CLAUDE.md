@@ -52,10 +52,10 @@ SEO: meta tags, Open Graph, sitemap.xml, RSS, Schema.org.
 - Bucket na conta Cloudflare do cliente; token restrito ao bucket. Teste de restauração periódico.
 
 ## Ambiente de desenvolvimento (Docker)
-Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip, exif, PCOV), `mysql` (mesma versão da Hostinger), `node` (Vite dev), `mailpit`, `minio` (simula o R2), `playwright`. Atalhos via Makefile (`make up`, `make test`, `make coverage`).
+Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip, exif, PCOV), `mysql` (mesma versão da Hostinger), `node` (Vite dev), `mailpit`, `s3` (SeaweedFS, simula o R2; MinIO descartado por ter parado de publicar imagens) + `s3-setup` (cria o bucket), `playwright`. Atalhos via Makefile (`make up`, `make test`, `make coverage`).
 
 ## Testes (cobertura ampla, front e back)
-- **Pest**: unitários, feature (rotas públicas, formulários, autorização, Filament via helpers Livewire, backup contra MinIO, agendamentos com time travel) e `arch()`.
+- **Pest**: unitários, feature (rotas públicas, formulários, autorização, Filament via helpers Livewire, backup contra o S3 local (SeaweedFS), agendamentos com time travel) e `arch()`.
 - Larastan (nível alto), Pint, **mutation testing** (`pest --mutate`) nas partes críticas.
 - **Vitest + jsdom** para componentes Alpine/JS.
 - **Pest 4 browser tests** (Playwright): fluxos E2E (visitante e admin, desktop e mobile), `assertNoSmoke()` em todas as rotas, `assertScreenshotMatches()` para regressão visual, axe-core para acessibilidade.
