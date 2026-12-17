@@ -38,6 +38,9 @@ RUN groupmod -o -g "${GID}" www-data \
     && usermod -o -u "${UID}" -g www-data www-data \
     && chown -R www-data:www-data /var/www
 
+# Diretório do projeto como seguro para o git (bind mount com dono do host)
+RUN git config --system --add safe.directory /var/www/html
+
 ENV COMPOSER_HOME=/tmp/composer
 
 WORKDIR /var/www/html

@@ -2,7 +2,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 DC       := docker compose
-APP      := $(DC) exec app
+APP      := $(DC) exec -u www-data app
 NODE     := $(DC) run --rm --no-deps node
 
 .DEFAULT_GOAL := help
@@ -35,7 +35,7 @@ shell: ## Shell no container app
 
 ## --- Projeto ---
 laravel: ## Cria o projeto Laravel 13 na raiz (só uma vez; não sobrescreve arquivos existentes)
-	$(DC) run --rm --no-deps app sh -c '\
+	$(DC) run --rm --no-deps -u www-data app sh -c '\
 		composer create-project laravel/laravel /tmp/laravel "^13.0" --no-interaction \
 		&& cp -rn /tmp/laravel/. /var/www/html/ \
 		&& rm -rf /tmp/laravel'
