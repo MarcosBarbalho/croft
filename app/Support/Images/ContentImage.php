@@ -2,6 +2,7 @@
 
 namespace App\Support\Images;
 
+use App\Models\StoredImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -20,7 +21,15 @@ class ContentImage
 
     private const int MAX_SIZE = 1600;
 
+    /**
+     * Um arquivo idêntico a outro já enviado reaproveita o WebP existente.
+     */
     public function store(UploadedFile $file): string
+    {
+        return StoredImage::reuseOrStore(self::DIRECTORY, self::DISK, $file, $this->process(...));
+    }
+
+    private function process(UploadedFile $file): string
     {
         $temporaryPath = sys_get_temp_dir().'/'.Str::uuid().'.webp';
 

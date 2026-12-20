@@ -3,6 +3,7 @@
 namespace App\Support\Images;
 
 use App\Enums\FocalPoint;
+use App\Models\StoredImage;
 use App\Support\Value;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +31,15 @@ class SectionImage
 
     private const string PATTERN = '#^'.self::DIRECTORY.'/([0-9a-f-]{36})-(\d+)\.webp$#';
 
+    /**
+     * Um arquivo idêntico a outro já enviado reaproveita os WebP existentes.
+     */
     public function store(UploadedFile $file): string
+    {
+        return StoredImage::reuseOrStore(self::DIRECTORY, self::DISK, $file, $this->process(...));
+    }
+
+    private function process(UploadedFile $file): string
     {
         $uuid = (string) Str::uuid();
         $main = $this->convert($file->getRealPath(), self::MAX_WIDTH);
