@@ -27,10 +27,23 @@ return [
 
     'pages' => [
         'projects' => ['title' => 'Projetos', 'lead' => 'Uma seleção de projetos residenciais, comerciais e de interiores.'],
-        'blog' => ['title' => 'Blog', 'lead' => 'Ideias, referências e bastidores dos projetos.'],
+        'blog' => [
+            'title' => 'Blog',
+            'lead' => 'Ideias, referências e bastidores dos projetos.',
+            'tag_title' => 'Posts sobre :tag',
+            'empty' => 'Nenhum post publicado ainda.',
+            'back' => 'Voltar para o blog',
+        ],
         'about' => ['title' => 'Sobre', 'lead' => 'Quem está por trás dos projetos.'],
         'contact' => ['title' => 'Contato', 'lead' => 'Conte sobre o seu projeto.'],
         'privacy' => ['title' => 'Política de privacidade', 'lead' => 'Como tratamos os seus dados pessoais.'],
+    ],
+
+    'pagination' => [
+        'label' => 'Paginação',
+        'previous' => 'Anteriores',
+        'next' => 'Próximos',
+        'status' => 'Página :current de :last',
     ],
 
     'errors' => [

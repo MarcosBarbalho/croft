@@ -27,10 +27,23 @@ return [
 
     'pages' => [
         'projects' => ['title' => 'Projects', 'lead' => 'A selection of residential, commercial and interior projects.'],
-        'blog' => ['title' => 'Blog', 'lead' => 'Ideas, references and behind the scenes.'],
+        'blog' => [
+            'title' => 'Blog',
+            'lead' => 'Ideas, references and behind the scenes.',
+            'tag_title' => 'Posts about :tag',
+            'empty' => 'No posts published yet.',
+            'back' => 'Back to the blog',
+        ],
         'about' => ['title' => 'About', 'lead' => 'Who is behind the projects.'],
         'contact' => ['title' => 'Contact', 'lead' => 'Tell us about your project.'],
         'privacy' => ['title' => 'Privacy policy', 'lead' => 'How we handle your personal data.'],
+    ],
+
+    'pagination' => [
+        'label' => 'Pagination',
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'status' => 'Page :current of :last',
     ],
 
     'errors' => [

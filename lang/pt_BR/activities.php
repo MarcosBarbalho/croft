@@ -24,5 +24,6 @@ return [
         'login' => 'Login',
         'logout' => 'Logout',
         'login_failed' => 'Login com falha',
+        'tags_updated' => 'Tags alteradas',
     ],
 ];

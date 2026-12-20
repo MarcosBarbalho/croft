@@ -9,3 +9,5 @@
 @import './components/site-header.css';
 @import './components/site-footer.css';
 @import './components/page.css';
+@import './components/prose.css';
+@import './components/post.css';

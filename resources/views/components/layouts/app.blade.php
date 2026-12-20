@@ -1,6 +1,7 @@
 @props([
     'title' => null,
     'description' => null,
+    'noindex' => false,
 ])
 
 @php
@@ -18,6 +19,9 @@
         <title>{{ $fullTitle }}</title>
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ url()->current() }}">
+        @if ($noindex)
+            <meta name="robots" content="noindex, nofollow">
+        @endif
 
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $siteName }}">

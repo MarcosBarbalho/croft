@@ -7,9 +7,14 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    public const int PER_PAGE = 9;
+
     public function index(): View
     {
-        return view('pages.posts.index');
+        return view('pages.posts.index', [
+            'posts' => Post::published()->with('tags')->latest('published_at')->paginate(self::PER_PAGE),
+            'tag' => null,
+        ]);
     }
 
     /**
@@ -17,8 +22,8 @@ class PostController extends Controller
      */
     public function show(string $slug): View
     {
-        $post = Post::published()->where('slug', $slug)->firstOrFail();
+        $post = Post::published()->with('tags')->where('slug', $slug)->firstOrFail();
 
-        return view('pages.posts.show', ['post' => $post]);
+        return view('pages.posts.show', ['post' => $post, 'isPreview' => false]);
     }
 }

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\PostPreviewController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +16,8 @@ Route::get('/projetos', [ProjectController::class, 'index'])->name('projects.ind
 Route::get('/projetos/{slug}', [ProjectController::class, 'show'])->name('projects.show');
 
 Route::get('/blog', [PostController::class, 'index'])->name('posts.index');
+Route::get('/blog/tag/{slug}', [TagController::class, 'show'])->name('posts.tag');
+Route::get('/blog/preview/{post}', PostPreviewController::class)->middleware('signed')->name('posts.preview');
 Route::get('/blog/{slug}', [PostController::class, 'show'])->name('posts.show');
 
 Route::view('/sobre', 'pages.about')->name('about');

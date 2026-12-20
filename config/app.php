@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Site de um único país (Brasil, sem horário de verão): datas do painel e do
+    // agendamento de posts no horário de Brasília.
+    'timezone' => 'America/Sao_Paulo',
 
     /*
     |--------------------------------------------------------------------------
