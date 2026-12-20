@@ -8,10 +8,12 @@
 
 ## O que o cliente pode fazer no painel
 1. **Posts**: editor rico limitado (títulos, negrito, listas, links, citações, imagens com legenda), capa, resumo, tags, rascunho/publicado, agendamento, preview, slug e meta descrição editáveis.
-2. **Formulários**: construtor de campos (text, email, tel, textarea, select, checkbox; obrigatoriedade). Exibidos só em pontos fixos definidos no código (ex.: página Contato, onde o cliente escolhe qual formulário mostrar). Respostas listadas, notificação por email, exportação CSV, honeypot + rate limit + Turnstile.
-3. **Dados de contato** (configuração global): telefone, WhatsApp, email, endereço, horário, redes sociais, link "Área do cliente". Alimentam cabeçalho, rodapé, Contato e Schema.org.
-4. **Fotos da landing**: espaços de imagem fixos, com dimensões recomendadas, alt obrigatório, ponto focal, otimização automática (WebP, vários tamanhos).
-- Fora do escopo do cliente: criar páginas, mover/adicionar seções, trocar cores, fontes ou layout.
+2. **Formulários e triagem**: construtor de campos (text, email, tel, textarea, select, checkbox; obrigatoriedade). Exibidos só em pontos fixos definidos no código: a página Contato mostra o formulário de triagem escolhido pelo cliente, e todas as chamadas do site levam a ela. Cada envio notifica por **email e/ou Telegram** (bot do cliente: token + chat ID no painel, botão "Enviar teste"), via fila. Painel de triagem: dashboard (novos da semana, por status, por tipo, aguardando resposta), tabela de todas as respostas (filtros, busca, CSV, detalhe), status por resposta (Novo, Em contato, Qualificado, Descartado, Fechado) e anotações internas. Honeypot + rate limit + Turnstile.
+3. **Dados de contato** (configuração global): o site público mostra **só email e redes sociais** (sem telefone, WhatsApp ou endereço, inclusive no Schema.org). Link "Área do cliente". Alimentam cabeçalho, rodapé, Contato e Schema.org.
+4. **Conteúdo do site inteiro**: todos os textos, títulos, imagens, links, logo e redes sociais da home (carrossel, arquiteto, chamadas, Sobre etc.), cabeçalho, rodapé e páginas fixas são editáveis via settings. O cliente pode **mostrar ou esconder** seções da home, sem reordenar nem criar.
+5. **Fotos**: espaços de imagem fixos, com dimensões recomendadas, alt obrigatório, ponto focal, otimização automática (WebP, vários tamanhos).
+6. **Cores**: o cliente pode trocar **qualquer cor** do tema. O painel mostra uma prévia aproximada do site com as cores escolhidas antes de salvar; a legibilidade é responsabilidade de quem aprova (o painel pode avisar sobre contraste baixo, sem bloquear).
+- Fora do escopo do cliente: criar páginas, mover/adicionar/reordenar seções, trocar fontes ou layout.
 
 ## Papéis
 - **Dono** (cliente) e **Suporte** (desenvolvedor). Primeiro usuário criado por comando; sem cadastro público. Policies desde o início.
@@ -73,7 +75,8 @@ Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip,
 4. Esqueleto do site público (layout, tokens CSS, rotas vazias).
 5. **Primeiro deploy no staging** (pipeline completo).
 6. Backup no R2 + teste de restauração.
-7. Funcionalidades em iterações: posts → mídia → settings/landing → formulários → SEO.
+7. Funcionalidades em iterações: posts → mídia → settings do site inteiro (conteúdo e cores) → nova home → projetos → triagem (formulário, notificações email/Telegram, dashboard e tabela) → SEO.
+- Decisão (2026-12-20): home com carrossel em tela cheia e layout orgânico (prévia no canvas); `is_featured` sai de `Project` (a home destaca o projeto mais recente).
 - Decisão (2026-12-20): passos 5 (deploy no staging) e 6 (backup no R2) **adiados**; seguir direto para o passo 7, desenvolvendo só localmente. Retomar deploy/backup quando o cliente estiver pronto para publicar.
 
 ## Convenções de trabalho
