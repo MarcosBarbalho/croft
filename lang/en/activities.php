@@ -25,5 +25,8 @@ return [
         'logout' => 'Logout',
         'login_failed' => 'Failed login',
         'tags_updated' => 'Tags updated',
+        'draft_saved' => 'Draft saved',
+        'published' => 'Published',
+        'draft_discarded' => 'Draft discarded',
     ],
 ];

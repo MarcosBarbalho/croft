@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PagePreviewController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostPreviewController;
 use App\Http\Controllers\ProjectController;
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Route;
  * Páginas sem lógica ainda usam Route::view; ganham controller quando precisarem de dados.
  */
 Route::get('/', HomeController::class)->name('home');
+
+// Rascunho das páginas editáveis, via link assinado gerado no painel.
+Route::get('/preview/{page}', PagePreviewController::class)->middleware('signed')->name('pages.preview');
 
 // Páginas que o cliente pode desligar no painel (respondem 404 quando desligadas).
 Route::middleware(EnsurePageIsEnabled::class.':projects')->group(function (): void {
