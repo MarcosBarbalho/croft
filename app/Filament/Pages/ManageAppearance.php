@@ -13,6 +13,7 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -195,6 +196,25 @@ class ManageAppearance extends SettingsPage
         }
 
         $this->data['approve_colors'] = false;
+    }
+
+    /**
+     * Botão "Remover" do histórico. A combinação padrão e a que está no ar ficam.
+     */
+    #[Exposed]
+    public function removePalette(int $index): void
+    {
+        $history = app(ColorHistorySettings::class);
+
+        if (! $history->remove($index, app(AppearanceSettings::class)->colors())) {
+            Notification::make()->title(__('settings.appearance.history_protected'))->warning()->send();
+
+            return;
+        }
+
+        $history->save();
+
+        Notification::make()->title(__('settings.appearance.history_removed'))->success()->send();
     }
 
     /**

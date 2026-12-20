@@ -82,6 +82,27 @@ it('moves a reused palette to the top of the history instead of duplicating it',
         ->and($history->palettes[0]['colors'])->toBe($colors);
 });
 
+it('removes palettes from the history but keeps the default and the live one', function (): void {
+    $default = app(AppearanceSettings::class)->colors();
+    $orange = [...$default, 'color_accent' => '#ff6600'];
+    $green = [...$default, 'color_accent' => '#00aa55'];
+
+    // Laranja no ar; histórico: laranja, verde, padrão.
+    app(AppearanceSettings::class)->fill($orange)->save();
+    $history = app(ColorHistorySettings::class);
+    $history->record($green);
+    $history->record($orange);
+    $history->save();
+
+    $component = Livewire::test(ManageAppearance::class);
+
+    $component->call('removePalette', 0)->assertNotified(__('settings.appearance.history_protected'));
+    $component->call('removePalette', 2)->assertNotified(__('settings.appearance.history_protected'));
+    $component->call('removePalette', 1)->assertNotified(__('settings.appearance.history_removed'));
+
+    expect(array_column($history->refresh()->palettes, 'colors'))->toBe([$orange, $default]);
+});
+
 it('offers presets that all pass the minimum contrast', function (ThemePreset $preset): void {
     expect(ManageAppearance::contrastWarnings($preset->colors()))->toBe([]);
 })->with(ThemePreset::cases());

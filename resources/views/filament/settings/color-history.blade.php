@@ -3,6 +3,7 @@
     @forelse ($palettes as $index => $palette)
         @php
             $isLive = $palette['colors'] === $liveColors;
+            $isDefault = \App\Settings\ColorHistorySettings::isDefault($palette['colors']);
             $isInForm = $palette['colors'] === $formColors;
             $savedAt = \Illuminate\Support\Carbon::parse($palette['saved_at'])->timezone(config('app.timezone'));
         @endphp
@@ -24,6 +25,10 @@
                 <span style="opacity: .7; font-size: .75rem">{{ $savedAt->format('d/m/Y H:i') }}</span>
             </span>
 
+            @if ($isDefault)
+                <x-filament::badge color="gray" size="sm">{{ __('settings.appearance.history_default') }}</x-filament::badge>
+            @endif
+
             @if ($isLive)
                 <x-filament::badge color="success" size="sm">{{ __('settings.appearance.history_live') }}</x-filament::badge>
             @endif
@@ -32,6 +37,19 @@
                 <x-filament::button size="sm" color="gray" wire:click="usePalette({{ $index }})">
                     {{ __('settings.appearance.history_use') }}
                 </x-filament::button>
+            @endunless
+
+            {{-- A padrão e a que está no ar não saem do histórico. --}}
+            @unless ($isLive || $isDefault)
+                <x-filament::icon-button
+                    icon="heroicon-o-trash"
+                    color="danger"
+                    size="sm"
+                    :label="__('settings.appearance.history_remove')"
+                    :tooltip="__('settings.appearance.history_remove')"
+                    wire:click="removePalette({{ $index }})"
+                    wire:confirm="{{ __('settings.appearance.history_remove_confirm') }}"
+                />
             @endunless
         </div>
     @empty
