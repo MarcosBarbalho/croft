@@ -2,7 +2,8 @@
 @inject('layout', 'App\Settings\LayoutSettings')
 @inject('appearance', 'App\Settings\AppearanceSettings')
 
-<header class="site-header">
+{{-- "is-scrolled": usado no cabeçalho transparente (sobre a foto) para ganhar fundo ao rolar. --}}
+<header class="site-header" x-data="{ scrolled: false }" x-init="scrolled = scrollY > 24" @scroll.window.throttle.100ms="scrolled = scrollY > 24" :class="{ 'is-scrolled': scrolled }">
     <div class="container site-header__inner">
         <a class="site-header__brand" href="{{ route('home') }}">
             @if ($appearance->logo)

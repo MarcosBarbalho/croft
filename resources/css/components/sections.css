@@ -2,14 +2,24 @@
 
 /* Cabeçalho transparente sobre o carrossel. */
 .site--overlay-header .site-header {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
     border-bottom-color: transparent;
+    transition: border-color var(--transition-base);
 
     &::before {
+        transition: background-color var(--transition-base), backdrop-filter var(--transition-base);
+    }
+
+    /* No topo, sobre a foto: sem fundo. Ao rolar, volta o fundo desfocado. */
+    &:not(.is-scrolled)::before {
         background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+    }
+
+    &.is-scrolled {
+        border-bottom-color: var(--color-border);
     }
 
     &:has(.site-nav__menu.is-open)::before {
