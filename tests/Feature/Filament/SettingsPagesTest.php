@@ -1,0 +1,91 @@
+<?php
+
+use App\Filament\Pages\ManageAppearance;
+use App\Filament\Pages\ManageContact;
+use App\Filament\Pages\ManageLayout;
+use App\Models\User;
+use App\Settings\AppearanceSettings;
+use App\Settings\ContactSettings;
+use App\Settings\LayoutSettings;
+use Filament\Forms\Components\Repeater;
+use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
+
+beforeEach(function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+});
+
+it('opens every settings page', function (string $url): void {
+    $this->get($url)->assertOk();
+})->with(['/admin/site/appearance', '/admin/site/contact', '/admin/site/layout']);
+
+it('saves the site name without approval when the colors do not change', function (): void {
+    Livewire::test(ManageAppearance::class)
+        ->fillForm(['site_name' => 'Ateliê Croft'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(AppearanceSettings::class)->refresh()->site_name)->toBe('Ateliê Croft');
+});
+
+it('requires approving the preview to change colors', function (): void {
+    Livewire::test(ManageAppearance::class)
+        ->fillForm(['color_accent' => '#ff6600'])
+        ->call('save')
+        ->assertHasFormErrors(['approve_colors' => 'accepted']);
+
+    expect(app(AppearanceSettings::class)->refresh()->color_accent)->not->toBe('#ff6600');
+
+    Livewire::test(ManageAppearance::class)
+        ->fillForm(['color_accent' => '#ff6600', 'approve_colors' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(AppearanceSettings::class)->refresh()->color_accent)->toBe('#ff6600')
+        ->and(Activity::where('description', 'settings.appearance')->sole()->properties['attributes'])
+        ->toBe(['color_accent' => '#ff6600']);
+});
+
+it('warns about low contrast without blocking', function (): void {
+    $colors = array_combine(AppearanceSettings::colorFields(), array_fill(0, 7, '#777777'));
+
+    expect(ManageAppearance::contrastWarnings($colors))->toHaveCount(6);
+});
+
+it('saves the social links list', function (): void {
+    Repeater::fake();
+
+    Livewire::test(ManageContact::class)
+        ->fillForm([
+            'email' => 'contato@example.com',
+            'social_links' => [
+                ['network' => 'instagram', 'url' => 'https://instagram.com/croft', 'label' => null, 'visible' => true],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(ContactSettings::class)->refresh()->visibleSocialLinks())->toHaveCount(1);
+});
+
+it('rejects a social link that is not http', function (): void {
+    Repeater::fake();
+
+    Livewire::test(ManageContact::class)
+        ->fillForm([
+            'social_links' => [
+                ['network' => 'other', 'url' => 'javascript:alert(1)', 'visible' => true],
+            ],
+        ])
+        ->call('save')
+        ->assertHasFormErrors();
+});
+
+it('turns pages off from the panel', function (): void {
+    Livewire::test(ManageLayout::class)
+        ->fillForm(['blog_enabled' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(LayoutSettings::class)->refresh()->isEnabled('blog'))->toBeFalse();
+});

@@ -4,8 +4,10 @@
     'noindex' => false,
 ])
 
+@inject('appearance', 'App\Settings\AppearanceSettings')
+
 @php
-    $siteName = config('app.name');
+    $siteName = $appearance->site_name;
     $fullTitle = $title ? "{$title} — {$siteName}" : $siteName;
     $description ??= __('site.meta.default_description');
 @endphp
@@ -33,8 +35,15 @@
 
         {{ $head ?? '' }}
 
+        @if ($appearance->favicon)
+            <link rel="icon" href="{{ Storage::disk('public')->url($appearance->favicon) }}">
+        @endif
+
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        {{-- Cores do painel: depois do CSS, sobrepõem os tokens padrão. Só hexadecimais chegam aqui. --}}
+        <style>{!! $appearance->cssDeclaration() !!}</style>
     </head>
     <body>
         <a class="skip-link" href="#main">{{ __('site.skip_to_content') }}</a>

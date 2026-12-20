@@ -1,17 +1,16 @@
-@php
-    // Itens fixos da navegação (estrutura definida no código). "Contato" vira botão no desktop.
-    $items = [
-        ['route' => 'home', 'active' => 'home', 'label' => __('site.nav.home')],
-        ['route' => 'projects.index', 'active' => 'projects.*', 'label' => __('site.nav.projects')],
-        ['route' => 'posts.index', 'active' => 'posts.*', 'label' => __('site.nav.blog')],
-        ['route' => 'about', 'active' => 'about', 'label' => __('site.nav.about')],
-        ['route' => 'contact', 'active' => 'contact', 'label' => __('site.nav.contact'), 'cta' => true],
-    ];
-@endphp
+{{-- Itens do menu: ordem fixa no código, nomes e páginas ligadas vêm do painel. --}}
+@inject('layout', 'App\Settings\LayoutSettings')
+@inject('appearance', 'App\Settings\AppearanceSettings')
 
 <header class="site-header">
     <div class="container site-header__inner">
-        <a class="site-header__brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
+        <a class="site-header__brand" href="{{ route('home') }}">
+            @if ($appearance->logo)
+                <img class="site-header__logo" src="{{ Storage::disk('public')->url($appearance->logo) }}" alt="{{ $appearance->site_name }}">
+            @else
+                {{ $appearance->site_name }}
+            @endif
+        </a>
 
         <nav
             class="site-nav"
@@ -40,10 +39,10 @@
             {{-- No mobile vira painel em tela cheia; com ele aberto, o foco fica no <nav> (botão + painel). --}}
             <div id="site-nav-menu" class="site-nav__menu" :class="{ 'is-open': open }">
                 <ul class="site-nav__list">
-                    @foreach ($items as $item)
+                    @foreach ($layout->navigation() as $item)
                         <li>
                             <a
-                                @class(['site-nav__link', 'site-nav__link--cta' => $item['cta'] ?? false])
+                                @class(['site-nav__link', 'site-nav__link--cta' => $item['cta']])
                                 href="{{ route($item['route']) }}"
                                 @if (request()->routeIs($item['active'])) aria-current="page" @endif
                             >{{ $item['label'] }}</a>

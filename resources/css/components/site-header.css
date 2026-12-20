@@ -16,10 +16,20 @@
 }
 
 .site-header__brand {
+    display: inline-flex;
+    align-items: center;
     font-size: var(--text-lg);
     font-weight: var(--font-weight-heavy);
     letter-spacing: -0.02em;
     text-decoration: none;
+}
+
+.site-header__logo {
+    display: block;
+    width: auto;
+    max-width: 11rem;
+    height: 2.25rem;
+    object-fit: contain;
 }
 
 .site-nav__toggle {

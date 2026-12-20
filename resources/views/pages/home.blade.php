@@ -6,7 +6,9 @@
             <h1 class="hero__title">{{ __('site.home.title') }}</h1>
             <p class="hero__lead">{{ __('site.home.lead') }}</p>
             <div class="button-group">
-                <a class="button" href="{{ route('projects.index') }}">{{ __('site.home.cta_projects') }}</a>
+                @if ($projectsEnabled)
+                    <a class="button" href="{{ route('projects.index') }}">{{ __('site.home.cta_projects') }}</a>
+                @endif
                 <a class="button button--outline" href="{{ route('contact') }}">{{ __('site.home.cta_contact') }}</a>
             </div>
         </div>

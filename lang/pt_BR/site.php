@@ -30,9 +30,7 @@ return [
     ],
 
     'footer' => [
-        'navigation' => 'Navegação',
-        'contact' => 'Contato',
-        'contact_placeholder' => 'Em breve.',
+        'client_area' => 'Área do cliente',
     ],
 
     'pages' => [
