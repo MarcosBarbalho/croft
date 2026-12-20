@@ -386,10 +386,22 @@
     background: var(--color-bg);
 }
 
+/*
+ * Aviso de pré-visualização: barra fixa na base, sempre visível e sem disputar
+ * o topo com o cabeçalho fixo (transparente sobre a foto na home e em projetos).
+ */
 .preview-banner {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
     padding: var(--space-3) var(--container-padding);
     background: var(--color-accent);
     color: var(--color-accent-contrast);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+/* Espaço no fim da página para a barra não cobrir o rodapé. */
+body:has(.preview-banner) {
+    padding-bottom: 3rem;
 }
