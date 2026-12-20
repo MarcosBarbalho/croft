@@ -4,6 +4,10 @@ return [
     'navigation_group' => 'Páginas',
     'preview_banner' => 'Pré-visualização do rascunho: o site no ar ainda não mudou.',
     'latest' => 'Mais recente',
+    'contact' => [
+        'fallback_title' => 'Escreva para nós',
+        'fallback_text' => 'Conte um pouco sobre o seu projeto: o que você imagina, onde fica e quando quer começar.',
+    ],
     'carousel' => [
         'label' => 'Destaques',
         'slide' => 'Foto :current de :total',
@@ -18,6 +22,7 @@ return [
     'names' => [
         'home' => 'Home',
         'about' => 'Sobre',
+        'contact' => 'Contato',
     ],
 
     'status' => [
@@ -61,10 +66,21 @@ return [
             'process' => 'Como trabalhamos',
             'behind_the_scenes' => 'Bastidores',
         ],
+        'contact' => [
+            'intro' => 'Apresentação e contato',
+            'success' => 'Tela de sucesso (depois do envio)',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Título da página',
+        'response_time' => 'Prazo de resposta',
+        'response_time_help' => 'Ex.: "Respondemos em até 2 dias úteis". Vazio, não aparece.',
+        'show_email' => 'Mostrar o email',
+        'success_title_help' => 'Use {nome} para incluir o primeiro nome de quem enviou.',
+        'steps_title' => 'Título dos próximos passos',
+        'projects_link' => 'Link para os projetos',
+        'blog_link' => 'Link para o blog',
         'lead' => 'Texto de abertura',
         'statement' => 'Frase principal',
         'statement_muted' => 'Complemento da frase',
@@ -210,6 +226,28 @@ return [
             ],
             'behind_the_scenes' => [
                 'title' => 'Bastidores',
+            ],
+        ],
+        'contact' => [
+            'intro' => [
+                'eyebrow' => 'Contato',
+                'title' => 'Vamos conversar sobre o seu projeto?',
+                'lead' => 'Responda algumas perguntas. Leva uns 2 minutos e ajuda a preparar a nossa primeira conversa.',
+                'response_time' => 'Respondemos em até 2 dias úteis',
+            ],
+            'success' => [
+                'title' => 'Recebemos seu contato, {nome}!',
+                'text' => 'Obrigado por contar sobre o seu projeto. Respondemos em até 2 dias úteis.',
+                'steps_title' => 'O que acontece agora',
+                'steps' => [
+                    ['title' => 'Lemos com atenção', 'text' => 'Suas respostas chegam direto para o arquiteto.'],
+                    ['title' => 'Entramos em contato', 'text' => 'Em até 2 dias úteis, pelo email ou telefone informado.'],
+                    ['title' => 'Primeira conversa', 'text' => 'Sem compromisso, para entender o seu projeto.'],
+                ],
+                'projects_eyebrow' => 'Enquanto isso',
+                'projects_label' => 'Ver projetos',
+                'blog_eyebrow' => 'Ideias e bastidores',
+                'blog_label' => 'Ler o blog',
             ],
         ],
     ],

@@ -22,6 +22,7 @@
     --color-accent-contrast: #0b0d10;
     --color-placeholder: #161d25;
     --color-focus: #8fb3d4;
+    --color-success: #4ade80;
 
     /* Tipografia */
     --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;

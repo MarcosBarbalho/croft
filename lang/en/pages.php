@@ -4,6 +4,10 @@ return [
     'navigation_group' => 'Pages',
     'preview_banner' => 'Draft preview: the live site has not changed yet.',
     'latest' => 'Latest',
+    'contact' => [
+        'fallback_title' => 'Write to us',
+        'fallback_text' => 'Tell us a little about your project: what you imagine, where it is and when you want to start.',
+    ],
     'carousel' => [
         'label' => 'Highlights',
         'slide' => 'Photo :current of :total',
@@ -18,6 +22,7 @@ return [
     'names' => [
         'home' => 'Home',
         'about' => 'About',
+        'contact' => 'Contact',
     ],
 
     'status' => [
@@ -61,10 +66,21 @@ return [
             'process' => 'How we work',
             'behind_the_scenes' => 'Behind the scenes',
         ],
+        'contact' => [
+            'intro' => 'Intro and contact',
+            'success' => 'Success screen (after sending)',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Page title',
+        'response_time' => 'Response time',
+        'response_time_help' => 'E.g. "We reply within 2 business days". Empty hides it.',
+        'show_email' => 'Show the email',
+        'success_title_help' => 'Use {nome} to include the sender first name.',
+        'steps_title' => 'Next steps title',
+        'projects_link' => 'Link to projects',
+        'blog_link' => 'Link to the blog',
         'lead' => 'Opening text',
         'statement' => 'Main statement',
         'statement_muted' => 'Statement complement',
@@ -209,6 +225,28 @@ return [
             ],
             'behind_the_scenes' => [
                 'title' => 'Behind the scenes',
+            ],
+        ],
+        'contact' => [
+            'intro' => [
+                'eyebrow' => 'Contact',
+                'title' => 'Shall we talk about your project?',
+                'lead' => 'Answer a few questions. It takes about 2 minutes and helps prepare our first conversation.',
+                'response_time' => 'We reply within 2 business days',
+            ],
+            'success' => [
+                'title' => 'We got your message, {nome}!',
+                'text' => 'Thanks for telling us about your project.',
+                'steps_title' => 'What happens now',
+                'steps' => [
+                    ['title' => 'We read it carefully', 'text' => 'Your answers go straight to the architect.'],
+                    ['title' => 'We get in touch', 'text' => 'Within 2 business days.'],
+                    ['title' => 'First conversation', 'text' => 'No commitment, to understand your project.'],
+                ],
+                'projects_eyebrow' => 'Meanwhile',
+                'projects_label' => 'See projects',
+                'blog_eyebrow' => 'Ideas and behind the scenes',
+                'blog_label' => 'Read the blog',
             ],
         ],
     ],

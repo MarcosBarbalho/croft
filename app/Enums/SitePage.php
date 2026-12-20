@@ -6,6 +6,8 @@ use App\Support\Pages\Sections\AboutHeroSection;
 use App\Support\Pages\Sections\AboutTeaserSection;
 use App\Support\Pages\Sections\ArchitectSection;
 use App\Support\Pages\Sections\CarouselSection;
+use App\Support\Pages\Sections\ContactIntroSection;
+use App\Support\Pages\Sections\ContactSuccessSection;
 use App\Support\Pages\Sections\CtaCardSection;
 use App\Support\Pages\Sections\ManifestoSection;
 use App\Support\Pages\Sections\NumbersSection;
@@ -26,6 +28,7 @@ enum SitePage: string implements HasLabel
 {
     case Home = 'home';
     case About = 'about';
+    case Contact = 'contact';
 
     public function getLabel(): string
     {
@@ -58,6 +61,10 @@ enum SitePage: string implements HasLabel
                 'process' => new StepsSection,
                 'behind_the_scenes' => new PhotoTrioSection,
             ],
+            self::Contact => [
+                'intro' => (new ContactIntroSection)->fixed(),
+                'success' => (new ContactSuccessSection)->fixed(),
+            ],
         };
     }
 
@@ -82,6 +89,7 @@ enum SitePage: string implements HasLabel
         return match ($this) {
             self::Home => 'home',
             self::About => 'about',
+            self::Contact => 'contact',
         };
     }
 }

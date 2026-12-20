@@ -29,6 +29,7 @@ it('opens the page editors', function (string $url, string $section): void {
 })->with([
     ['/admin/pages/home', 'pages.sections.home.architect'],
     ['/admin/pages/about', 'pages.sections.about.process'],
+    ['/admin/pages/contact', 'pages.sections.contact.success'],
 ]);
 
 it('saves a draft without changing the live site, then publishes it', function (): void {

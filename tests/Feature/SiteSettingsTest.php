@@ -75,7 +75,8 @@ it('shows the final contact block everywhere but the contact page', function ():
     $title = app(LayoutSettings::class)->final_cta_title;
 
     $this->get(route('about'))->assertSee($title);
-    $this->get(route('contact'))->assertDontSee($title);
+    // O título padrão do Contato é igual ao do bloco; confere pela marcação do bloco.
+    $this->get(route('contact'))->assertDontSee('class="final-cta"', false);
 
     app(LayoutSettings::class)->fill(['final_cta_visible' => false])->save();
 

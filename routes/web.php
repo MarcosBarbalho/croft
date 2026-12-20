@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostPreviewController;
@@ -33,6 +34,6 @@ Route::middleware(ResolvePagePreview::class)->group(function (): void {
     });
 
     Route::get('/sobre', AboutController::class)->middleware(EnsurePageIsEnabled::class.':about')->name('about');
-    Route::view('/contato', 'pages.contact')->name('contact');
+    Route::get('/contato', ContactController::class)->name('contact');
     Route::view('/privacidade', 'pages.privacy')->name('privacy');
 });
