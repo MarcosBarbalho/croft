@@ -45,9 +45,28 @@
         color: var(--color-accent);
     }
 
+    /* Celular: só selo, data e título; o resumo e a tag ficam para o post. */
     @media (width < 48rem) {
-        & .arrow-circle {
+        gap: var(--space-4);
+        min-height: 26rem;
+        padding: var(--space-5, 1.25rem);
+
+        & .post-feature__excerpt,
+        & .post-feature__separator,
+        & .pill {
             display: none;
+        }
+
+        & .post-meta {
+            flex-direction: column;
+            align-items: start;
+            gap: var(--space-2);
+            font-size: 0.8125rem;
+        }
+
+        & .arrow-circle {
+            width: 2.75rem;
+            height: 2.75rem;
         }
     }
 }
@@ -85,6 +104,12 @@
 .post-cards {
     display: grid;
     gap: 20px;
+
+    @media (width < 48rem) {
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+    }
+
     margin-bottom: clamp(3rem, 1.5rem + 4vw, 6rem);
 
     @media (width >= 48rem) {
@@ -111,6 +136,67 @@
     &:hover .post-card__title {
         color: var(--color-accent);
     }
+
+    /* Celular: vira linha compacta com a capa de fundo, como "Mais posts". */
+    @media (width < 48rem) {
+        position: relative;
+        justify-content: end;
+        gap: var(--space-1);
+        min-height: 11rem;
+        padding: var(--space-5, 1.25rem);
+        border: 0;
+
+        &::before {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 60%, transparent) 60%, color-mix(in srgb, var(--color-bg) 25%, transparent));
+            content: '';
+        }
+
+        & > :not(.post-card__image) {
+            position: relative;
+            z-index: 2;
+            padding-inline: 0;
+        }
+
+        & .post-card__image {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+            margin: 0;
+            aspect-ratio: auto;
+        }
+
+        & .post-card__excerpt,
+        & .pill {
+            display: none;
+        }
+
+        & .post-card__meta {
+            color: var(--color-text-soft);
+            font-size: 0.8125rem;
+        }
+
+        & .post-card__title {
+            font-size: var(--text-lg);
+            line-height: 1.2;
+            padding-right: 3.5rem;
+        }
+
+        & .post-card__arrow {
+            position: absolute;
+            right: var(--space-5, 1.25rem);
+            bottom: var(--space-5, 1.25rem);
+            display: inline-grid;
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+}
+
+.post-card__arrow {
+    display: none;
 }
 
 .post-card__image {

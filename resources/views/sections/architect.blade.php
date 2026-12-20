@@ -1,13 +1,16 @@
 <section class="architect">
     <div class="architect__content" data-line="left">
-        @if ($eyebrow)
-            <p class="eyebrow">{{ $eyebrow }}</p>
-        @endif
-        <div>
-            <h2 class="heading-xl">{{ $architect->name }}</h2>
-            @if ($architect->credentials())
-                <p class="architect__credentials">{{ $architect->credentials() }}</p>
+        {{-- No celular vira um card sobre a foto. --}}
+        <div class="architect__card overlap-card">
+            @if ($eyebrow)
+                <p class="eyebrow">{{ $eyebrow }}</p>
             @endif
+            <div>
+                <h2 class="heading-xl">{{ $architect->name }}</h2>
+                @if ($architect->credentials())
+                    <p class="architect__credentials">{{ $architect->credentials() }}</p>
+                @endif
+            </div>
         </div>
         @if ($quote)
             <blockquote class="architect__quote"><p>“{{ $quote }}”</p></blockquote>

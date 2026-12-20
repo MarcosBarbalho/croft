@@ -10,7 +10,7 @@
     <span class="post-feature__body">
         <span class="post-meta">
             @if ($latest)
-                <span class="eyebrow">{{ __('pages.latest') }}</span> ·
+                <span class="eyebrow">{{ __('pages.latest') }}</span><span class="post-feature__separator" aria-hidden="true">·</span>
             @endif
             <x-post-date :post="$post" />
             @if ($tagName = $post->tags->first()?->name)

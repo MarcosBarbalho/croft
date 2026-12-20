@@ -37,6 +37,12 @@
 
 .filter-pill {
     padding: var(--space-2) var(--space-6);
+
+    @media (width < 48rem) {
+        padding-inline: 1.125rem;
+        font-size: 0.875rem;
+    }
+
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     color: var(--color-text-soft);
@@ -102,12 +108,15 @@
 
     /* Celular: coluna com deslocamentos alternados. */
     @media (width < 48rem) {
+        gap: var(--space-12);
+
         & > :nth-child(even) {
-            margin-inline-start: 12%;
+            margin-inline-start: 18%;
+            text-align: right;
         }
 
         & > :nth-child(odd):not(:first-child) {
-            margin-inline-end: 12%;
+            margin-inline-end: 30%;
         }
     }
 }
@@ -212,6 +221,40 @@
     gap: var(--space-12);
     align-items: start;
     padding-top: clamp(4rem, 2rem + 5vw, 7.5rem);
+
+    /* Celular: frase de abertura, ficha em duas colunas e então o texto. */
+    @media (width < 64rem) {
+        gap: var(--space-6);
+        padding-top: var(--space-12);
+
+        & .project-intro__text {
+            display: contents;
+        }
+
+        & .project-intro__lead {
+            order: -1;
+        }
+
+        & .facts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: var(--space-5, 1.25rem);
+        }
+
+        & .facts__row {
+            flex-direction: column;
+            gap: 2px;
+            padding-block: var(--space-3);
+
+            & dt {
+                font-size: 0.8125rem;
+            }
+
+            & dd {
+                text-align: left;
+            }
+        }
+    }
 
     @media (width >= 64rem) {
         grid-template-columns: 4fr 8fr;

@@ -17,4 +17,5 @@
     @if ($post->excerpt)
         <span class="post-card__excerpt">{{ $post->excerpt }}</span>
     @endif
+    <span class="arrow-circle post-card__arrow" aria-hidden="true"><x-heroicon-o-arrow-right /></span>
 </a>
