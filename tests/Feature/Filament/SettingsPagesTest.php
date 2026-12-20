@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ThemePreset;
 use App\Filament\Pages\ManageAppearance;
 use App\Filament\Pages\ManageContact;
 use App\Filament\Pages\ManageLayout;
@@ -80,6 +81,10 @@ it('moves a reused palette to the top of the history instead of duplicating it',
         ->and($history->palettes[0]['name'])->toBe('Padrão')
         ->and($history->palettes[0]['colors'])->toBe($colors);
 });
+
+it('offers presets that all pass the minimum contrast', function (ThemePreset $preset): void {
+    expect(ManageAppearance::contrastWarnings($preset->colors()))->toBe([]);
+})->with(ThemePreset::cases());
 
 it('warns about low contrast without blocking', function (): void {
     $colors = array_combine(AppearanceSettings::colorFields(), array_fill(0, 7, '#777777'));
