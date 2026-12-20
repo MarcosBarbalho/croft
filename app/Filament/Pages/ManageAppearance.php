@@ -14,6 +14,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -102,26 +103,26 @@ class ManageAppearance extends SettingsPage
                                     $set($field, $color);
                                 }
                             }),
-                        ...array_map(
-                            fn (string $field): ColorPicker => ColorPicker::make($field)
-                                ->label(__("settings.appearance.{$field}"))
-                                ->helperText(__("settings.appearance.{$field}_help"))
-                                ->hexColor()
-                                ->required()
-                                ->live(),
-                            AppearanceSettings::colorFields(),
-                        ),
                         TextInput::make('palette_name')
                             ->label(__('settings.appearance.palette_name'))
                             ->helperText(__('settings.appearance.palette_name_help'))
                             ->maxLength(40)
-                            ->dehydrated(false)
-                            ->visible(fn (Get $get): bool => self::colorsChanged($get)),
+                            ->dehydrated(false),
+                        // Duas colunas iguais: menos rolagem, a prévia ao lado fica à vista.
+                        Grid::make(['default' => 1, 'sm' => 2])
+                            ->schema(array_map(
+                                fn (string $field): ColorPicker => ColorPicker::make($field)
+                                    ->label(__("settings.appearance.{$field}"))
+                                    ->helperText(__("settings.appearance.{$field}_help"))
+                                    ->hexColor()
+                                    ->required()
+                                    ->live(),
+                                AppearanceSettings::colorFields(),
+                            )),
                     ]),
-            ]),
-            Group::make([
                 Section::make(__('settings.appearance.history'))
                     ->description(__('settings.appearance.history_help'))
+                    ->collapsible()
                     ->schema([
                         View::make('filament.settings.color-history')
                             ->viewData(fn (Get $get): array => [
@@ -130,6 +131,9 @@ class ManageAppearance extends SettingsPage
                                 'formColors' => self::colors($get),
                             ]),
                     ]),
+            ]),
+            // Prévia, aviso e aprovação acompanham a rolagem (fixos abaixo da barra do topo).
+            Group::make([
                 Section::make(__('settings.appearance.preview'))
                     ->description(__('settings.appearance.preview_help'))
                     ->schema([
@@ -150,7 +154,7 @@ class ManageAppearance extends SettingsPage
                             ->accepted(fn (Get $get): bool => self::colorsChanged($get))
                             ->validationMessages(['accepted' => __('settings.appearance.approve_required')]),
                     ]),
-            ]),
+            ])->extraAttributes(['style' => 'position: sticky; top: 5rem; align-self: start']),
         ]);
     }
 

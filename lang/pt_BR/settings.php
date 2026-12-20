@@ -20,8 +20,8 @@ return [
         'history_live' => 'No ar',
         'history_use' => 'Usar',
         'history_empty' => 'Nenhuma combinação salva ainda.',
-        'palette_name' => 'Nome desta combinação',
-        'palette_name_help' => 'Opcional. Ajuda a reconhecê-la depois no histórico (ex.: "Natal 2026").',
+        'palette_name' => 'Nome do perfil de cores',
+        'palette_name_help' => 'Opcional. Guardado no histórico quando as cores mudam (ex.: "Natal 2026").',
         'presets' => [
             'concrete' => 'Concreto frio · escuro (padrão)',
             'concrete_light' => 'Concreto frio · claro',

@@ -20,8 +20,8 @@ return [
         'history_live' => 'Live',
         'history_use' => 'Use',
         'history_empty' => 'No saved palettes yet.',
-        'palette_name' => 'Palette name',
-        'palette_name_help' => 'Optional. Helps you recognize it later in the history (e.g. "Christmas 2026").',
+        'palette_name' => 'Color profile name',
+        'palette_name_help' => 'Optional. Stored in the history when the colors change (e.g. "Christmas 2026").',
         'presets' => [
             'concrete' => 'Cold concrete · dark (default)',
             'concrete_light' => 'Cold concrete · light',
