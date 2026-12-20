@@ -3,18 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Support\Pages\BlogViews;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public const int PER_PAGE = 9;
-
     public function index(): View
     {
-        return view('pages.posts.index', [
-            'posts' => Post::published()->with(['tags', 'media'])->latest('published_at')->paginate(self::PER_PAGE),
-            'tag' => null,
-        ]);
+        return BlogViews::listing(Post::published(), null);
     }
 
     /**
@@ -24,6 +20,6 @@ class PostController extends Controller
     {
         $post = Post::published()->with(['tags', 'media'])->where('slug', $slug)->firstOrFail();
 
-        return view('pages.posts.show', ['post' => $post, 'isPreview' => false]);
+        return BlogViews::post($post, isPreview: false);
     }
 }

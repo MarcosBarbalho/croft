@@ -9,6 +9,16 @@ return [
         'title' => 'On this page',
         'count' => ':count section|:count sections',
     ],
+    'blog' => [
+        'tag_title' => 'Posts about :tag',
+        'filter_label' => 'Filter by tag',
+        'all' => 'All',
+        'empty' => 'No posts published yet.',
+        'more' => 'More posts',
+        'related' => 'Keep reading',
+        'back' => 'Back to the blog',
+        'reading_time' => ':count min read|:count min read',
+    ],
     'projects' => [
         'count' => ':count project|:count projects',
         'filter_label' => 'Filter by category',
@@ -46,6 +56,7 @@ return [
         'contact' => 'Contact',
         'privacy' => 'Privacy',
         'projects' => 'Projects',
+        'blog' => 'Blog',
     ],
 
     'status' => [
@@ -102,6 +113,12 @@ return [
             'header' => 'Listing header',
             'listing_cta' => 'Call-to-action card (listing)',
             'detail_cta' => 'Call-to-action card (each project page)',
+        ],
+        'blog' => [
+            'header' => 'Listing header',
+            'listing_cta' => 'Call-to-action card (listing)',
+            'author' => 'Author box (each post)',
+            'post_cta' => 'Call-to-action card (each post)',
         ],
     ],
 
@@ -317,6 +334,28 @@ return [
                 'eyebrow' => 'Quote',
                 'title' => 'Liked this project?',
                 'text' => "Let's talk about yours.",
+            ],
+        ],
+        'blog' => [
+            'header' => [
+                'eyebrow' => 'Ideas and behind the scenes',
+                'title' => 'Blog',
+                'intro' => 'Design process, materials, construction and studio life, explained simply.',
+                'show_count' => false,
+            ],
+            'listing_cta' => [
+                'eyebrow' => 'Conversation',
+                'title' => 'Rather talk first?',
+                'text' => 'Book a conversation about your project.',
+            ],
+            'author' => [
+                'label' => 'Written by',
+                'show_social_links' => true,
+            ],
+            'post_cta' => [
+                'eyebrow' => 'Conversation',
+                'title' => 'Rather talk first?',
+                'text' => 'Book a conversation about your project.',
             ],
         ],
     ],

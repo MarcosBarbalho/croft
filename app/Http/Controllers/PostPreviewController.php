@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Support\Pages\BlogViews;
 use Illuminate\Http\Response;
 
 /**
@@ -14,8 +15,7 @@ class PostPreviewController extends Controller
     {
         $post->load('tags');
 
-        return response()
-            ->view('pages.posts.show', ['post' => $post, 'isPreview' => true])
+        return response(BlogViews::post($post, isPreview: true))
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

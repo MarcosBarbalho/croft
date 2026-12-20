@@ -3,6 +3,7 @@
 use App\Filament\Resources\Posts\PostResource;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Settings\ArchitectSettings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,6 +69,41 @@ it('shows the cover in the listing and on the post page', function (): void {
     $post = Post::factory()->published()->create();
     $post->addMedia(UploadedFile::fake()->image('capa.jpg', 1920, 1200))->toMediaCollection(Post::COVER);
 
-    $this->get(route('posts.index'))->assertSee($post->coverUrl('card'));
+    // O mais recente vira o destaque, com a capa grande.
+    $this->get(route('posts.index'))->assertSee($post->coverUrl('large'));
     $this->get(route('posts.show', $post->slug))->assertSee($post->coverUrl('large'));
+});
+
+it('lays out the first page as feature, two cards and rows', function (): void {
+    $posts = Post::factory()->published()->count(4)->sequence(fn ($sequence) => ['published_at' => now()->subDays($sequence->index + 1)])->create();
+
+    $this->get(route('posts.index'))
+        ->assertOk()
+        ->assertSee('class="post-feature"', false)
+        ->assertSee('class="post-card"', false)
+        ->assertSeeInOrder([$posts[0]->title, $posts[1]->title, $posts[2]->title, __('pages.blog.more'), $posts[3]->title]);
+});
+
+it('filters by tag with the pill marked as current', function (): void {
+    $tag = Tag::factory()->create(['name' => 'Materiais']);
+    $tagged = Post::factory()->published()->create(['title' => 'Sobre pedra']);
+    $tagged->tags()->attach($tag);
+    Post::factory()->published()->create(['title' => 'Outro assunto']);
+
+    $this->get(route('posts.tag', $tag->slug))
+        ->assertOk()
+        ->assertSee('Sobre pedra')
+        ->assertDontSee('Outro assunto')
+        ->assertSeeInOrder(['aria-current="page"', 'Materiais'], false);
+});
+
+it('shows the reading time, the author box and related posts on a post', function (): void {
+    app(ArchitectSettings::class)->fill(['name' => 'Ana Croft'])->save();
+    $post = Post::factory()->published()->create(['content' => '<p>'.str_repeat('palavra ', 450).'</p>']);
+    Post::factory()->published()->create(['title' => 'Leia também']);
+
+    $this->get(route('posts.show', $post->slug))
+        ->assertSee(trans_choice('pages.blog.reading_time', 3))
+        ->assertSee('Ana Croft')
+        ->assertSeeInOrder([__('pages.blog.related'), 'Leia também']);
 });

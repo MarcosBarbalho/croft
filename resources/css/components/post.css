@@ -1,118 +1,304 @@
-/* Cards de post e projeto, página de post, tags e paginação. */
+/* Blog: listagem (destaque, cards, linhas) e página do post. */
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+/* Destaque: capa grande com véu de baixo para cima. */
+.post-feature {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-12);
+    min-height: clamp(26rem, 16rem + 22vw, 35rem);
+    margin-bottom: 20px;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    text-decoration: none;
+
+    &::before {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 94%, transparent), color-mix(in srgb, var(--color-bg) 50%, transparent) 55%, color-mix(in srgb, var(--color-bg) 10%, transparent));
+        content: '';
+    }
+
+    & > :not(.post-feature__image) {
+        position: relative;
+        z-index: 2;
+    }
+
+    & .post-meta {
+        color: var(--color-text-soft);
+        font-size: 0.9375rem;
+    }
+
+    &:hover .post-feature__title {
+        color: var(--color-accent);
+    }
+
+    @media (width < 48rem) {
+        & .arrow-circle {
+            display: none;
+        }
+    }
+}
+
+.post-feature__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.post-feature__body {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 53.75rem;
+}
+
+.post-feature__title {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    transition: color var(--transition-fast);
+}
+
+.post-feature__excerpt {
+    max-width: 42.5rem;
+    color: var(--color-text-soft);
+    font-size: var(--text-lg);
+}
+
+/* Dois cards lado a lado. */
+.post-cards {
+    display: grid;
+    gap: 20px;
+    margin-bottom: clamp(3rem, 1.5rem + 4vw, 6rem);
+
+    @media (width >= 48rem) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .post-card {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-6);
+    padding-bottom: var(--space-6);
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
-    transition: border-color var(--transition-base);
+    color: var(--color-text);
+    text-decoration: none;
+
+    & > :not(.post-card__image) {
+        padding-inline: var(--space-6);
+    }
+
+    &:hover .post-card__title {
+        color: var(--color-accent);
+    }
 }
 
-.post-card--with-cover {
-    padding-top: 0;
-    overflow: hidden;
-}
-
-/* A capa encosta nas bordas do card (margem negativa = padding do card). */
-.post-card__cover {
-    width: calc(100% + 2 * var(--space-6));
-    max-width: none;
-    margin: 0 calc(-1 * var(--space-6)) var(--space-2);
-    aspect-ratio: 8 / 5;
+.post-card__image {
+    display: block;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    margin-bottom: var(--space-2);
+    border: 0;
+    border-radius: 0;
     object-fit: cover;
-    background: var(--color-surface-raised, var(--color-border));
-}
-
-.post-card:hover {
-    border-color: var(--color-border-strong);
-}
-
-.post-card__date,
-.post__date {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
 }
 
 .post-card__title {
-    font-size: var(--text-lg);
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-}
-
-.post-card__title a {
-    text-decoration: none;
-}
-
-.post-card__title a:hover {
-    color: var(--color-accent);
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    transition: color var(--transition-fast);
 }
 
 .post-card__excerpt {
     color: var(--color-text-muted);
 }
 
-.post {
-    padding-block: var(--space-section) 0;
+.post-rows__title {
+    margin-bottom: var(--space-6);
 }
 
-.post h1 {
-    font-size: var(--text-3xl);
+/* Página do post: coluna de leitura estreita; figuras um pouco mais largas. */
+.post__header,
+.post__body,
+.post__after {
+    max-width: calc(46rem + 2 * var(--container-padding));
 }
 
 .post__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    margin-bottom: var(--space-12);
+    display: grid;
+    gap: var(--space-5, 1.25rem);
+    padding-block: clamp(3rem, 2rem + 5vw, 7.5rem) var(--space-12);
 }
 
-.post__cover {
-    width: 100%;
-    margin-bottom: var(--space-12);
-    aspect-ratio: 8 / 5;
-    object-fit: cover;
-    border-radius: var(--radius-md);
+.post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+
+    & a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-accent);
+        }
+    }
+}
+
+.post__title {
+    font-size: clamp(2.25rem, 1.4rem + 3.5vw, 4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
 }
 
 .post__lead {
-    color: var(--color-text-muted);
-    font-size: var(--text-xl);
+    color: var(--color-text-soft);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.45;
 }
 
-.post__footer {
-    margin-top: var(--space-16);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-border);
-}
-
-.tag-list {
+.post__tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     padding: 0;
     list-style: none;
+
+    & .pill {
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-accent-hover);
+        }
+    }
 }
 
-.tag-list__item {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
+.post__cover {
+    width: 100%;
+    max-height: 42.5rem;
+    margin-bottom: var(--space-24);
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+}
+
+.post__body {
+    padding-bottom: var(--space-16);
+
+    & p,
+    & li {
+        color: var(--color-text-soft);
+    }
+
+    & blockquote {
+        color: var(--color-text);
+        font-size: var(--text-xl);
+        letter-spacing: -0.015em;
+        line-height: 1.4;
+    }
+
+    @media (width >= 64rem) {
+        & .content-figure {
+            margin-inline: -7.5rem;
+        }
+    }
+}
+
+/* Foto ampliável: ícone de lupa no canto. */
+.content-figure a {
+    position: relative;
+    display: block;
+}
+
+.zoom-badge {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgb(230 237 243 / 0.3);
     border-radius: var(--radius-pill);
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
+    background: rgb(11 13 16 / 0.6);
+    color: #e6edf3;
+
+    & svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+.post__after {
+    display: grid;
+    gap: var(--space-6);
+    padding-bottom: clamp(4rem, 2rem + 5vw, 7.5rem);
+}
+
+.author-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    align-items: center;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.author-box__photo {
+    flex-shrink: 0;
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+}
+
+.author-box__text {
+    display: grid;
+    flex: 1;
+    gap: var(--space-1);
+    min-width: 11.25rem;
+}
+
+.author-box__label,
+.author-box__credentials {
+    color: var(--color-text-muted);
     font-size: var(--text-sm);
-    text-decoration: none;
 }
 
-.tag-list__item:hover {
-    color: var(--color-accent-hover);
+.author-box__name {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
 }
 
-
-
-
-
+.social-links--boxed .social-links__item {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg);
+}
 
 .preview-banner {
     padding: var(--space-3) var(--container-padding);

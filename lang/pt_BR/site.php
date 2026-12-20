@@ -2,7 +2,6 @@
 
 return [
     'skip_to_content' => 'Pular para o conteúdo',
-    'placeholder' => 'Conteúdo em construção.',
 
     'meta' => [
         'default_description' => 'Arquitetura e interiores: projetos, ideias e contato.',
@@ -23,16 +22,7 @@ return [
         'client_area' => 'Área do cliente',
     ],
 
-    'pages' => [
-        'projects' => ['title' => 'Projetos', 'lead' => 'Uma seleção de projetos residenciais, comerciais e de interiores.'],
-        'blog' => [
-            'title' => 'Blog',
-            'lead' => 'Ideias, referências e bastidores dos projetos.',
-            'tag_title' => 'Posts sobre :tag',
-            'empty' => 'Nenhum post publicado ainda.',
-            'back' => 'Voltar para o blog',
-        ],
-    ],
+    'enlarge_photo' => 'Ampliar foto',
 
     'pagination' => [
         'label' => 'Paginação',

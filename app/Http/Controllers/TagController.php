@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tag;
+use App\Support\Pages\BlogViews;
 use Illuminate\View\View;
 
 class TagController extends Controller
@@ -14,9 +15,6 @@ class TagController extends Controller
     {
         $tag = Tag::query()->where('slug', $slug)->firstOrFail();
 
-        return view('pages.posts.index', [
-            'posts' => $tag->posts()->published()->with(['tags', 'media'])->latest('published_at')->paginate(PostController::PER_PAGE),
-            'tag' => $tag,
-        ]);
+        return BlogViews::listing($tag->posts()->published()->getQuery(), $tag);
     }
 }

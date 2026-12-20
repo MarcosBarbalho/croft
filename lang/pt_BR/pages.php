@@ -9,6 +9,16 @@ return [
         'title' => 'Nesta página',
         'count' => ':count seção|:count seções',
     ],
+    'blog' => [
+        'tag_title' => 'Posts sobre :tag',
+        'filter_label' => 'Filtrar por tag',
+        'all' => 'Todos',
+        'empty' => 'Nenhum post publicado ainda.',
+        'more' => 'Mais posts',
+        'related' => 'Continue lendo',
+        'back' => 'Voltar ao blog',
+        'reading_time' => ':count min de leitura|:count min de leitura',
+    ],
     'projects' => [
         'count' => ':count projeto|:count projetos',
         'filter_label' => 'Filtrar por categoria',
@@ -46,6 +56,7 @@ return [
         'contact' => 'Contato',
         'privacy' => 'Privacidade',
         'projects' => 'Projetos',
+        'blog' => 'Blog',
     ],
 
     'status' => [
@@ -102,6 +113,12 @@ return [
             'header' => 'Cabeçalho da listagem',
             'listing_cta' => 'Card de chamada (listagem)',
             'detail_cta' => 'Card de chamada (página de cada projeto)',
+        ],
+        'blog' => [
+            'header' => 'Cabeçalho da listagem',
+            'listing_cta' => 'Card de chamada (listagem)',
+            'author' => 'Caixa do autor (em cada post)',
+            'post_cta' => 'Card de chamada (em cada post)',
         ],
     ],
 
@@ -318,6 +335,28 @@ return [
                 'eyebrow' => 'Orçamento',
                 'title' => 'Gostou deste projeto?',
                 'text' => 'Vamos conversar sobre o seu.',
+            ],
+        ],
+        'blog' => [
+            'header' => [
+                'eyebrow' => 'Ideias e bastidores',
+                'title' => 'Blog',
+                'intro' => 'Processo de projeto, materiais, obra e o dia a dia do escritório, explicados sem complicação.',
+                'show_count' => false,
+            ],
+            'listing_cta' => [
+                'eyebrow' => 'Conversa',
+                'title' => 'Prefere conversar antes?',
+                'text' => 'Agende uma conversa sobre o seu projeto.',
+            ],
+            'author' => [
+                'label' => 'Escrito por',
+                'show_social_links' => true,
+            ],
+            'post_cta' => [
+                'eyebrow' => 'Conversa',
+                'title' => 'Prefere conversar antes?',
+                'text' => 'Agende uma conversa sobre o seu projeto.',
             ],
         ],
     ],

@@ -96,6 +96,16 @@ class Post extends Model implements HasMedia
     /**
      * Descrição para buscadores: a meta descrição ou, na falta dela, o resumo.
      */
+    /**
+     * Tempo de leitura estimado (200 palavras por minuto), no mínimo 1.
+     */
+    public function readingMinutes(): int
+    {
+        $words = str_word_count(strip_tags(str_replace('<', ' <', (string) $this->content)));
+
+        return max(1, (int) ceil($words / 200));
+    }
+
     public function seoDescription(): ?string
     {
         return $this->meta_description ?: $this->excerpt;

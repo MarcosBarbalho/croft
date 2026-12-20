@@ -5,6 +5,7 @@ namespace App\Enums;
 use App\Support\Pages\Sections\AboutHeroSection;
 use App\Support\Pages\Sections\AboutTeaserSection;
 use App\Support\Pages\Sections\ArchitectSection;
+use App\Support\Pages\Sections\AuthorBoxSection;
 use App\Support\Pages\Sections\CarouselSection;
 use App\Support\Pages\Sections\ContactIntroSection;
 use App\Support\Pages\Sections\ContactSuccessSection;
@@ -35,6 +36,7 @@ enum SitePage: string implements HasLabel
     case Contact = 'contact';
     case Privacy = 'privacy';
     case Projects = 'projects';
+    case Blog = 'blog';
 
     public function getLabel(): string
     {
@@ -81,6 +83,12 @@ enum SitePage: string implements HasLabel
                 'listing_cta' => new CtaCardSection(CtaCardVariant::Wide),
                 'detail_cta' => new CtaCardSection(CtaCardVariant::Accent),
             ],
+            self::Blog => [
+                'header' => (new ListingHeaderSection)->fixed(),
+                'listing_cta' => new CtaCardSection(CtaCardVariant::Wide),
+                'author' => new AuthorBoxSection,
+                'post_cta' => new CtaCardSection(CtaCardVariant::Half),
+            ],
         };
     }
 
@@ -108,6 +116,7 @@ enum SitePage: string implements HasLabel
             self::Contact => 'contact',
             self::Privacy => 'privacy',
             self::Projects => 'projects.index',
+            self::Blog => 'posts.index',
         };
     }
 }

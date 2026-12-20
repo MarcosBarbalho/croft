@@ -2,7 +2,6 @@
 
 return [
     'skip_to_content' => 'Skip to content',
-    'placeholder' => 'Content under construction.',
 
     'meta' => [
         'default_description' => 'Architecture and interiors: projects, ideas and contact.',
@@ -23,16 +22,7 @@ return [
         'client_area' => 'Client area',
     ],
 
-    'pages' => [
-        'projects' => ['title' => 'Projects', 'lead' => 'A selection of residential, commercial and interior projects.'],
-        'blog' => [
-            'title' => 'Blog',
-            'lead' => 'Ideas, references and behind the scenes.',
-            'tag_title' => 'Posts about :tag',
-            'empty' => 'No posts published yet.',
-            'back' => 'Back to the blog',
-        ],
-    ],
+    'enlarge_photo' => 'Enlarge photo',
 
     'pagination' => [
         'label' => 'Pagination',
