@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Settings\ColorHistorySettings;
 use Spatie\LaravelSettings\Events\SavingSettings;
 
 /**
@@ -12,6 +13,11 @@ class LogSettingsChanges
 {
     public function handle(SavingSettings $event): void
     {
+        // O histórico de cores acompanha a Aparência, que já registra a troca.
+        if ($event->settings instanceof ColorHistorySettings) {
+            return;
+        }
+
         $old = collect($event->originalValues?->all() ?? []);
         $new = collect($event->properties->all());
 

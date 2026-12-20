@@ -4,7 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Enums\ThemePreset;
 use App\Settings\AppearanceSettings;
+use App\Settings\ColorHistorySettings;
 use App\Support\Theme\Color;
+use App\Support\Value;
 use BackedEnum;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\ColorPicker;
@@ -36,6 +38,13 @@ class ManageAppearance extends SettingsPage
 
     /** Contraste mínimo recomendado para texto (WCAG AA). */
     private const float MIN_CONTRAST = 4.5;
+
+    /**
+     * Cores no ar antes de salvar (para guardar no histórico).
+     *
+     * @var array<string, string>
+     */
+    private array $previousColors = [];
 
     public static function getNavigationGroup(): string
     {
@@ -79,16 +88,16 @@ class ManageAppearance extends SettingsPage
                     ]),
                 Section::make(__('settings.appearance.colors'))
                     ->schema([
-                        Select::make('preset')
-                            ->label(__('settings.appearance.preset'))
-                            ->helperText(__('settings.appearance.preset_help'))
-                            ->options(ThemePreset::class)
+                        Select::make('palette')
+                            ->label(__('settings.appearance.palette'))
+                            ->helperText(__('settings.appearance.palette_help'))
+                            ->options(fn (): array => self::paletteOptions())
+                            ->allowHtml()
+                            ->native(false)
                             ->dehydrated(false)
                             ->live()
                             ->afterStateUpdated(function (mixed $state, Set $set): void {
-                                $preset = $state instanceof ThemePreset ? $state : ThemePreset::tryFrom((string) $state);
-
-                                foreach ($preset?->colors() ?? [] as $field => $color) {
+                                foreach (self::paletteColors(Value::string($state)) ?? [] as $field => $color) {
                                     $set($field, $color);
                                 }
                             }),
@@ -101,6 +110,12 @@ class ManageAppearance extends SettingsPage
                                 ->live(),
                             AppearanceSettings::colorFields(),
                         ),
+                        TextInput::make('palette_name')
+                            ->label(__('settings.appearance.palette_name'))
+                            ->helperText(__('settings.appearance.palette_name_help'))
+                            ->maxLength(40)
+                            ->dehydrated(false)
+                            ->visible(fn (Get $get): bool => self::colorsChanged($get)),
                     ]),
             ]),
             Group::make([
@@ -110,7 +125,7 @@ class ManageAppearance extends SettingsPage
                         View::make('filament.settings.theme-preview')
                             ->viewData(fn (Get $get): array => [
                                 'variables' => app(AppearanceSettings::class)->cssVariables(self::colors($get)),
-                                'siteName' => (string) $get('site_name'),
+                                'siteName' => Value::string($get('site_name')),
                             ]),
                     ]),
                 View::make('filament.settings.theme-contrast')
@@ -128,22 +143,76 @@ class ManageAppearance extends SettingsPage
         ]);
     }
 
+    protected function beforeSave(): void
+    {
+        $this->previousColors = app(AppearanceSettings::class)->colors();
+    }
+
+    /**
+     * Cores novas entram no topo do histórico; as anteriores são guardadas antes,
+     * para não se perderem na primeira troca.
+     */
+    protected function afterSave(): void
+    {
+        $current = app(AppearanceSettings::class)->colors();
+
+        if ($current === $this->previousColors) {
+            return;
+        }
+
+        $history = app(ColorHistorySettings::class);
+        $history->ensure($this->previousColors);
+        $history->record($current, Value::nullableString(trim(Value::string($this->data['palette_name'] ?? null))));
+        $history->save();
+
+        $this->data['palette_name'] = null;
+        $this->data['approve_colors'] = false;
+    }
+
+    /**
+     * Combinações prontas e histórico, num seletor só.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private static function paletteOptions(): array
+    {
+        $presets = collect(ThemePreset::cases())
+            ->mapWithKeys(fn (ThemePreset $preset): array => ["preset:{$preset->value}" => e($preset->getLabel())])
+            ->all();
+
+        return array_filter([
+            __('settings.appearance.palette_history') => app(ColorHistorySettings::class)->options(),
+            __('settings.appearance.palette_presets') => $presets,
+        ]);
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    private static function paletteColors(string $key): ?array
+    {
+        [$source, $id] = array_pad(explode(':', $key, 2), 2, '');
+
+        return match ($source) {
+            'preset' => ThemePreset::tryFrom($id)?->colors(),
+            'history' => ctype_digit($id) ? app(ColorHistorySettings::class)->colors((int) $id) : null,
+            default => null,
+        };
+    }
+
     /**
      * @return array<string, string>
      */
     private static function colors(Get $get): array
     {
         return collect(AppearanceSettings::colorFields())
-            ->mapWithKeys(fn (string $field): array => [$field => Color::normalize((string) $get($field))])
+            ->mapWithKeys(fn (string $field): array => [$field => Color::normalize(Value::string($get($field)))])
             ->all();
     }
 
     private static function colorsChanged(Get $get): bool
     {
-        $saved = app(AppearanceSettings::class);
-
-        return collect(self::colors($get))
-            ->contains(fn (string $color, string $field): bool => $color !== Color::normalize($saved->{$field}));
+        return self::colors($get) !== app(AppearanceSettings::class)->colors();
     }
 
     /**
@@ -163,20 +232,20 @@ class ManageAppearance extends SettingsPage
             ['color_accent_contrast', 'color_accent'],
         ];
 
-        return collect($pairs)
-            ->map(function (array $pair) use ($colors): ?string {
-                $ratio = Color::contrast($colors[$pair[0]], $colors[$pair[1]]);
+        $warnings = [];
 
-                return $ratio < self::MIN_CONTRAST
-                    ? __('settings.appearance.contrast_warning', [
-                        'foreground' => __("settings.appearance.{$pair[0]}"),
-                        'background' => __("settings.appearance.{$pair[1]}"),
-                        'ratio' => number_format($ratio, 1, ',', ''),
-                    ])
-                    : null;
-            })
-            ->filter()
-            ->values()
-            ->all();
+        foreach ($pairs as [$foreground, $background]) {
+            $ratio = Color::contrast($colors[$foreground], $colors[$background]);
+
+            if ($ratio < self::MIN_CONTRAST) {
+                $warnings[] = Value::string(__('settings.appearance.contrast_warning', [
+                    'foreground' => Value::string(__("settings.appearance.{$foreground}")),
+                    'background' => Value::string(__("settings.appearance.{$background}")),
+                    'ratio' => number_format($ratio, 1, ',', ''),
+                ]));
+            }
+        }
+
+        return $warnings;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Settings;
 
 use App\Support\Theme\Color;
+use App\Support\Value;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -50,6 +51,22 @@ class AppearanceSettings extends Settings
     }
 
     /**
+     * As 7 cores salvas, normalizadas (#rrggbb).
+     *
+     * @return array<string, string>
+     */
+    public function colors(): array
+    {
+        $colors = [];
+
+        foreach (self::colorFields() as $field) {
+            $colors[$field] = Color::normalize(Value::string($this->{$field}));
+        }
+
+        return $colors;
+    }
+
+    /**
      * Variáveis CSS do tema (substituem as de tokens.css).
      *
      * @param  array<string, string>|null  $colors  cores alternativas (prévia do painel)
@@ -57,7 +74,7 @@ class AppearanceSettings extends Settings
      */
     public function cssVariables(?array $colors = null): array
     {
-        $c = fn (string $field): string => Color::normalize($colors[$field] ?? $this->{$field});
+        $c = fn (string $field): string => Color::normalize($colors[$field] ?? Value::string($this->{$field}));
 
         $background = $c('color_background');
         $surface = $c('color_surface');

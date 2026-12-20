@@ -5,6 +5,7 @@ use App\Filament\Pages\ManageContact;
 use App\Filament\Pages\ManageLayout;
 use App\Models\User;
 use App\Settings\AppearanceSettings;
+use App\Settings\ColorHistorySettings;
 use App\Settings\ContactSettings;
 use App\Settings\LayoutSettings;
 use Filament\Forms\Components\Repeater;
@@ -44,6 +45,38 @@ it('requires approving the preview to change colors', function (): void {
     expect(app(AppearanceSettings::class)->refresh()->color_accent)->toBe('#ff6600')
         ->and(Activity::where('description', 'settings.appearance')->sole()->properties['attributes'])
         ->toBe(['color_accent' => '#ff6600']);
+});
+
+it('keeps a history of the colors used and restores an old palette', function (): void {
+    Livewire::test(ManageAppearance::class)
+        ->fillForm(['color_accent' => '#ff6600', 'palette_name' => 'Laranja', 'approve_colors' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $palettes = app(ColorHistorySettings::class)->refresh()->palettes;
+
+    expect($palettes)->toHaveCount(2)
+        ->and($palettes[0]['name'])->toBe('Laranja')
+        ->and($palettes[0]['colors']['color_accent'])->toBe('#ff6600')
+        ->and($palettes[1]['colors']['color_accent'])->toBe('#7aa2c7');
+
+    // Voltar à combinação anterior: o seletor preenche as cores para revisar e salvar.
+    Livewire::test(ManageAppearance::class)
+        ->fillForm(['palette' => 'history:1'])
+        ->assertSchemaStateSet(['color_accent' => '#7aa2c7']);
+});
+
+it('moves a reused palette to the top of the history instead of duplicating it', function (): void {
+    $history = app(ColorHistorySettings::class);
+    $colors = app(AppearanceSettings::class)->colors();
+
+    $history->record($colors, 'Padrão');
+    $history->record([...$colors, 'color_accent' => '#ff6600']);
+    $history->record($colors);
+
+    expect($history->palettes)->toHaveCount(2)
+        ->and($history->palettes[0]['name'])->toBe('Padrão')
+        ->and($history->palettes[0]['colors'])->toBe($colors);
 });
 
 it('warns about low contrast without blocking', function (): void {
