@@ -406,3 +406,162 @@
 .pagination__status {
     color: var(--color-text-muted);
 }
+
+/*
+ * Galeria orgânica do projeto. A ordem das linhas vem do painel; o layout de cada
+ * linha é fixo: larga, par desencontrado, deslocada à direita e vídeo com texto.
+ */
+.project-gallery {
+    display: grid;
+    gap: clamp(3rem, 1.5rem + 6vw, 7.5rem);
+    padding-block-end: clamp(4rem, 2rem + 6vw, 10rem);
+
+    @media (width < 48rem) {
+        padding-inline: 0;
+    }
+}
+
+.gallery-photo {
+    margin: 0;
+
+    & a {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        border-radius: var(--radius-md);
+    }
+
+    & img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    & a:hover img {
+        transform: scale(1.02);
+    }
+
+    & figcaption {
+        margin-top: var(--space-3);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+}
+
+.gallery-row--full .gallery-photo a {
+    aspect-ratio: 16 / 9;
+    max-height: 45rem;
+
+    @media (width < 48rem) {
+        border-radius: 0;
+    }
+}
+
+.gallery-row--full figcaption {
+    @media (width < 48rem) {
+        padding-inline: var(--container-padding);
+    }
+}
+
+.gallery-row--pair {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+
+    @media (width >= 48rem) {
+        grid-template-columns: 7fr 5fr;
+
+        & > :nth-child(1) a {
+            aspect-ratio: 4 / 5;
+        }
+
+        & > :nth-child(2) {
+            margin-top: clamp(4rem, 2rem + 8vw, 12.5rem);
+
+            & a {
+                aspect-ratio: 4 / 3.2;
+            }
+        }
+    }
+
+    /* Celular: primeira à direita, segunda à esquerda e menor. */
+    @media (width < 48rem) {
+        gap: var(--space-4);
+        padding-inline: var(--container-padding);
+
+        & > :nth-child(1) {
+            width: 82%;
+            margin-left: auto;
+
+            & a {
+                aspect-ratio: 4 / 5;
+            }
+        }
+
+        & > :nth-child(2) {
+            width: 70%;
+
+            & a {
+                aspect-ratio: 4 / 3;
+            }
+        }
+    }
+}
+
+.gallery-row--offset {
+    display: flex;
+    justify-content: flex-end;
+
+    & .gallery-photo {
+        width: 75%;
+    }
+
+    & a {
+        aspect-ratio: 3 / 2;
+    }
+
+    @media (width < 48rem) {
+        padding-inline: var(--container-padding);
+
+        & .gallery-photo {
+            width: 100%;
+        }
+    }
+}
+
+.gallery-row--video {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+
+    @media (width >= 48rem) {
+        grid-template-columns: 5fr 7fr;
+        gap: clamp(2rem, 1rem + 4vw, 4rem);
+
+        /* Sem texto, o vídeo ocupa a linha toda. */
+        & > .content-embed:only-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (width < 48rem) {
+        padding-inline: var(--container-padding);
+    }
+
+    & .content-embed {
+        margin: 0;
+    }
+}
+
+.gallery-row__text {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.gallery-row--video figcaption {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}

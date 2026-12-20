@@ -32,7 +32,6 @@ class ProjectFactory extends Factory
             'status' => PublicationStatus::Draft,
             'published_at' => null,
             'sort_order' => 0,
-            'is_featured' => false,
         ];
     }
 
@@ -49,13 +48,6 @@ class ProjectFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => PublicationStatus::Published,
             'published_at' => fake()->dateTimeBetween('+1 hour', '+1 month'),
-        ]);
-    }
-
-    public function featured(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_featured' => true,
         ]);
     }
 }

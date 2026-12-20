@@ -3,8 +3,13 @@
 namespace App\Models;
 
 use App\Enums\ProjectCategory;
+use App\Enums\ProjectSituation;
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\HasPublication;
+use App\Support\Images\ResponsiveImage;
+use App\Support\Images\SectionImage;
+use App\Support\Projects\GalleryRow;
+use App\Support\Projects\ProjectGallery;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,15 +22,20 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Projeto do portfólio. Capa e galeria virão do medialibrary (passo 7).
+ * Projeto do portfólio. Capa e galeria ficam no próprio registro (JSON), com texto
+ * alternativo, legenda e ponto focal por foto; os arquivos são WebP gerados por
+ * App\Support\Images\SectionImage.
  *
  * @property PublicationStatus $status
  * @property Carbon|null $published_at
  * @property ProjectCategory|null $category
+ * @property ProjectSituation|null $situation
+ * @property array<string, mixed>|null $cover
+ * @property list<array{type: string, data: array<string, mixed>}>|null $gallery
  */
 #[Fillable([
-    'title', 'slug', 'summary', 'description', 'location', 'year', 'area',
-    'category', 'status', 'published_at', 'sort_order', 'is_featured',
+    'title', 'slug', 'summary', 'description', 'cover', 'gallery', 'location', 'year', 'area',
+    'category', 'situation', 'status', 'published_at', 'sort_order',
 ])]
 class Project extends Model
 {
@@ -42,7 +52,9 @@ class Project extends Model
             'year' => 'integer',
             'area' => 'decimal:2',
             'sort_order' => 'integer',
-            'is_featured' => 'boolean',
+            'situation' => ProjectSituation::class,
+            'cover' => 'array',
+            'gallery' => 'array',
         ];
     }
 
@@ -65,12 +77,30 @@ class Project extends Model
         return collect([$this->category?->getLabel(), $this->location, $this->year])->filter()->implode(' · ');
     }
 
+    /**
+     * Capa pronta para exibir, ou null quando não há foto.
+     */
+    public function coverImage(): ?ResponsiveImage
+    {
+        return SectionImage::resolve($this->cover);
+    }
+
+    /**
+     * Galeria agrupada nas linhas do layout orgânico.
+     *
+     * @return list<GalleryRow>
+     */
+    public function galleryRows(): array
+    {
+        return ProjectGallery::rows($this->gallery ?? []);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
             ->logOnly([
-                'title', 'slug', 'summary', 'description', 'location', 'year', 'area',
-                'category', 'status', 'published_at', 'sort_order', 'is_featured',
+                'title', 'slug', 'summary', 'description', 'cover', 'gallery', 'location', 'year', 'area',
+                'category', 'situation', 'status', 'published_at', 'sort_order',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();

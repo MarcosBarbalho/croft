@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ProjectCategory;
+use App\Enums\ProjectSituation;
 use App\Models\Project;
 
 it('only exposes published projects whose date has arrived', function (): void {
@@ -19,9 +20,9 @@ it('orders projects by manual order, then by most recent', function (): void {
     expect(Project::ordered()->pluck('id')->all())->toBe([$first->id, $newer->id, $older->id]);
 });
 
-it('casts category and featured flag', function (): void {
-    $project = Project::factory()->featured()->create(['category' => ProjectCategory::Interiors])->fresh();
+it('casts category and situation', function (): void {
+    $project = Project::factory()->create(['category' => ProjectCategory::Interiors, 'situation' => ProjectSituation::Completed])->fresh();
 
     expect($project?->category)->toBe(ProjectCategory::Interiors)
-        ->and($project?->is_featured)->toBeTrue();
+        ->and($project?->situation)->toBe(ProjectSituation::Completed);
 });

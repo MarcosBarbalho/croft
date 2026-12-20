@@ -1,8 +1,14 @@
 <?php
 
 use App\Enums\ProjectCategory;
+use App\Enums\ProjectSituation;
 use App\Http\Controllers\ProjectController;
 use App\Models\Project;
+use App\Support\Images\SectionImage;
+use App\Support\Projects\GalleryRow;
+use App\Support\Projects\ProjectGallery;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('lists published projects with category filters and counts', function (): void {
     Project::factory()->published()->count(2)->create(['category' => ProjectCategory::Residential, 'year' => 2020]);
@@ -54,4 +60,40 @@ it('has no previous link on the newest project', function (): void {
     $newest = Project::factory()->published()->create(['published_at' => now()->subMinute()]);
 
     $this->get(route('projects.show', $newest->slug))->assertDontSee(__('pages.projects.previous'));
+});
+
+it('shows the cover, the situation and the gallery rows', function (): void {
+    Storage::fake(SectionImage::DISK);
+    $photo = fn (string $alt): array => ['type' => 'photo', 'data' => ['image' => ['path' => app(SectionImage::class)->store(UploadedFile::fake()->image("{$alt}.jpg", 1600, 1000)), 'alt' => $alt, 'focus' => 'center'], 'caption' => "Legenda {$alt}"]];
+
+    $project = Project::factory()->published()->create([
+        'situation' => ProjectSituation::Completed,
+        'cover' => ['path' => app(SectionImage::class)->store(UploadedFile::fake()->image('capa.jpg', 1600, 1000)), 'alt' => 'Fachada', 'focus' => 'center'],
+        'gallery' => [
+            $photo('Sala'),
+            ['type' => 'video', 'data' => ['url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'title' => 'O processo', 'text' => '', 'caption' => '']],
+            $photo('Escada'),
+            $photo('Cozinha'),
+            ['type' => 'video', 'data' => ['url' => 'https://example.com/nao-suportado']],
+        ],
+    ]);
+
+    $this->get(route('projects.show', $project->slug))
+        ->assertOk()
+        ->assertSee('alt="Fachada"', false)
+        ->assertSee(ProjectSituation::Completed->getLabel())
+        ->assertSeeInOrder(['gallery-row--full', 'Legenda Sala', 'gallery-row--video', 'O processo', 'gallery-row--pair', 'Legenda Escada', 'Legenda Cozinha'], false)
+        ->assertDontSee('example.com/nao-suportado');
+});
+
+it('groups gallery photos into the layout cycle', function (): void {
+    Storage::fake(SectionImage::DISK);
+    $path = app(SectionImage::class)->store(UploadedFile::fake()->image('foto.jpg', 800, 600));
+    $photos = array_fill(0, 5, ['type' => 'photo', 'data' => ['image' => ['path' => $path, 'alt' => 'Foto']]]);
+    $photos[] = ['type' => 'photo', 'data' => ['image' => ['path' => '../.env', 'alt' => 'Inválida']]];
+
+    $layouts = array_map(fn (GalleryRow $row): string => $row->layout.':'.count($row->photos), ProjectGallery::rows($photos));
+
+    // Ciclo larga → par → deslocada; a foto com caminho inválido é ignorada.
+    expect($layouts)->toBe(['full:1', 'pair:2', 'offset:1', 'full:1']);
 });

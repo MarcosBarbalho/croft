@@ -33,7 +33,9 @@ return [
             'year' => 'Ano',
             'area' => 'Área',
             'category' => 'Categoria',
+            'situation' => 'Situação',
         ],
+        'gallery' => 'Galeria do projeto',
     ],
     'contact' => [
         'fallback_title' => 'Escreva para nós',

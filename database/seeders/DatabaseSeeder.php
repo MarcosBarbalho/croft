@@ -36,8 +36,7 @@ class DatabaseSeeder extends Seeder
         Post::factory(2)->draft()->create();
         Post::factory()->scheduled()->create();
 
-        Project::factory(5)->published()->create();
-        Project::factory()->published()->featured()->create(['sort_order' => 0]);
+        Project::factory(6)->published()->create();
         Project::factory()->create();
 
         $contact = Form::factory()->create();

@@ -77,6 +77,7 @@ Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip,
 6. Backup no R2 + teste de restauração.
 7. Funcionalidades em iterações: posts → mídia → settings do site inteiro (conteúdo e cores) → nova home → projetos → triagem (formulário, notificações email/Telegram, dashboard e tabela) → SEO.
 - Decisão (2026-12-20): home com carrossel em tela cheia e layout orgânico (prévia no canvas); `is_featured` sai de `Project` (a home destaca o projeto mais recente).
+- Decisão (2026-12-21): capa e galeria de `Project` ficam em JSON no próprio projeto (não no medialibrary), para ter alt, legenda e ponto focal por foto; galeria em ordem livre com fotos e vídeos (YouTube/Vimeo/Instagram), layout orgânico definido no código; `situation` com opções fixas (enum `ProjectSituation`). Capa de `Post` continua no medialibrary.
 - Decisão (2026-12-20): passos 5 (deploy no staging) e 6 (backup no R2) **adiados**; seguir direto para o passo 7, desenvolvendo só localmente. Retomar deploy/backup quando o cliente estiver pronto para publicar.
 
 ## Convenções de trabalho

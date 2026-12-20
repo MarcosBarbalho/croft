@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -22,6 +23,8 @@ pest()->extend(TestCase::class)
 // Browser tests precisam do CSS/JS reais e continuam usando o Vite.
 pest()->beforeEach(function (): void {
     $this->withoutVite();
+    // Uploads, fotos e miniaturas nunca vão para o disco real do ambiente de dev.
+    Storage::fake('public');
 })->in('Feature');
 
 // O Chromium roda dentro do container `app` e não alcança o Vite dev server do

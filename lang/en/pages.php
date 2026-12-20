@@ -33,7 +33,9 @@ return [
             'year' => 'Year',
             'area' => 'Area',
             'category' => 'Category',
+            'situation' => 'Situation',
         ],
+        'gallery' => 'Project gallery',
     ],
     'contact' => [
         'fallback_title' => 'Write to us',

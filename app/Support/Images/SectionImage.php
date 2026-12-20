@@ -93,6 +93,23 @@ class SectionImage
         );
     }
 
+    /**
+     * URL da menor versão gerada (miniaturas do painel), ou null sem foto.
+     */
+    public static function smallestUrl(mixed $value): ?string
+    {
+        $path = self::firstFile(is_array($value) ? ($value['path'] ?? null) : null);
+
+        if (! is_string($path) || ! preg_match(self::PATTERN, $path, $matches)) {
+            return null;
+        }
+
+        [, $uuid, $mainWidth] = $matches;
+        $smallest = min(self::WIDTHS[0], (int) $mainWidth);
+
+        return Storage::disk(self::DISK)->url($smallest < (int) $mainWidth ? self::DIRECTORY."/{$uuid}-{$smallest}.webp" : $path);
+    }
+
     private function convert(string $source, int $width): string
     {
         $target = sys_get_temp_dir().'/'.Str::uuid().'.webp';
