@@ -3,8 +3,16 @@
 return [
     'navigation_group' => 'Páginas',
     'preview_banner' => 'Pré-visualização do rascunho: o site no ar ainda não mudou.',
-    'carousel_label' => 'Destaques',
-    'see_project' => 'Ver projeto',
+    'latest' => 'Mais recente',
+    'carousel' => [
+        'label' => 'Destaques',
+        'slide' => 'Foto :current de :total',
+        'go_to' => 'Ir para a foto :number',
+        'previous' => 'Foto anterior',
+        'next' => 'Próxima foto',
+        'pause' => 'Pausar',
+        'play' => 'Continuar',
+    ],
     'section_unavailable' => 'A página ligada a esta seção está desligada (Site → Layout), então ela não aparece no site.',
 
     'names' => [
@@ -53,9 +61,6 @@ return [
         'text' => 'Texto',
         'intro' => 'Introdução',
         'link_label' => 'Texto do link',
-        'name' => 'Nome',
-        'registration' => 'Registro profissional',
-        'registration_help' => 'Ex.: CAU A123456-7.',
         'quote' => 'Citação',
         'show_social_links' => 'Mostrar redes sociais',
         'show_social_links_help' => 'As redes cadastradas em Site → Contato.',
@@ -69,7 +74,10 @@ return [
         'slides' => 'Fotos',
         'slides_help' => 'Até :max fotos. Arraste para mudar a ordem.',
         'add_slide' => 'Adicionar foto',
-        'caption' => 'Legenda',
+        'slide_from_project' => 'Opcional. Vazio, usa os dados do projeto escolhido.',
+        'slide_link_label' => 'Texto do botão do projeto',
+        'scroll_label' => 'Texto do convite para rolar',
+        'architect_help' => 'Nome, registro e foto ficam em Site → Arquiteto.',
         'project_link' => 'Link para projeto',
         'project_link_help' => 'Opcional. Só projetos publicados.',
     ],
@@ -89,11 +97,13 @@ return [
     // Conteúdo inicial das seções, até o cliente editar.
     'defaults' => [
         'home' => [
+            'hero' => [
+                'link_label' => 'Ver projeto',
+                'scroll_label' => 'Role para explorar',
+            ],
             'architect' => [
                 'eyebrow' => 'Arquiteto responsável',
-                'name' => 'Nome do arquiteto',
-                'registration' => 'CAU A000000-0',
-                'quote' => 'Cada projeto começa ouvindo quem vai viver o espaço. O desenho vem depois, para durar.',
+                'quote' => 'Projeto casas, lojas e interiores que respondem ao lugar e a quem vive neles. Cada projeto começa por ouvir e termina na obra entregue.',
             ],
             'projects_cta' => [
                 'eyebrow' => 'Novo projeto',

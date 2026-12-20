@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Policies\ActivityPolicy;
+use App\Support\Pages\PagePreview;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -15,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Um por requisição: o middleware ResolvePagePreview liga na pré-visualização assinada.
+        $this->app->scoped(PagePreview::class);
     }
 
     /**

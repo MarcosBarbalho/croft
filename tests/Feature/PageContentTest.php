@@ -10,7 +10,7 @@ it('fills missing sections and fields with defaults and drops unknown ones', fun
     $page = Page::create([
         'key' => SitePage::Home,
         'published' => [
-            'architect' => ['name' => 'Ana Croft', 'unknown' => 'x'],
+            'architect' => ['quote' => 'Ana Croft', 'unknown' => 'x'],
             'removed_section' => ['visible' => true],
         ],
     ]);
@@ -18,8 +18,8 @@ it('fills missing sections and fields with defaults and drops unknown ones', fun
     $content = $page->publishedContent();
 
     expect(array_keys($content))->toBe(array_keys(SitePage::Home->sections()))
-        ->and($content['architect']['name'])->toBe('Ana Croft')
-        ->and($content['architect']['quote'])->toBe(__('pages.defaults.home.architect.quote'))
+        ->and($content['architect']['quote'])->toBe('Ana Croft')
+        ->and($content['architect']['eyebrow'])->toBe(__('pages.defaults.home.architect.eyebrow'))
         ->and($content['architect'])->not->toHaveKey('unknown');
 });
 

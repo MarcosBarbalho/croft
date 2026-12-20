@@ -26,13 +26,13 @@ it('shows the most recent projects first', function (): void {
     $latest = Project::factory()->published()->create(['published_at' => now()->subDay()]);
 
     $this->get(route('home'))->assertSeeInOrder([$latest->title, __('pages.defaults.home.about.title')]);
-    expect(substr_count($this->get(route('home'))->getContent(), 'class="project-card"'))->toBe(4);
+    expect(substr_count($this->get(route('home'))->getContent(), 'class="project-tile '))->toBe(4);
 });
 
 it('shows only published content and hides hidden sections', function (): void {
     $page = Page::for(SitePage::Home);
     $content = $page->draftContent();
-    $content['architect']['name'] = 'Ana Croft';
+    $content['architect']['quote'] = 'Ana Croft';
     $content['about']['visible'] = false;
     $page->saveDraft($content);
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SitePage;
+use App\Support\Pages\PagePreview;
 use App\Support\Pages\PageSection;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -108,10 +109,23 @@ class Page extends Model
     }
 
     /**
-     * Seções visíveis do conteúdo informado, prontas para a view.
+     * Seções visíveis da página para a requisição atual: o rascunho numa
+     * pré-visualização assinada, senão o conteúdo publicado.
+     *
+     * @return array<string, PageSection>
+     */
+    public static function sectionsFor(SitePage $page): array
+    {
+        $record = self::for($page);
+
+        return $record->visibleSections(app(PagePreview::class)->active ? $record->draftContent() : $record->publishedContent());
+    }
+
+    /**
+     * Seções visíveis do conteúdo informado, prontas para a view, pela chave.
      *
      * @param  array<string, array<string, mixed>>  $content
-     * @return list<PageSection>
+     * @return array<string, PageSection>
      */
     public function visibleSections(array $content): array
     {
@@ -122,7 +136,7 @@ class Page extends Model
                 continue;
             }
 
-            $sections[] = new PageSection($key, $type->view(), $type->viewData($content[$key]));
+            $sections[$key] = new PageSection($key, $type->view(), $type->viewData($content[$key]));
         }
 
         return $sections;
@@ -136,13 +150,13 @@ class Page extends Model
     {
         $content = [];
 
-        foreach (array_keys($this->key->sections()) as $key) {
+        foreach ($this->key->sections() as $key => $type) {
             $defaults = $this->key->defaults($key);
             $values = is_array($stored[$key] ?? null) ? $stored[$key] : [];
 
             /** @var array<string, mixed> $section */
             $section = array_replace($defaults, Arr::only($values, array_keys($defaults)));
-            $section['visible'] = (bool) $section['visible'];
+            $section['visible'] = ! $type->isHideable() || (bool) $section['visible'];
             $content[$key] = $section;
         }
 

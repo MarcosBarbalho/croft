@@ -2,9 +2,12 @@
     'title' => null,
     'description' => null,
     'noindex' => false,
+    // Cabeçalho transparente sobre a foto do topo (home e detalhe de projeto).
+    'overlayHeader' => false,
 ])
 
 @inject('appearance', 'App\Settings\AppearanceSettings')
+@inject('pagePreview', 'App\Support\Pages\PagePreview')
 
 @php
     $siteName = $appearance->site_name;
@@ -22,7 +25,7 @@
         <title>{{ $fullTitle }}</title>
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ url()->current() }}">
-        @if ($noindex)
+        @if ($noindex || $pagePreview->active)
             <meta name="robots" content="noindex, nofollow">
         @endif
 
@@ -48,7 +51,14 @@
     <body>
         <a class="skip-link" href="#main">{{ __('site.skip_to_content') }}</a>
 
-        <div class="site">
+        @if ($pagePreview->active)
+            <p class="preview-banner" role="status">{{ __('pages.preview_banner') }}</p>
+        @endif
+
+        <div @class(['site', 'site--overlay-header' => $overlayHeader]) x-data="decorLine">
+            {{-- Linha decorativa: curva suave que liga os elementos marcados com data-line. --}}
+            <svg class="decor-line" aria-hidden="true" x-ref="svg"><path x-ref="path" /><circle x-ref="dot" r="4" /></svg>
+
             <x-site-header />
 
             <main id="main" class="site-main" tabindex="-1">

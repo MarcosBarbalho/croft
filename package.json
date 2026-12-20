@@ -10,9 +10,11 @@
     },
     "devDependencies": {
         "@vitest/coverage-v8": "^5.1.2",
+        "browserslist": "^4.30.0",
         "concurrently": "^10.0.3",
         "jsdom": "^31.3.0",
         "laravel-vite-plugin": "^3.1",
+        "lightningcss": "^1.33.0",
         "playwright": "1.59.1",
         "vite": "^8.0.0",
         "vitest": "^5.1.2"
@@ -21,7 +23,12 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@alpinejs/collapse": "^3.17.6",
         "@alpinejs/focus": "^3.17.6",
-        "alpinejs": "^3.17.6"
+        "alpinejs": "^3.17.6",
+        "embla-carousel": "^8.6.0",
+        "embla-carousel-autoplay": "^8.6.0",
+        "embla-carousel-fade": "^8.6.0",
+        "photoswipe": "^5.4.4"
     }
 }

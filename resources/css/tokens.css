@@ -42,6 +42,8 @@
     --text-2xl: clamp(1.728rem, 1.3449rem + 1.7034vw, 2.665rem);
     --text-3xl: clamp(2.0736rem, 1.4691rem + 2.6875vw, 3.552rem);
     --text-display: clamp(2.488rem, 1.569rem + 4.0852vw, 4.735rem);
+    --text-4xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+    --text-display-xl: clamp(2.75rem, 1.4rem + 5.6vw, 6rem);
 
     /* Espaçamento */
     --space-1: 0.25rem;
@@ -64,6 +66,7 @@
     /* Forma e movimento */
     --radius-sm: 6px;
     --radius-md: 12px;
+    --radius-lg: 16px;
     --radius-pill: 999px;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --transition-fast: 150ms var(--ease-out);

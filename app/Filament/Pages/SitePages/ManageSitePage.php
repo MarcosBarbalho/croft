@@ -133,7 +133,7 @@ abstract class ManageSitePage extends Page
                 ->tooltip(__('pages.actions.preview_help'))
                 ->icon(Heroicon::OutlinedEye)
                 ->color('gray')
-                ->url(fn (): string => URL::temporarySignedRoute('pages.preview', now()->addDay(), ['page' => static::sitePage()]))
+                ->url(fn (): string => URL::temporarySignedRoute(static::sitePage()->route(), now()->addDay(), ['preview' => 1]))
                 ->openUrlInNewTab(),
             Action::make('discard')
                 ->label(__('pages.actions.discard'))

@@ -1,0 +1,264 @@
+/* Peças reutilizadas em todas as páginas. */
+.heading-xl {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.035em;
+    line-height: 1;
+}
+
+.heading-lg {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.text-muted {
+    color: var(--color-text-muted);
+}
+
+.text-link {
+    color: var(--color-accent);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--color-accent-hover);
+    }
+}
+
+/* Espaço entre os blocos da página (sem borda entre eles). */
+.section-block {
+    padding-bottom: clamp(4rem, 2rem + 6vw, 10rem);
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    margin-bottom: var(--space-12);
+
+    & .eyebrow {
+        margin-bottom: var(--space-3);
+    }
+}
+
+.section-heading__intro {
+    max-width: 40rem;
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+}
+
+.pill {
+    display: inline-flex;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+}
+
+/* Círculo com seta dos cards clicáveis. */
+.arrow-circle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 40%, transparent);
+    border-radius: 50%;
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+
+    & svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    a:hover > & {
+        border-color: var(--color-accent);
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
+    }
+}
+
+.round-button {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid color-mix(in srgb, var(--color-text) 40%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+    color: var(--color-text);
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--color-text);
+    }
+
+    & svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.round-button--small {
+    width: 2.25rem;
+    height: 2.25rem;
+
+    & svg {
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
+.button--large {
+    min-height: 3.5rem;
+    padding-inline: var(--space-8);
+}
+
+.button__icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* Fotos que encostam na borda da tela (layout orgânico). */
+.bleed-right {
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.bleed-left {
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+.media-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Cards de chamada: o card inteiro é o link para o contato. */
+.cta-card {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+    min-height: 15rem;
+    padding: clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--color-text);
+    }
+}
+
+.cta-card--with-image {
+    border: 0;
+    background: var(--color-placeholder);
+
+    &::before {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 70%, transparent) 50%, color-mix(in srgb, var(--color-bg) 20%, transparent));
+        content: '';
+    }
+}
+
+.cta-card--wide {
+    min-height: 20rem;
+}
+
+.cta-card--half {
+    min-height: 17.5rem;
+
+    &::before {
+        background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent), color-mix(in srgb, var(--color-bg) 55%, transparent) 60%, color-mix(in srgb, var(--color-bg) 20%, transparent));
+    }
+
+    @media (width >= 48rem) {
+        width: 52%;
+    }
+}
+
+.cta-card--accent {
+    align-items: flex-start;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 25%, var(--color-accent-soft));
+    background: var(--color-accent-soft);
+
+    @media (width >= 48rem) {
+        width: 58%;
+        margin-inline-start: auto;
+    }
+}
+
+.cta-card__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cta-card__body,
+.cta-card .arrow-circle {
+    position: relative;
+    z-index: 2;
+}
+
+.cta-card__body {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 48rem;
+}
+
+.cta-card__title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+
+    .cta-card--half &,
+    .cta-card--accent & {
+        font-size: var(--text-2xl);
+    }
+}
+
+.cta-card__text {
+    color: color-mix(in srgb, var(--color-text) 80%, transparent);
+}
+
+/* Linha decorativa do fundo (calculada em decor-line.js). */
+.site {
+    position: relative;
+    isolation: isolate;
+}
+
+.decor-line {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+
+    & path {
+        fill: none;
+        stroke: var(--color-accent);
+        stroke-linecap: round;
+        stroke-opacity: 0.35;
+        stroke-width: 1.5;
+    }
+
+    & circle {
+        fill: var(--color-accent);
+        fill-opacity: 0.6;
+    }
+}

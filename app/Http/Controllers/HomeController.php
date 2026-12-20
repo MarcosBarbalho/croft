@@ -10,8 +10,6 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        $page = Page::for(SitePage::Home);
-
-        return view('pages.home', ['sections' => $page->visibleSections($page->publishedContent())]);
+        return view('pages.home', ['sections' => Page::sectionsFor(SitePage::Home)]);
     }
 }

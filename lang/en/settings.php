@@ -3,6 +3,19 @@
 return [
     'navigation_group' => 'Site',
 
+    'architect' => [
+        'title' => 'Architect',
+        'help' => 'Used on the home page, the About page and the author box of posts. Social links come from Contact.',
+        'name' => 'Name',
+        'role' => 'Profession',
+        'role_help' => 'E.g. Architect and urban planner.',
+        'registration' => 'Professional registration',
+        'registration_help' => 'E.g. CAU A123456-7.',
+        'short_bio' => 'Short bio',
+        'short_bio_help' => 'Shown at the end of every post, with the name and photo.',
+        'photo' => 'Photo',
+    ],
+
     'appearance' => [
         'title' => 'Appearance',
         'identity' => 'Identity',

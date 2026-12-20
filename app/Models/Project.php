@@ -57,6 +57,14 @@ class Project extends Model
         $query->orderBy('sort_order')->orderByDesc('published_at');
     }
 
+    /**
+     * "Residencial · Cidade · 2026", sem as partes vazias.
+     */
+    public function meta(): string
+    {
+        return collect([$this->category?->getLabel(), $this->location, $this->year])->filter()->implode(' · ');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

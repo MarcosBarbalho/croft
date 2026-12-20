@@ -135,3 +135,14 @@ a {
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+/* Transição suave entre páginas (navegadores com View Transitions; os demais ignoram). */
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}

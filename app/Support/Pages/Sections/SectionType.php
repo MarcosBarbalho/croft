@@ -11,6 +11,24 @@ use Filament\Schemas\Components\Component;
  */
 abstract class SectionType
 {
+    /** Seções fixas (ex.: cabeçalho das listagens) não têm o interruptor "visível". */
+    private bool $hideable = true;
+
+    /**
+     * Marca a seção como fixa: sempre visível.
+     */
+    public function fixed(): static
+    {
+        $this->hideable = false;
+
+        return $this;
+    }
+
+    public function isHideable(): bool
+    {
+        return $this->hideable;
+    }
+
     abstract public function view(): string;
 
     /**

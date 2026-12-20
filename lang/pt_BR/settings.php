@@ -3,6 +3,19 @@
 return [
     'navigation_group' => 'Site',
 
+    'architect' => [
+        'title' => 'Arquiteto',
+        'help' => 'Usado na home, na página Sobre e na caixa do autor dos posts. As redes sociais vêm de Contato.',
+        'name' => 'Nome',
+        'role' => 'Profissão',
+        'role_help' => 'Ex.: Arquiteto e urbanista.',
+        'registration' => 'Registro profissional',
+        'registration_help' => 'Ex.: CAU A123456-7.',
+        'short_bio' => 'Apresentação curta',
+        'short_bio_help' => 'Aparece no fim de cada post, junto do nome e da foto.',
+        'photo' => 'Foto',
+    ],
+
     'appearance' => [
         'title' => 'Aparência',
         'identity' => 'Identidade',

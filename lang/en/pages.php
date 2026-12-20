@@ -3,8 +3,16 @@
 return [
     'navigation_group' => 'Pages',
     'preview_banner' => 'Draft preview: the live site has not changed yet.',
-    'carousel_label' => 'Highlights',
-    'see_project' => 'See project',
+    'latest' => 'Latest',
+    'carousel' => [
+        'label' => 'Highlights',
+        'slide' => 'Photo :current of :total',
+        'go_to' => 'Go to photo :number',
+        'previous' => 'Previous photo',
+        'next' => 'Next photo',
+        'pause' => 'Pause',
+        'play' => 'Play',
+    ],
     'section_unavailable' => 'The page linked to this section is turned off (Site → Layout), so it does not show on the site.',
 
     'names' => [
@@ -53,9 +61,6 @@ return [
         'text' => 'Text',
         'intro' => 'Introduction',
         'link_label' => 'Link text',
-        'name' => 'Name',
-        'registration' => 'Professional registration',
-        'registration_help' => 'E.g. CAU A123456-7.',
         'quote' => 'Quote',
         'show_social_links' => 'Show social links',
         'show_social_links_help' => 'The links set in Site → Contact.',
@@ -69,7 +74,10 @@ return [
         'slides' => 'Photos',
         'slides_help' => 'Up to :max photos. Drag to reorder.',
         'add_slide' => 'Add photo',
-        'caption' => 'Caption',
+        'slide_from_project' => 'Optional. Empty uses the chosen project details.',
+        'slide_link_label' => 'Project button text',
+        'scroll_label' => 'Scroll hint text',
+        'architect_help' => 'Name, registration and photo live in Site → Architect.',
         'project_link' => 'Link to project',
         'project_link_help' => 'Optional. Published projects only.',
     ],
@@ -88,10 +96,12 @@ return [
 
     'defaults' => [
         'home' => [
+            'hero' => [
+                'link_label' => 'See project',
+                'scroll_label' => 'Scroll to explore',
+            ],
             'architect' => [
                 'eyebrow' => 'Lead architect',
-                'name' => 'Architect name',
-                'registration' => 'CAU A000000-0',
                 'quote' => 'Every project starts by listening to the people who will live in the space.',
             ],
             'projects_cta' => [
