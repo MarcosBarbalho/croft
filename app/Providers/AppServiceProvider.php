@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Policies\ActivityPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePasswordRules();
+
+        // Model do pacote (fora de App\Models), então a policy não é descoberta automaticamente.
+        Gate::policy(Activity::class, ActivityPolicy::class);
     }
 
     /**
