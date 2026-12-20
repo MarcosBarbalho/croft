@@ -17,6 +17,7 @@ return [
 
     'names' => [
         'home' => 'Home',
+        'about' => 'About',
     ],
 
     'status' => [
@@ -52,9 +53,39 @@ return [
             'blog_cta' => 'Call to action before the blog',
             'blog' => 'Blog',
         ],
+        'about' => [
+            'hero' => 'Page top',
+            'manifesto' => 'Manifesto',
+            'numbers' => 'Numbers',
+            'profile' => 'Architect profile',
+            'process' => 'How we work',
+            'behind_the_scenes' => 'Behind the scenes',
+        ],
     ],
 
     'fields' => [
+        'page_title' => 'Page title',
+        'lead' => 'Opening text',
+        'statement' => 'Main statement',
+        'statement_muted' => 'Statement complement',
+        'statement_muted_help' => 'Shown right after, in a softer tone.',
+        'column_left' => 'Left column text',
+        'column_right' => 'Right column text',
+        'numbers' => 'Numbers',
+        'number_value' => 'Number',
+        'number_label' => 'Description',
+        'list_limits' => 'From :min to :max items. Drag to reorder.',
+        'list_max' => 'Up to :max items. Drag to reorder.',
+        'add_item' => 'Add item',
+        'bio' => 'Biography',
+        'paragraphs_help' => 'Leave a blank line between paragraphs.',
+        'timeline_title' => 'Timeline title',
+        'timeline' => 'Timeline',
+        'year' => 'Year',
+        'steps' => 'Steps',
+        'photo_1' => 'Photo 1 (largest)',
+        'photo_2' => 'Photo 2',
+        'photo_3' => 'Photo 3',
         'visible' => 'Show this section on the site',
         'eyebrow' => 'Small text above the title',
         'title' => 'Title',
@@ -134,6 +165,50 @@ return [
                 'eyebrow' => 'Blog',
                 'title' => 'Ideas and behind the scenes',
                 'link_label' => 'See all posts',
+            ],
+        ],
+        'about' => [
+            'hero' => [
+                'eyebrow' => 'About the studio',
+                'title' => 'Architecture that starts by listening',
+                'lead' => 'A deliberately small studio, to follow every project closely, from the first sketch to the finished build.',
+            ],
+            'manifesto' => [
+                'statement' => 'We design homes, shops and interiors that respond to the place and to the people who live in them.',
+                'statement_muted' => 'No ready-made formulas: every project starts with a conversation.',
+                'column_left' => 'The studio was born to make close architecture, where clients understand and take part in every decision.',
+                'column_right' => 'We work with honest materials, daylight and solutions that age well.',
+            ],
+            'numbers' => [
+                'items' => [
+                    ['value' => '10', 'label' => 'years of practice'],
+                    ['value' => '100', 'label' => 'projects delivered'],
+                    ['value' => '30k', 'label' => 'm² designed'],
+                ],
+            ],
+            'profile' => [
+                'eyebrow' => 'Lead architect',
+                'bio' => "Architect and urban planner, with experience in residential and commercial projects.\n\nPersonally follows every project, from the first talk to the finished build.",
+                'timeline_title' => 'Timeline',
+                'timeline' => [
+                    ['year' => '2012', 'text' => 'Graduates in Architecture and Urbanism'],
+                    ['year' => '2016', 'text' => 'Opens the studio'],
+                ],
+            ],
+            'process' => [
+                'eyebrow' => 'Process',
+                'title' => 'How we work',
+                'intro' => 'Clear steps, with deliverables and deadlines agreed from the start.',
+                'steps' => [
+                    ['title' => 'First talk', 'text' => 'We learn what you imagine, the site, the schedule and the budget.'],
+                    ['title' => 'Preliminary study', 'text' => 'First ideas for layout and volumes.'],
+                    ['title' => 'Schematic design', 'text' => 'Plans, 3D images and main materials.'],
+                    ['title' => 'Construction documents', 'text' => 'Full detailing to price and build without surprises.'],
+                    ['title' => 'Site follow-up', 'text' => 'Regular visits so the build matches the design.'],
+                ],
+            ],
+            'behind_the_scenes' => [
+                'title' => 'Behind the scenes',
             ],
         ],
     ],

@@ -177,7 +177,8 @@ abstract class ManageSitePage extends Page
             ->collapsible()
             ->columnSpanFull()
             ->schema([
-                Toggle::make('visible')->label(__('pages.fields.visible')),
+                // Seções fixas não têm o interruptor: aparecem sempre.
+                ...($type->isHideable() ? [Toggle::make('visible')->label(__('pages.fields.visible'))] : []),
                 ...$type->fields(),
             ]);
     }

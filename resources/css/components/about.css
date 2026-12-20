@@ -1,0 +1,283 @@
+/* Página Sobre. */
+.display-title {
+    font-size: var(--text-display);
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.lead {
+    max-width: 35rem;
+    color: var(--color-text-soft);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+}
+
+.text-soft {
+    color: var(--color-text-soft);
+}
+
+/* Topo dividido: texto à esquerda, foto encostada na borda direita. */
+.split-hero {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: var(--space-12) clamp(4rem, 2rem + 6vw, 7.5rem);
+
+    @media (width >= 64rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-16);
+        padding-inline-start: var(--page-edge);
+    }
+}
+
+.split-hero__content {
+    display: grid;
+    gap: var(--space-6);
+    padding-inline: var(--container-padding);
+
+    @media (width >= 64rem) {
+        padding-inline: 0;
+    }
+}
+
+.split-hero__image {
+    width: 100%;
+    aspect-ratio: 7 / 6;
+    max-height: 42.5rem;
+    object-fit: cover;
+
+    @media (width < 64rem) {
+        width: 92%;
+        margin-inline-start: auto;
+    }
+}
+
+/* Manifesto: frase grande e duas colunas, deslocados da margem. */
+.manifesto {
+    display: grid;
+    gap: var(--space-12) var(--space-6);
+
+    @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+
+        & .manifesto__statement {
+            grid-column: 3 / 13;
+        }
+
+        & .manifesto__column:nth-of-type(2) {
+            grid-column: 3 / 8;
+        }
+
+        & .manifesto__column:nth-of-type(3) {
+            grid-column: 8 / 13;
+        }
+    }
+}
+
+.manifesto__statement {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.manifesto__column {
+    color: var(--color-text-soft);
+}
+
+/* Números: valor grande com linha acima. */
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-6);
+}
+
+.numbers__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+}
+
+.numbers__value {
+    font-size: var(--text-display);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+
+.numbers__label {
+    color: var(--color-text-muted);
+}
+
+/* Perfil: foto encostada à esquerda, bio e trajetória à direita. */
+.profile {
+    display: grid;
+    gap: var(--space-12);
+    align-items: start;
+
+    @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--space-24);
+        padding-inline-end: var(--page-edge);
+    }
+}
+
+.profile__photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 47.5rem;
+    object-fit: cover;
+
+    @media (width < 64rem) {
+        width: 92%;
+    }
+}
+
+.profile__content {
+    display: grid;
+    gap: var(--space-5, 1.375rem);
+    justify-items: start;
+    padding-inline: var(--container-padding);
+
+    @media (width >= 64rem) {
+        padding-inline: 0;
+    }
+}
+
+.profile__timeline-title {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+}
+
+.timeline {
+    width: 100%;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.timeline__item {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--space-5, 1.25rem);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.timeline__year {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Como trabalhamos: cards numerados em escada. */
+.steps-heading {
+    display: grid;
+    gap: var(--space-4) var(--space-16);
+    margin-bottom: var(--space-12);
+
+    @media (width >= 64rem) {
+        grid-template-columns: 7fr 5fr;
+        align-items: end;
+    }
+
+    & .eyebrow {
+        margin-bottom: var(--space-3);
+    }
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+
+    @media (width >= 64rem) {
+        align-items: start;
+
+        /* Escada: sobe e desce (0, 60, 120, 60, 0...). */
+        & > :nth-child(4n + 2),
+        & > :nth-child(4n + 4) {
+            margin-top: 3.75rem;
+        }
+
+        & > :nth-child(4n + 3) {
+            margin-top: 7.5rem;
+        }
+    }
+
+    /* Celular: deslocamentos alternados. */
+    @media (width < 48rem) {
+        & > :nth-child(even) {
+            margin-inline-start: 10%;
+        }
+
+        & > :nth-child(odd) {
+            margin-inline-end: 10%;
+        }
+    }
+}
+
+.step-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    min-height: 17rem;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.step-card__number {
+    color: var(--color-accent);
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.step-card__title {
+    font-size: var(--text-lg);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.step-card__text {
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: 1.5;
+}
+
+/* Três fotos em alturas diferentes, alinhadas pela base. */
+.photo-trio__title {
+    margin-bottom: var(--space-8);
+}
+
+.photo-trio {
+    display: grid;
+    gap: 20px;
+
+    @media (width >= 48rem) {
+        grid-template-columns: 5fr 4fr 3fr;
+        align-items: end;
+
+        & > :nth-child(1) { height: clamp(18rem, 10rem + 18vw, 28.75rem); }
+        & > :nth-child(2) { height: clamp(14rem, 8rem + 13vw, 21.25rem); }
+        & > :nth-child(3) { height: clamp(16rem, 9rem + 15vw, 25rem); }
+    }
+}
+
+.photo-trio__image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+
+    @media (width >= 48rem) {
+        aspect-ratio: auto;
+    }
+}

@@ -15,6 +15,7 @@
     --color-border-strong: #2f3842;
     --color-text: #e6edf3;
     --color-text-muted: #9aa7b4;
+    --color-text-soft: #c3ccd5;
     --color-accent: #7aa2c7;
     --color-accent-hover: #8fb3d4;
     --color-accent-soft: #1a2430;
@@ -61,6 +62,8 @@
     --container-max: 80rem;
     --container-narrow: 44rem;
     --container-padding: clamp(1.25rem, 4vw, 4rem);
+    /* Distância da borda da tela até o conteúdo alinhado ao container (para seções que encostam na borda). */
+    --page-edge: max(var(--container-padding), calc((100vw - var(--container-max)) / 2 + var(--container-padding)));
     --header-height: 4.5rem;
 
     /* Forma e movimento */

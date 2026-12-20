@@ -17,6 +17,7 @@ return [
 
     'names' => [
         'home' => 'Home',
+        'about' => 'Sobre',
     ],
 
     'status' => [
@@ -52,9 +53,39 @@ return [
             'blog_cta' => 'Chamada antes do blog',
             'blog' => 'Blog',
         ],
+        'about' => [
+            'hero' => 'Topo da página',
+            'manifesto' => 'Manifesto',
+            'numbers' => 'Números',
+            'profile' => 'Perfil do arquiteto',
+            'process' => 'Como trabalhamos',
+            'behind_the_scenes' => 'Bastidores',
+        ],
     ],
 
     'fields' => [
+        'page_title' => 'Título da página',
+        'lead' => 'Texto de abertura',
+        'statement' => 'Frase principal',
+        'statement_muted' => 'Complemento da frase',
+        'statement_muted_help' => 'Aparece logo depois, em tom mais suave.',
+        'column_left' => 'Texto da coluna esquerda',
+        'column_right' => 'Texto da coluna direita',
+        'numbers' => 'Números',
+        'number_value' => 'Número',
+        'number_label' => 'Descrição',
+        'list_limits' => 'De :min a :max itens. Arraste para mudar a ordem.',
+        'list_max' => 'Até :max itens. Arraste para mudar a ordem.',
+        'add_item' => 'Adicionar item',
+        'bio' => 'Biografia',
+        'paragraphs_help' => 'Deixe uma linha em branco entre os parágrafos.',
+        'timeline_title' => 'Título da trajetória',
+        'timeline' => 'Trajetória',
+        'year' => 'Ano',
+        'steps' => 'Etapas',
+        'photo_1' => 'Foto 1 (maior)',
+        'photo_2' => 'Foto 2',
+        'photo_3' => 'Foto 3',
         'visible' => 'Mostrar esta seção no site',
         'eyebrow' => 'Texto pequeno acima do título',
         'title' => 'Título',
@@ -135,6 +166,50 @@ return [
                 'eyebrow' => 'Blog',
                 'title' => 'Ideias e bastidores',
                 'link_label' => 'Ver todos os posts',
+            ],
+        ],
+        'about' => [
+            'hero' => [
+                'eyebrow' => 'Sobre o escritório',
+                'title' => 'Arquitetura que começa por ouvir',
+                'lead' => 'Um escritório pequeno, de propósito, para acompanhar de perto cada projeto, do primeiro traço à obra entregue.',
+            ],
+            'manifesto' => [
+                'statement' => 'Projetamos casas, lojas e interiores que respondem ao lugar e a quem vive neles.',
+                'statement_muted' => 'Sem fórmulas prontas: cada projeto nasce de uma conversa.',
+                'column_left' => 'O escritório nasceu com a ideia de fazer arquitetura próxima, em que o cliente entende e participa de cada decisão.',
+                'column_right' => 'Trabalhamos com materiais honestos, luz natural e soluções que envelhecem bem. O objetivo é sempre o mesmo: espaços que melhoram a vida de quem usa.',
+            ],
+            'numbers' => [
+                'items' => [
+                    ['value' => '10', 'label' => 'anos de escritório'],
+                    ['value' => '100', 'label' => 'projetos entregues'],
+                    ['value' => '30 mil', 'label' => 'm² projetados'],
+                ],
+            ],
+            'profile' => [
+                'eyebrow' => 'Arquiteto responsável',
+                'bio' => "Arquiteto e urbanista, com experiência em projetos residenciais e comerciais.\n\nAcompanha pessoalmente cada projeto, da primeira conversa à entrega da obra.",
+                'timeline_title' => 'Trajetória',
+                'timeline' => [
+                    ['year' => '2012', 'text' => 'Formado em Arquitetura e Urbanismo'],
+                    ['year' => '2016', 'text' => 'Abre o próprio escritório'],
+                ],
+            ],
+            'process' => [
+                'eyebrow' => 'Processo',
+                'title' => 'Como trabalhamos',
+                'intro' => 'Etapas claras, com entregas e prazos combinados desde o início. Você sabe o que acontece em cada fase.',
+                'steps' => [
+                    ['title' => 'Conversa inicial', 'text' => 'Entendemos o que você imagina, o terreno, o prazo e o orçamento.'],
+                    ['title' => 'Estudo preliminar', 'text' => 'Primeiras ideias de implantação, volumes e distribuição dos ambientes.'],
+                    ['title' => 'Anteprojeto', 'text' => 'Plantas, imagens 3D e escolha dos principais materiais.'],
+                    ['title' => 'Projeto executivo', 'text' => 'Detalhamento completo para orçar e construir sem surpresas.'],
+                    ['title' => 'Acompanhamento de obra', 'text' => 'Visitas periódicas para garantir que o projeto vire obra como pensado.'],
+                ],
+            ],
+            'behind_the_scenes' => [
+                'title' => 'Bastidores',
             ],
         ],
     ],

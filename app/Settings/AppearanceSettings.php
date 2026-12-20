@@ -92,6 +92,8 @@ class AppearanceSettings extends Settings
             '--color-border-strong' => Color::mix($border, $text, 0.06),
             '--color-text' => $text,
             '--color-text-muted' => $c('color_text_muted'),
+            // Texto corrido mais suave que o principal (entre o texto e o texto secundário).
+            '--color-text-soft' => Color::mix($text, $c('color_text_muted'), 0.45),
             '--color-accent' => $accent,
             '--color-accent-hover' => $accentHover,
             '--color-accent-soft' => Color::mix($background, $accent, 0.12),

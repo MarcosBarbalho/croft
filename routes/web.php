@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostPreviewController;
@@ -31,7 +32,7 @@ Route::middleware(ResolvePagePreview::class)->group(function (): void {
         Route::get('/blog/{slug}', [PostController::class, 'show'])->name('posts.show');
     });
 
-    Route::view('/sobre', 'pages.about')->middleware(EnsurePageIsEnabled::class.':about')->name('about');
+    Route::get('/sobre', AboutController::class)->middleware(EnsurePageIsEnabled::class.':about')->name('about');
     Route::view('/contato', 'pages.contact')->name('contact');
     Route::view('/privacidade', 'pages.privacy')->name('privacy');
 });

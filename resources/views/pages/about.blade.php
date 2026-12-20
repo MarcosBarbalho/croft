@@ -1,7 +1,8 @@
-<x-layouts.app :title="__('site.pages.about.title')">
-    <x-page-header :title="__('site.pages.about.title')" :lead="__('site.pages.about.lead')" />
+{{-- Sobre: seções do painel (Páginas → Sobre), na ordem fixa do código. --}}
+@inject('layout', 'App\Settings\LayoutSettings')
 
-    <section class="container">
-        <p class="placeholder">{{ __('site.placeholder') }}</p>
-    </section>
+<x-layouts.app :title="$layout->nav_about" :description="$sections['hero']->data['lead'] ?? null">
+    @foreach ($sections as $section)
+        @include($section->view, $section->data)
+    @endforeach
 </x-layouts.app>

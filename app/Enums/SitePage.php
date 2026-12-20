@@ -2,13 +2,19 @@
 
 namespace App\Enums;
 
+use App\Support\Pages\Sections\AboutHeroSection;
 use App\Support\Pages\Sections\AboutTeaserSection;
 use App\Support\Pages\Sections\ArchitectSection;
 use App\Support\Pages\Sections\CarouselSection;
 use App\Support\Pages\Sections\CtaCardSection;
+use App\Support\Pages\Sections\ManifestoSection;
+use App\Support\Pages\Sections\NumbersSection;
+use App\Support\Pages\Sections\PhotoTrioSection;
 use App\Support\Pages\Sections\PostsSection;
+use App\Support\Pages\Sections\ProfileSection;
 use App\Support\Pages\Sections\ProjectsSection;
 use App\Support\Pages\Sections\SectionType;
+use App\Support\Pages\Sections\StepsSection;
 use Filament\Support\Contracts\HasLabel;
 use Illuminate\Support\Arr;
 
@@ -19,6 +25,7 @@ use Illuminate\Support\Arr;
 enum SitePage: string implements HasLabel
 {
     case Home = 'home';
+    case About = 'about';
 
     public function getLabel(): string
     {
@@ -43,6 +50,14 @@ enum SitePage: string implements HasLabel
                 'blog_cta' => new CtaCardSection(CtaCardVariant::Half),
                 'blog' => new PostsSection,
             ],
+            self::About => [
+                'hero' => (new AboutHeroSection)->fixed(),
+                'manifesto' => new ManifestoSection,
+                'numbers' => new NumbersSection,
+                'profile' => new ProfileSection,
+                'process' => new StepsSection,
+                'behind_the_scenes' => new PhotoTrioSection,
+            ],
         };
     }
 
@@ -66,6 +81,7 @@ enum SitePage: string implements HasLabel
     {
         return match ($this) {
             self::Home => 'home',
+            self::About => 'about',
         };
     }
 }

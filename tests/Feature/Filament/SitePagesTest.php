@@ -24,9 +24,12 @@ it('edits the global architect block used on the home page', function (): void {
     $this->get(route('home'))->assertSee('Ana Croft')->assertSee('CAU A123');
 });
 
-it('opens the home editor', function (): void {
-    $this->get('/admin/pages/home')->assertOk()->assertSee(__('pages.sections.home.architect'));
-});
+it('opens the page editors', function (string $url, string $section): void {
+    $this->get($url)->assertOk()->assertSee(__($section));
+})->with([
+    ['/admin/pages/home', 'pages.sections.home.architect'],
+    ['/admin/pages/about', 'pages.sections.about.process'],
+]);
 
 it('saves a draft without changing the live site, then publishes it', function (): void {
     Livewire::test(ManageHomePage::class)
