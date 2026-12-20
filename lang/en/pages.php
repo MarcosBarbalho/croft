@@ -4,6 +4,11 @@ return [
     'navigation_group' => 'Pages',
     'preview_banner' => 'Draft preview: the live site has not changed yet.',
     'latest' => 'Latest',
+    'updated_at' => 'Updated on :date',
+    'toc' => [
+        'title' => 'On this page',
+        'count' => ':count section|:count sections',
+    ],
     'contact' => [
         'fallback_title' => 'Write to us',
         'fallback_text' => 'Tell us a little about your project: what you imagine, where it is and when you want to start.',
@@ -23,6 +28,7 @@ return [
         'home' => 'Home',
         'about' => 'About',
         'contact' => 'Contact',
+        'privacy' => 'Privacy',
     ],
 
     'status' => [
@@ -70,10 +76,18 @@ return [
             'intro' => 'Intro and contact',
             'success' => 'Success screen (after sending)',
         ],
+        'privacy' => [
+            'header' => 'Header',
+            'content' => 'Policy text',
+            'questions' => 'Questions card',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Page title',
+        'body' => 'Text',
+        'legal_body_help' => 'Each heading (H2) becomes an index entry. {escritorio} and {email} are replaced by the studio name and contact email.',
+        'placeholders_help' => '{email} is replaced by the contact email.',
         'response_time' => 'Response time',
         'response_time_help' => 'E.g. "We reply within 2 business days". Empty hides it.',
         'show_email' => 'Show the email',
@@ -247,6 +261,20 @@ return [
                 'projects_label' => 'See projects',
                 'blog_eyebrow' => 'Ideas and behind the scenes',
                 'blog_label' => 'Read the blog',
+            ],
+        ],
+        'privacy' => [
+            'header' => [
+                'eyebrow' => 'Your data',
+                'title' => 'Privacy policy',
+                'lead' => 'How we collect, use and protect your data, in plain language.',
+            ],
+            'content' => [
+                'body' => '<h2>Who we are</h2><p>{escritorio} is responsible for the personal data handled on this site. For any privacy matter, write to {email}.</p><h2>What data we collect</h2><p>We only collect data when you fill in the contact form: name, email, phone and your answers about the project, plus the IP address to prevent spam. Visit statistics are anonymous and cookie-free.</p><h2>How we use it</h2><p>Only to reply to your message, prepare the first conversation and, if you hire a project, for the working relationship.</p><h2>Legal basis</h2><p>Your consent, given in the form, and our legitimate interest in protecting the site (Brazilian LGPD, art. 7, I and IX).</p><h2>Who we share it with</h2><p>Only the services needed to run the site: hosting, email delivery, the messaging app that notifies the studio and bot protection.</p><h2>How long we keep it</h2><p>Up to 2 years after the last contact, or as required by law if there is a contract. You can ask for deletion at any time.</p><h2>Cookies and third-party content</h2><p>No tracking or advertising cookies. Third-party embeds only load when you click them.</p><h2>Your rights</h2><p>You may ask to confirm, access, correct, delete or receive a copy of your data, or withdraw consent, by writing to our email.</p><h2>Changes to this policy</h2><p>New versions are published on this page with the update date at the top.</p>',
+            ],
+            'questions' => [
+                'title' => 'Questions about your data?',
+                'text' => 'Write to {email}.',
             ],
         ],
     ],

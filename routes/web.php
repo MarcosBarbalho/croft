@@ -5,6 +5,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostPreviewController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TagController;
 use App\Http\Middleware\EnsurePageIsEnabled;
@@ -35,5 +36,5 @@ Route::middleware(ResolvePagePreview::class)->group(function (): void {
 
     Route::get('/sobre', AboutController::class)->middleware(EnsurePageIsEnabled::class.':about')->name('about');
     Route::get('/contato', ContactController::class)->name('contact');
-    Route::view('/privacidade', 'pages.privacy')->name('privacy');
+    Route::get('/privacidade', PrivacyController::class)->name('privacy');
 });

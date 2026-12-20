@@ -9,8 +9,11 @@ use App\Support\Pages\Sections\CarouselSection;
 use App\Support\Pages\Sections\ContactIntroSection;
 use App\Support\Pages\Sections\ContactSuccessSection;
 use App\Support\Pages\Sections\CtaCardSection;
+use App\Support\Pages\Sections\LegalTextSection;
 use App\Support\Pages\Sections\ManifestoSection;
+use App\Support\Pages\Sections\NoteCardSection;
 use App\Support\Pages\Sections\NumbersSection;
+use App\Support\Pages\Sections\PageHeaderSection;
 use App\Support\Pages\Sections\PhotoTrioSection;
 use App\Support\Pages\Sections\PostsSection;
 use App\Support\Pages\Sections\ProfileSection;
@@ -29,6 +32,7 @@ enum SitePage: string implements HasLabel
     case Home = 'home';
     case About = 'about';
     case Contact = 'contact';
+    case Privacy = 'privacy';
 
     public function getLabel(): string
     {
@@ -65,6 +69,11 @@ enum SitePage: string implements HasLabel
                 'intro' => (new ContactIntroSection)->fixed(),
                 'success' => (new ContactSuccessSection)->fixed(),
             ],
+            self::Privacy => [
+                'header' => (new PageHeaderSection)->fixed(),
+                'content' => (new LegalTextSection)->fixed(),
+                'questions' => new NoteCardSection,
+            ],
         };
     }
 
@@ -90,6 +99,7 @@ enum SitePage: string implements HasLabel
             self::Home => 'home',
             self::About => 'about',
             self::Contact => 'contact',
+            self::Privacy => 'privacy',
         };
     }
 }

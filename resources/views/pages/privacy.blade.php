@@ -1,7 +1,16 @@
-<x-layouts.app :title="__('site.pages.privacy.title')">
-    <x-page-header :title="__('site.pages.privacy.title')" :lead="__('site.pages.privacy.lead')" />
+{{-- Política de privacidade: textos do painel (Páginas → Privacidade). --}}
+<x-layouts.app :title="$sections['header']->data['title'] ?? null" :description="$sections['header']->data['lead'] ?? null">
+    <div class="legal-layout container">
+        <div class="legal-layout__header">
+            @include($sections['header']->view, [...$sections['header']->data, 'updatedAt' => $updatedAt])
+        </div>
 
-    <section class="container">
-        <p class="placeholder">{{ __('site.placeholder') }}</p>
-    </section>
+        @include($sections['content']->view, $sections['content']->data)
+
+        @isset($sections['questions'])
+            <div class="legal-layout__footer">
+                @include($sections['questions']->view, $sections['questions']->data)
+            </div>
+        @endisset
+    </div>
 </x-layouts.app>

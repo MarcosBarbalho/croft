@@ -32,9 +32,6 @@ return [
             'empty' => 'No posts published yet.',
             'back' => 'Back to the blog',
         ],
-        'about' => ['title' => 'About', 'lead' => 'Who is behind the projects.'],
-        'contact' => ['title' => 'Contact', 'lead' => 'Tell us about your project.'],
-        'privacy' => ['title' => 'Privacy policy', 'lead' => 'How we handle your personal data.'],
     ],
 
     'pagination' => [

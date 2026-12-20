@@ -4,6 +4,11 @@ return [
     'navigation_group' => 'Páginas',
     'preview_banner' => 'Pré-visualização do rascunho: o site no ar ainda não mudou.',
     'latest' => 'Mais recente',
+    'updated_at' => 'Atualizada em :date',
+    'toc' => [
+        'title' => 'Nesta página',
+        'count' => ':count seção|:count seções',
+    ],
     'contact' => [
         'fallback_title' => 'Escreva para nós',
         'fallback_text' => 'Conte um pouco sobre o seu projeto: o que você imagina, onde fica e quando quer começar.',
@@ -23,6 +28,7 @@ return [
         'home' => 'Home',
         'about' => 'Sobre',
         'contact' => 'Contato',
+        'privacy' => 'Privacidade',
     ],
 
     'status' => [
@@ -70,10 +76,18 @@ return [
             'intro' => 'Apresentação e contato',
             'success' => 'Tela de sucesso (depois do envio)',
         ],
+        'privacy' => [
+            'header' => 'Cabeçalho',
+            'content' => 'Texto da política',
+            'questions' => 'Card de dúvidas',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Título da página',
+        'body' => 'Texto',
+        'legal_body_help' => 'Cada título (H2) vira um item do índice. {escritorio} e {email} são trocados pelo nome do escritório e pelo email de contato.',
+        'placeholders_help' => '{email} é trocado pelo email de contato.',
         'response_time' => 'Prazo de resposta',
         'response_time_help' => 'Ex.: "Respondemos em até 2 dias úteis". Vazio, não aparece.',
         'show_email' => 'Mostrar o email',
@@ -248,6 +262,20 @@ return [
                 'projects_label' => 'Ver projetos',
                 'blog_eyebrow' => 'Ideias e bastidores',
                 'blog_label' => 'Ler o blog',
+            ],
+        ],
+        'privacy' => [
+            'header' => [
+                'eyebrow' => 'Seus dados',
+                'title' => 'Política de privacidade',
+                'lead' => 'Como coletamos, usamos e protegemos os seus dados, em linguagem simples.',
+            ],
+            'content' => [
+                'body' => '<h2>Quem somos</h2><p>{escritorio} é responsável pelos dados pessoais tratados neste site. Para qualquer assunto sobre privacidade, fale com a gente pelo email {email}.</p><h2>Quais dados coletamos</h2><p>Só coletamos dados quando você preenche o formulário de contato: nome, email, telefone e as respostas sobre o seu projeto. Também registramos o endereço IP do envio, para evitar spam. As estatísticas de visitas são anônimas e não usam cookies.</p><h2>Para que usamos</h2><p>Usamos seus dados apenas para responder ao seu contato, preparar a primeira conversa e, se você contratar um projeto, para a relação de trabalho. Não enviamos newsletters nem vendemos ou alugamos dados a ninguém.</p><h2>Base legal</h2><p>O tratamento se apoia no seu consentimento, dado ao marcar a caixa do formulário, e no nosso legítimo interesse em proteger o site contra abusos (Lei 13.709/2018, a LGPD, art. 7º, incisos I e IX).</p><h2>Com quem compartilhamos</h2><p>Seus dados passam apenas pelos serviços necessários para o site funcionar: a hospedagem, o envio de emails, o aplicativo de mensagens que avisa o escritório sobre novos contatos e a proteção contra robôs. Nenhum deles usa seus dados para outros fins.</p><h2>Por quanto tempo guardamos</h2><p>Guardamos as respostas do formulário por até 2 anos depois do último contato, ou pelo prazo exigido por lei se houver contrato. Depois disso, os dados são excluídos. Você pode pedir a exclusão antes, a qualquer momento.</p><h2>Cookies e conteúdo de terceiros</h2><p>O site não usa cookies de rastreamento nem publicidade. Vídeos e posts do YouTube, Vimeo ou Instagram só carregam quando você clica neles; a partir daí, valem as políticas dessas plataformas.</p><h2>Seus direitos</h2><p>Você pode, a qualquer momento, pedir para confirmar se tratamos seus dados, acessá-los, corrigi-los, excluí-los, receber uma cópia ou retirar o consentimento. Basta escrever para o nosso email; respondemos em até 15 dias.</p><h2>Mudanças nesta política</h2><p>Se esta política mudar, a nova versão será publicada nesta página com a data de atualização no topo. Mudanças importantes também serão destacadas aqui por um período.</p>',
+            ],
+            'questions' => [
+                'title' => 'Dúvidas sobre os seus dados?',
+                'text' => 'Escreva para {email}.',
             ],
         ],
     ],
