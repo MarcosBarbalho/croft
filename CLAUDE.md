@@ -74,6 +74,7 @@ Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip,
 5. **Primeiro deploy no staging** (pipeline completo).
 6. Backup no R2 + teste de restauração.
 7. Funcionalidades em iterações: posts → mídia → settings/landing → formulários → SEO.
+- Decisão (2026-12-20): passos 5 (deploy no staging) e 6 (backup no R2) **adiados**; seguir direto para o passo 7, desenvolvendo só localmente. Retomar deploy/backup quando o cliente estiver pronto para publicar.
 
 ## Convenções de trabalho
 - Responder em português, de forma concisa e prática.
