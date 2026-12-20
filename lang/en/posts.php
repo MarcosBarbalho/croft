@@ -16,7 +16,10 @@ return [
     'published_at_help' => 'With a future date, the post is scheduled and appears on the site at that moment.',
     'meta_description' => 'Search engine description',
     'meta_description_help' => 'Up to 160 characters. If left blank, the excerpt is used.',
+    'cover' => 'Cover',
+    'cover_help' => 'Landscape image, ideally 1920 × 1200 px. Shown in the blog list and at the top of the post.',
     'sections' => [
+        'cover' => 'Cover',
         'content' => 'Content',
         'publication' => 'Publication',
         'seo' => 'SEO',

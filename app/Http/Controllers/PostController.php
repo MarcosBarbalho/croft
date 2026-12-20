@@ -12,7 +12,7 @@ class PostController extends Controller
     public function index(): View
     {
         return view('pages.posts.index', [
-            'posts' => Post::published()->with('tags')->latest('published_at')->paginate(self::PER_PAGE),
+            'posts' => Post::published()->with(['tags', 'media'])->latest('published_at')->paginate(self::PER_PAGE),
             'tag' => null,
         ]);
     }
@@ -22,7 +22,7 @@ class PostController extends Controller
      */
     public function show(string $slug): View
     {
-        $post = Post::published()->with('tags')->where('slug', $slug)->firstOrFail();
+        $post = Post::published()->with(['tags', 'media'])->where('slug', $slug)->firstOrFail();
 
         return view('pages.posts.show', ['post' => $post, 'isPreview' => false]);
     }

@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -23,6 +24,12 @@ class PostsTable
         return $table
             ->defaultSort('updated_at', 'desc')
             ->columns([
+                SpatieMediaLibraryImageColumn::make('cover')
+                    ->label(__('posts.cover'))
+                    ->collection(Post::COVER)
+                    ->conversion('thumb')
+                    ->imageWidth(64)
+                    ->imageHeight(40),
                 TextColumn::make('title')
                     ->label(__('posts.title'))
                     ->searchable()

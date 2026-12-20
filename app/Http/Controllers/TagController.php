@@ -15,7 +15,7 @@ class TagController extends Controller
         $tag = Tag::query()->where('slug', $slug)->firstOrFail();
 
         return view('pages.posts.index', [
-            'posts' => $tag->posts()->published()->with('tags')->latest('published_at')->paginate(PostController::PER_PAGE),
+            'posts' => $tag->posts()->published()->with(['tags', 'media'])->latest('published_at')->paginate(PostController::PER_PAGE),
             'tag' => $tag,
         ]);
     }

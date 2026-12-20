@@ -3,9 +3,12 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Enums\PublicationStatus;
+use App\Models\Post;
+use App\Support\RichContent;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -19,8 +22,8 @@ use Illuminate\Support\Str;
 class PostForm
 {
     /**
-     * Ferramentas do editor: só o que o layout do blog estiliza.
-     * Imagens e vídeos incorporados entram como blocos no passo 7.2.
+     * Ferramentas do editor: só o que o layout do blog estiliza. Imagens e vídeos
+     * entram pelos blocos (botão "customBlocks"), nunca como HTML colado.
      *
      * @var list<list<string>>
      */
@@ -28,6 +31,7 @@ class PostForm
         ['bold', 'italic', 'link'],
         ['h2', 'h3'],
         ['bulletList', 'orderedList', 'blockquote'],
+        ['customBlocks'],
         ['undo', 'redo'],
     ];
 
@@ -65,7 +69,8 @@ class PostForm
                             RichEditor::make('content')
                                 ->label(__('posts.content'))
                                 ->toolbarButtons(self::TOOLBAR)
-                                ->fileAttachments(false),
+                                ->fileAttachments(false)
+                                ->customBlocks(RichContent::blocks()),
                         ]),
                 ])->columnSpan(['lg' => 2]),
 
@@ -103,6 +108,17 @@ class PostForm
                                         ->maxLength(50)
                                         ->unique('tags', 'name'),
                                 ]),
+                        ]),
+                    Section::make(__('posts.sections.cover'))
+                        ->schema([
+                            SpatieMediaLibraryFileUpload::make('cover')
+                                ->hiddenLabel()
+                                ->collection(Post::COVER)
+                                ->conversion('card')
+                                ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                ->maxSize(12288)
+                                ->helperText(__('posts.cover_help')),
                         ]),
                     Section::make(__('posts.sections.seo'))
                         ->schema([

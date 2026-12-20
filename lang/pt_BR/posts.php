@@ -16,7 +16,10 @@ return [
     'published_at_help' => 'Com data futura, o post fica agendado e aparece sozinho no site nesse momento.',
     'meta_description' => 'Descrição para buscadores',
     'meta_description_help' => 'Até 160 caracteres. Se ficar em branco, usamos o resumo.',
+    'cover' => 'Capa',
+    'cover_help' => 'Imagem horizontal, de preferência 1920 × 1200 px. Aparece na listagem do blog e no topo do post.',
     'sections' => [
+        'cover' => 'Capa',
         'content' => 'Conteúdo',
         'publication' => 'Publicação',
         'seo' => 'SEO',

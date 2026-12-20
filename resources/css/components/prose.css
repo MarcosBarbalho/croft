@@ -37,3 +37,101 @@
     color: var(--color-accent);
     text-decoration: underline;
 }
+
+/* Blocos do editor: imagem com legenda e vídeo/post incorporado. */
+.prose figure {
+    margin-block: var(--space-12);
+}
+
+.prose figcaption {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.content-figure img {
+    width: 100%;
+    border-radius: var(--radius-md);
+}
+
+.content-embed__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+/* Shorts e Instagram são verticais: coluna mais estreita, centralizada. */
+.content-embed--vertical .content-embed__frame {
+    aspect-ratio: 4 / 5;
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+.content-embed__facade,
+.content-embed__frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.content-embed__facade {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.prose .content-embed__facade {
+    text-decoration: none;
+}
+
+.content-embed__facade img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: opacity var(--transition-base);
+}
+
+.content-embed__facade:hover img {
+    opacity: 1;
+}
+
+.content-embed__play {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--radius-pill);
+    background: rgb(11 13 16 / 0.7);
+    border: 1px solid rgb(230 237 243 / 0.4);
+    backdrop-filter: blur(6px);
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.content-embed__facade:hover .content-embed__play {
+    transform: scale(1.06);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast, var(--color-bg));
+}
+
+.content-embed__provider {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: rgb(11 13 16 / 0.7);
+    font-size: var(--text-sm);
+}

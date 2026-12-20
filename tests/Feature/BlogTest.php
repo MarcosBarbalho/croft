@@ -3,6 +3,8 @@
 use App\Filament\Resources\Posts\PostResource;
 use App\Models\Post;
 use App\Models\Tag;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('lists only published posts, newest first', function (): void {
     $older = Post::factory()->published()->create(['published_at' => now()->subMonth()]);
@@ -45,7 +47,8 @@ it('strips unsafe HTML from the post content', function (): void {
     $this->get(route('posts.show', $post->slug))
         ->assertOk()
         ->assertSee('Seguro')
-        ->assertDontSee('<script>', false)
+        // O layout tem um <script> próprio (classe "js"): confere o script do conteúdo.
+        ->assertDontSee('alert(1)', false)
         ->assertDontSee('<iframe', false);
 });
 
@@ -58,4 +61,13 @@ it('previews a draft through a signed link only', function (): void {
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
     $this->get(route('posts.preview', $draft))->assertForbidden();
+});
+
+it('shows the cover in the listing and on the post page', function (): void {
+    Storage::fake('public');
+    $post = Post::factory()->published()->create();
+    $post->addMedia(UploadedFile::fake()->image('capa.jpg', 1920, 1200))->toMediaCollection(Post::COVER);
+
+    $this->get(route('posts.index'))->assertSee($post->coverUrl('card'));
+    $this->get(route('posts.show', $post->slug))->assertSee($post->coverUrl('large'));
 });

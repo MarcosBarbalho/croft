@@ -15,7 +15,7 @@ class HomeController extends Controller
         return view('pages.home', [
             // Destaques primeiro, depois a ordem manual do portfólio.
             'projects' => Project::published()->orderByDesc('is_featured')->ordered()->take(self::HIGHLIGHTS)->get(),
-            'posts' => Post::published()->with('tags')->latest('published_at')->take(self::HIGHLIGHTS)->get(),
+            'posts' => Post::published()->with(['tags', 'media'])->latest('published_at')->take(self::HIGHLIGHTS)->get(),
         ]);
     }
 }

@@ -1,6 +1,11 @@
 @props(['post', 'heading' => 'h2'])
 
-<article class="post-card">
+<article @class(['post-card', 'post-card--with-cover' => $post->coverUrl() !== null])>
+    @if ($coverUrl = $post->coverUrl('card'))
+        {{-- Decorativa: o título logo abaixo já descreve o post. --}}
+        <img class="post-card__cover" src="{{ $coverUrl }}" alt="" width="960" height="600" loading="lazy" decoding="async">
+    @endif
+
     @if ($post->published_at)
         <time class="post-card__date" datetime="{{ $post->published_at->toIso8601String() }}">
             {{ $post->published_at->isoFormat('LL') }}

@@ -4,8 +4,8 @@ namespace App\Models;
 
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\HasPublication;
+use App\Support\RichContent;
 use Database\Factories\PostFactory;
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +15,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * @property PublicationStatus $status
@@ -24,10 +28,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $meta_description
  */
 #[Fillable(['title', 'slug', 'excerpt', 'content', 'meta_description', 'status', 'published_at'])]
-class Post extends Model
+class Post extends Model implements HasMedia
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasPublication, LogsActivity, SoftDeletes;
+    use HasFactory, HasPublication, InteractsWithMedia, LogsActivity, SoftDeletes;
+
+    public const string COVER = 'cover';
 
     /**
      * @return BelongsToMany<Tag, $this>
@@ -38,12 +44,52 @@ class Post extends Model
     }
 
     /**
-     * Conteúdo pronto para exibir no site: renderizado pelo Filament e sanitizado
-     * (remove scripts, iframes e qualquer HTML fora da lista segura).
+     * Conteúdo pronto para exibir no site: sanitizado, com os blocos de imagem e
+     * embed gerados pelo nosso código.
      */
     public function renderedContent(): HtmlString
     {
-        return new HtmlString(RichContentRenderer::make($this->content ?? '')->toHtml());
+        return RichContent::render($this->content);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(self::COVER)
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    /**
+     * Versões da capa em WebP. Geradas na hora do upload (sem fila), para não
+     * depender de um worker rodando.
+     */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->fit(Fit::Crop, 320, 200)
+            ->format('webp')
+            ->performOnCollections(self::COVER)
+            ->nonQueued();
+
+        $this->addMediaConversion('card')
+            ->fit(Fit::Crop, 960, 600)
+            ->format('webp')
+            ->performOnCollections(self::COVER)
+            ->nonQueued();
+
+        $this->addMediaConversion('large')
+            ->fit(Fit::Max, 1920, 1920)
+            ->format('webp')
+            ->performOnCollections(self::COVER)
+            ->nonQueued();
+    }
+
+    /**
+     * URL da capa na versão pedida, ou a original enquanto a versão não existir.
+     */
+    public function coverUrl(string $conversion = 'card'): ?string
+    {
+        return $this->getFirstMedia(self::COVER)?->getAvailableUrl([$conversion]);
     }
 
     /**

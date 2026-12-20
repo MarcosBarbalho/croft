@@ -6,6 +6,8 @@ use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -76,4 +78,24 @@ it('fills the publication date when publishing without one', function (): void {
         ->assertHasNoFormErrors();
 
     expect($post->fresh()?->published_at)->not->toBeNull();
+});
+
+it('uploads a cover and generates the WebP versions', function (): void {
+    Storage::fake('public');
+
+    Livewire::test(CreatePost::class)
+        ->fillForm([
+            'title' => 'Casa com capa',
+            'slug' => 'casa-com-capa',
+            'status' => PublicationStatus::Draft->value,
+            'cover' => UploadedFile::fake()->image('capa.jpg', 2400, 1500),
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $cover = Post::sole()->getFirstMedia(Post::COVER);
+
+    expect($cover)->not->toBeNull()
+        ->and($cover->hasGeneratedConversion('card'))->toBeTrue()
+        ->and(Post::sole()->coverUrl('card'))->toEndWith('.webp');
 });

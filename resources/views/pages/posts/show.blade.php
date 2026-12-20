@@ -20,6 +20,10 @@
             <x-tag-list :tags="$post->tags" />
         </header>
 
+        @if ($coverUrl = $post->coverUrl('large'))
+            <img class="post__cover" src="{{ $coverUrl }}" alt="" fetchpriority="high" decoding="async">
+        @endif
+
         <div class="prose">
             {{ $post->renderedContent() }}
         </div>

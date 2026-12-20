@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Support;
+
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\EmbedBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ImageBlock;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Illuminate\Support\HtmlString;
+
+/**
+ * Configuração comum do texto rico (posts e, depois, projetos): os blocos aceitos
+ * no editor e a renderização segura para o site.
+ */
+class RichContent
+{
+    /**
+     * @return list<class-string>
+     */
+    public static function blocks(): array
+    {
+        return [ImageBlock::class, EmbedBlock::class];
+    }
+
+    /**
+     * Renderiza e sanitiza o HTML do editor. Os blocos são gerados pelo nosso código
+     * a partir de valores validados, então o sanitizador os preserva.
+     */
+    public static function render(?string $content): HtmlString
+    {
+        return new HtmlString(
+            RichContentRenderer::make($content ?? '')
+                ->customBlocks(self::blocks())
+                ->toHtml(),
+        );
+    }
+}
