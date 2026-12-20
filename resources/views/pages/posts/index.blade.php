@@ -9,7 +9,7 @@
         @if ($posts->isEmpty())
             <p class="placeholder">{{ __('site.pages.blog.empty') }}</p>
         @else
-            <div class="post-grid">
+            <div class="card-grid">
                 @foreach ($posts as $post)
                     <x-post-card :post="$post" />
                 @endforeach

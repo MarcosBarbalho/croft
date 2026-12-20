@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import siteNav from '../../resources/js/components/site-nav';
+import siteNav, { DESKTOP_MIN_WIDTH } from '../../resources/js/components/site-nav';
 
 describe('siteNav', () => {
     it('starts closed', () => {
@@ -22,5 +22,25 @@ describe('siteNav', () => {
 
         nav.close();
         expect(nav.open).toBe(false);
+    });
+});
+
+describe('siteNav.closeOnDesktop', () => {
+    it('closes when the window reaches desktop width', () => {
+        const nav = siteNav();
+        nav.open = true;
+        window.innerWidth = DESKTOP_MIN_WIDTH;
+
+        nav.closeOnDesktop();
+        expect(nav.open).toBe(false);
+    });
+
+    it('stays open on mobile widths', () => {
+        const nav = siteNav();
+        nav.open = true;
+        window.innerWidth = DESKTOP_MIN_WIDTH - 1;
+
+        nav.closeOnDesktop();
+        expect(nav.open).toBe(true);
     });
 });

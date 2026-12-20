@@ -2,8 +2,10 @@
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-translucent);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
 }
 
 .site-header__inner {
@@ -14,15 +16,20 @@
 }
 
 .site-header__brand {
-    font-weight: var(--font-weight-bold);
     font-size: var(--text-lg);
+    font-weight: var(--font-weight-heavy);
+    letter-spacing: -0.02em;
     text-decoration: none;
 }
 
 .site-nav__toggle {
     display: inline-flex;
-    padding: var(--space-2);
-    border: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
     background: none;
     color: inherit;
     cursor: pointer;
@@ -31,14 +38,12 @@
 .site-nav__list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
     padding: 0;
     list-style: none;
 }
 
 .site-nav__link {
     display: block;
-    padding: var(--space-2) 0;
     color: var(--color-text-muted);
     text-decoration: none;
 }
@@ -48,33 +53,77 @@
     color: var(--color-text);
 }
 
-.site-nav__link[aria-current='page'] {
-    font-weight: var(--font-weight-medium);
-}
-
-/* Mobile: menu em painel abaixo do cabeçalho. */
+/*
+ * Mobile: painel em tela cheia abaixo do cabeçalho. Só vira painel com JS
+ * (classe .js no <html>); sem JS o menu fica em lista, sempre visível.
+ */
 @media (max-width: 47.99rem) {
-    .site-nav__menu {
-        position: absolute;
-        inset: var(--header-height) 0 auto;
-        padding: var(--space-4) var(--container-padding) var(--space-6);
+    html:not(.js) .site-nav__toggle {
+        display: none;
+    }
+
+    html:not(.js) .site-header__inner {
+        flex-wrap: wrap;
+        padding-block: var(--space-4);
+    }
+
+    .js .site-nav__menu {
+        position: fixed;
+        inset: var(--header-height) 0 0;
+        padding: var(--space-8) var(--container-padding);
         background: var(--color-bg);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-0.5rem);
+        transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
+    }
+
+    .js .site-nav__menu.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .site-nav__link {
+        padding-block: var(--space-3);
         border-bottom: 1px solid var(--color-border);
+        font-size: var(--text-2xl);
+        font-weight: var(--font-weight-bold);
+        letter-spacing: var(--tracking-heading);
+    }
+
+    .site-nav__link--cta {
+        color: var(--color-accent);
     }
 }
 
-/* Desktop: menu sempre visível, botão escondido. */
+/* Desktop: menu em linha, "Contato" como botão em pílula. */
 @media (min-width: 48rem) {
     .site-nav__toggle {
         display: none;
     }
 
-    .site-nav__menu {
-        display: block !important;
-    }
-
     .site-nav__list {
         flex-direction: row;
+        align-items: center;
         gap: var(--space-8);
+    }
+
+    .site-nav__link {
+        font-size: 0.9375rem;
+    }
+
+    .site-nav__link--cta {
+        padding: var(--space-2) var(--space-6);
+        border: 1px solid var(--color-accent);
+        border-radius: var(--radius-pill);
+        color: var(--color-accent);
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .site-nav__link--cta:hover,
+    .site-nav__link--cta[aria-current='page'] {
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
     }
 }

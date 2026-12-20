@@ -8,6 +8,16 @@ return [
         'default_description' => 'Arquitetura e interiores: projetos, ideias e contato.',
     ],
 
+    'home' => [
+        'eyebrow' => 'Arquitetura e interiores',
+        'title' => 'Espaços pensados para durar e para serem vividos.',
+        'lead' => 'Projetos residenciais, comerciais e de interiores, do primeiro croqui à obra entregue.',
+        'cta_projects' => 'Ver projetos',
+        'cta_contact' => 'Falar com o escritório',
+        'see_all' => 'Ver todos',
+        'from_blog' => 'Do blog',
+    ],
+
     'nav' => [
         'label' => 'Navegação principal',
         'toggle' => 'Abrir ou fechar o menu',

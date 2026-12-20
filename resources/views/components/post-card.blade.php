@@ -1,4 +1,4 @@
-@props(['post'])
+@props(['post', 'heading' => 'h2'])
 
 <article class="post-card">
     @if ($post->published_at)
@@ -7,9 +7,9 @@
         </time>
     @endif
 
-    <h2 class="post-card__title">
+    <{{ $heading }} class="post-card__title">
         <a href="{{ route('posts.show', $post->slug) }}">{{ $post->title }}</a>
-    </h2>
+    </{{ $heading }}>
 
     @if ($post->excerpt)
         <p class="post-card__excerpt">{{ $post->excerpt }}</p>

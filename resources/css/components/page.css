@@ -1,6 +1,10 @@
-/* Cabeçalho de página e placeholder dos conteúdos ainda não implementados. */
+/* Cabeçalho de página, hero da home e placeholders. */
 .page-header {
-    padding-block: var(--space-16) var(--space-8);
+    padding-block: var(--space-section) var(--space-12);
+}
+
+.page-header h1 {
+    font-size: var(--text-3xl);
 }
 
 .page-header__lead {
@@ -10,9 +14,55 @@
     font-size: var(--text-lg);
 }
 
+.hero {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: var(--space-section);
+}
+
+@media (min-width: 64rem) {
+    .hero {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-16);
+    }
+}
+
+.hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.hero__title {
+    font-size: var(--text-display);
+    letter-spacing: -0.035em;
+}
+
+.hero__lead {
+    max-width: 32em;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+}
+
+.hero__media {
+    aspect-ratio: 4 / 5;
+    max-height: 70vh;
+    width: 100%;
+}
+
+/* Bloco neutro no lugar de fotos ainda não implementadas (capas, destaque). */
+.media-placeholder {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background:
+        linear-gradient(135deg, transparent 49.5%, var(--color-border) 49.5%, var(--color-border) 50.5%, transparent 50.5%),
+        var(--color-placeholder);
+}
+
 .placeholder {
     padding: var(--space-12) var(--space-6);
-    border: 1px dashed var(--color-border);
+    border: 1px dashed var(--color-border-strong);
     border-radius: var(--radius-md);
     color: var(--color-text-muted);
     text-align: center;

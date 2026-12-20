@@ -1,23 +1,46 @@
+/* Botões em pílula. */
 .button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
+    min-height: 2.75rem;
     padding: var(--space-3) var(--space-6);
     border: 1px solid var(--color-accent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);
     background: var(--color-accent);
     color: var(--color-accent-contrast);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-bold);
     text-decoration: none;
     cursor: pointer;
-    transition: opacity var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .button:hover {
-    opacity: 0.85;
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
 }
 
 .button--outline {
+    border-color: var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+}
+
+.button--outline:hover {
+    border-color: var(--color-accent);
     background: transparent;
     color: var(--color-accent);
+}
+
+.button--small {
+    min-height: 2.5rem;
+    padding: var(--space-2) var(--space-6);
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
 }

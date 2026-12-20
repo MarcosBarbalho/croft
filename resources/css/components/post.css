@@ -1,27 +1,17 @@
-/* Listagem e página de post. */
-.post-grid {
-    display: grid;
-    gap: var(--space-8);
-}
-
-@media (min-width: 48rem) {
-    .post-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 64rem) {
-    .post-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
+/* Cards de post e projeto, página de post, tags e paginação. */
 .post-card {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition: border-color var(--transition-base);
+}
+
+.post-card:hover {
+    border-color: var(--color-border-strong);
 }
 
 .post-card__date,
@@ -31,7 +21,9 @@
 }
 
 .post-card__title {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
 }
 
 .post-card__title a {
@@ -39,7 +31,7 @@
 }
 
 .post-card__title a:hover {
-    text-decoration: underline;
+    color: var(--color-accent);
 }
 
 .post-card__excerpt {
@@ -47,7 +39,11 @@
 }
 
 .post {
-    padding-block: var(--space-16) 0;
+    padding-block: var(--space-section) 0;
+}
+
+.post h1 {
+    font-size: var(--text-3xl);
 }
 
 .post__header {
@@ -79,15 +75,15 @@
 .tag-list__item {
     display: inline-block;
     padding: var(--space-1) var(--space-3);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
     font-size: var(--text-sm);
     text-decoration: none;
 }
 
 .tag-list__item:hover {
-    color: var(--color-text);
+    color: var(--color-accent-hover);
 }
 
 .pagination {
@@ -96,6 +92,18 @@
     justify-content: space-between;
     gap: var(--space-4);
     margin-top: var(--space-12);
+}
+
+.pagination__link {
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+}
+
+a.pagination__link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
 }
 
 .pagination__link.is-disabled {
@@ -113,4 +121,32 @@
     color: var(--color-accent-contrast);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.project-card__media {
+    aspect-ratio: 4 / 3;
+    margin-bottom: var(--space-2);
+}
+
+.project-card__meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.project-card__title {
+    font-size: var(--text-xl);
+}
+
+.project-card__title a {
+    text-decoration: none;
+}
+
+.project-card__title a:hover {
+    color: var(--color-accent);
 }

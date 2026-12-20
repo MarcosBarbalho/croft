@@ -1,33 +1,47 @@
 /*
- * Tokens de design (provisórios e neutros até a definição da identidade visual).
+ * Tokens de design: tema escuro "Concreto frio" (cores e tipo) com botões em pílula.
+ * Escala fluida gerada pela fórmula do Utopia: 360px → 1240px, base 16 → 18px,
+ * razão 1.2 → 1.333.
  */
 :root {
+    color-scheme: dark;
+
     /* Cores */
-    --color-bg: #ffffff;
-    --color-surface: #f5f5f4;
-    --color-text: #1c1917;
-    --color-text-muted: #57534e;
-    --color-border: #e7e5e4;
-    --color-accent: #292524;
-    --color-accent-contrast: #ffffff;
-    --color-focus: #2563eb;
+    --color-bg: #0b0d10;
+    --color-bg-translucent: rgb(11 13 16 / 0.8);
+    --color-surface: #14181d;
+    --color-surface-raised: #1a2028;
+    --color-border: #232a32;
+    --color-border-strong: #2f3842;
+    --color-text: #e6edf3;
+    --color-text-muted: #9aa7b4;
+    --color-accent: #7aa2c7;
+    --color-accent-hover: #8fb3d4;
+    --color-accent-soft: #1a2430;
+    --color-accent-contrast: #0b0d10;
+    --color-placeholder: #161d25;
+    --color-focus: #8fb3d4;
 
     /* Tipografia */
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-heading: var(--font-sans);
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-bold: 600;
+    --font-weight-heavy: 700;
     --line-height-body: 1.6;
-    --line-height-heading: 1.2;
+    --line-height-heading: 1.05;
+    --tracking-heading: -0.03em;
+    --tracking-eyebrow: 0.14em;
 
-    /* Escala tipográfica fluida (mobile → desktop) */
+    /* Escala tipográfica fluida (Utopia) */
     --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
-    --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
-    --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-    --text-3xl: clamp(2.25rem, 1.7rem + 2.6vw, 3.5rem);
+    --text-base: clamp(1rem, 0.9489rem + 0.2273vw, 1.125rem);
+    --text-lg: clamp(1.2rem, 1.0773rem + 0.5455vw, 1.5rem);
+    --text-xl: clamp(1.44rem, 1.2109rem + 1.0182vw, 2rem);
+    --text-2xl: clamp(1.728rem, 1.3449rem + 1.7034vw, 2.665rem);
+    --text-3xl: clamp(2.0736rem, 1.4691rem + 2.6875vw, 3.552rem);
+    --text-display: clamp(2.488rem, 1.569rem + 4.0852vw, 4.735rem);
 
     /* Espaçamento */
     --space-1: 0.25rem;
@@ -39,15 +53,19 @@
     --space-12: 3rem;
     --space-16: 4rem;
     --space-24: 6rem;
+    --space-section: clamp(4rem, 2.5rem + 6vw, 7.5rem);
 
     /* Layout */
-    --container-max: 72rem;
+    --container-max: 80rem;
     --container-narrow: 44rem;
-    --container-padding: clamp(1rem, 4vw, 2rem);
+    --container-padding: clamp(1.25rem, 4vw, 4rem);
     --header-height: 4.5rem;
 
     /* Forma e movimento */
-    --radius-sm: 0.25rem;
-    --radius-md: 0.5rem;
-    --transition-fast: 150ms ease;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-pill: 999px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-fast: 150ms var(--ease-out);
+    --transition-base: 250ms var(--ease-out);
 }

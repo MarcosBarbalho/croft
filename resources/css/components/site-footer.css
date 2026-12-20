@@ -1,6 +1,7 @@
 .site-footer {
-    margin-top: var(--space-24);
-    padding-block: var(--space-12);
+    margin-top: var(--space-section);
+    padding-block: var(--space-16) var(--space-8);
+    border-top: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
@@ -32,8 +33,13 @@
     text-decoration: none;
 }
 
-.site-footer__list a:hover {
-    text-decoration: underline;
+.site-footer__list a:hover,
+.site-footer__bottom a:hover {
+    color: var(--color-accent);
+}
+
+.site-footer__list li + li {
+    margin-top: var(--space-2);
 }
 
 .site-footer__bottom {

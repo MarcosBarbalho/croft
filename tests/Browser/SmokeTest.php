@@ -32,8 +32,10 @@ it('opens and closes the mobile menu', function (): void {
         ->assertMissing('#site-nav-menu')
         ->click('@nav-toggle')
         ->assertVisible('#site-nav-menu')
+        ->assertAttribute('@nav-toggle', 'aria-expanded', 'true')
+        // Fechar tem transição de saída: confere o estado, não a visibilidade instantânea.
         ->click('@nav-toggle')
-        ->assertMissing('#site-nav-menu');
+        ->assertAttribute('@nav-toggle', 'aria-expanded', 'false');
 });
 
 it('renders the panel login page without JavaScript errors or console logs', function (): void {

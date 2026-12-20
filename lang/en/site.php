@@ -8,6 +8,16 @@ return [
         'default_description' => 'Architecture and interiors: projects, ideas and contact.',
     ],
 
+    'home' => [
+        'eyebrow' => 'Architecture and interiors',
+        'title' => 'Spaces designed to last and to be lived in.',
+        'lead' => 'Residential, commercial and interior projects, from the first sketch to the finished build.',
+        'cta_projects' => 'See projects',
+        'cta_contact' => 'Talk to the studio',
+        'see_all' => 'See all',
+        'from_blog' => 'From the blog',
+    ],
+
     'nav' => [
         'label' => 'Main navigation',
         'toggle' => 'Open or close the menu',
