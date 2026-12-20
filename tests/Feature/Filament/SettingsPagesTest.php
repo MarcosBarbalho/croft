@@ -58,11 +58,13 @@ it('keeps a history of the colors used and restores an old palette', function ()
     expect($palettes)->toHaveCount(2)
         ->and($palettes[0]['name'])->toBe('Laranja')
         ->and($palettes[0]['colors']['color_accent'])->toBe('#ff6600')
+        ->and($palettes[1]['name'])->toBe('Padrão')
         ->and($palettes[1]['colors']['color_accent'])->toBe('#7aa2c7');
 
-    // Voltar à combinação anterior: o seletor preenche as cores para revisar e salvar.
+    // Voltar à combinação anterior: "Usar" preenche as cores para revisar e salvar.
     Livewire::test(ManageAppearance::class)
-        ->fillForm(['palette' => 'history:1'])
+        ->assertSee('Laranja')
+        ->call('usePalette', 1)
         ->assertSchemaStateSet(['color_accent' => '#7aa2c7']);
 });
 

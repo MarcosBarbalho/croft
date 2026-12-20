@@ -4,7 +4,6 @@ namespace App\Settings;
 
 use App\Support\Theme\Color;
 use App\Support\Value;
-use Illuminate\Support\Carbon;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -81,26 +80,6 @@ class ColorHistorySettings extends Settings
     public function colors(int $index): ?array
     {
         return $this->palettes[$index]['colors'] ?? null;
-    }
-
-    /**
-     * Opções para o seletor: rótulo em HTML com as amostras de cor (nome escapado).
-     *
-     * @return array<string, string>
-     */
-    public function options(): array
-    {
-        return collect($this->palettes)
-            ->mapWithKeys(function (array $palette, int $index): array {
-                $swatches = collect($palette['colors'])
-                    ->map(fn (string $color): string => '<span style="display:inline-block;width:.85rem;height:.85rem;border-radius:999px;border:1px solid rgb(127 127 127 / .4);background:'.Color::normalize($color).'"></span>')
-                    ->implode('');
-                $date = Carbon::parse($palette['saved_at'])->timezone(Value::string(config('app.timezone'), 'UTC'))->format('d/m/Y H:i');
-                $label = $palette['name'] !== null ? e($palette['name']).' · '.$date : $date;
-
-                return ["history:{$index}" => '<span style="display:inline-flex;gap:.25rem;vertical-align:middle;margin-right:.5rem">'.$swatches.'</span>'.$label];
-            })
-            ->all();
     }
 
     /**

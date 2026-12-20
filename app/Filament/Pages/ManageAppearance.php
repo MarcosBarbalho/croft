@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -88,16 +89,16 @@ class ManageAppearance extends SettingsPage
                     ]),
                 Section::make(__('settings.appearance.colors'))
                     ->schema([
-                        Select::make('palette')
-                            ->label(__('settings.appearance.palette'))
-                            ->helperText(__('settings.appearance.palette_help'))
-                            ->options(fn (): array => self::paletteOptions())
-                            ->allowHtml()
-                            ->native(false)
+                        Select::make('preset')
+                            ->label(__('settings.appearance.preset'))
+                            ->helperText(__('settings.appearance.preset_help'))
+                            ->options(ThemePreset::class)
                             ->dehydrated(false)
                             ->live()
                             ->afterStateUpdated(function (mixed $state, Set $set): void {
-                                foreach (self::paletteColors(Value::string($state)) ?? [] as $field => $color) {
+                                $preset = $state instanceof ThemePreset ? $state : ThemePreset::tryFrom(Value::string($state));
+
+                                foreach ($preset?->colors() ?? [] as $field => $color) {
                                     $set($field, $color);
                                 }
                             }),
@@ -119,6 +120,16 @@ class ManageAppearance extends SettingsPage
                     ]),
             ]),
             Group::make([
+                Section::make(__('settings.appearance.history'))
+                    ->description(__('settings.appearance.history_help'))
+                    ->schema([
+                        View::make('filament.settings.color-history')
+                            ->viewData(fn (Get $get): array => [
+                                'palettes' => app(ColorHistorySettings::class)->palettes,
+                                'liveColors' => app(AppearanceSettings::class)->colors(),
+                                'formColors' => self::colors($get),
+                            ]),
+                    ]),
                 Section::make(__('settings.appearance.preview'))
                     ->description(__('settings.appearance.preview_help'))
                     ->schema([
@@ -170,34 +181,16 @@ class ManageAppearance extends SettingsPage
     }
 
     /**
-     * Combinações prontas e histórico, num seletor só.
-     *
-     * @return array<string, array<string, string>>
+     * Botão "Usar" do histórico: preenche as cores para revisar na prévia e salvar.
      */
-    private static function paletteOptions(): array
+    #[Exposed]
+    public function usePalette(int $index): void
     {
-        $presets = collect(ThemePreset::cases())
-            ->mapWithKeys(fn (ThemePreset $preset): array => ["preset:{$preset->value}" => e($preset->getLabel())])
-            ->all();
+        foreach (app(ColorHistorySettings::class)->colors($index) ?? [] as $field => $color) {
+            $this->data[$field] = $color;
+        }
 
-        return array_filter([
-            __('settings.appearance.palette_history') => app(ColorHistorySettings::class)->options(),
-            __('settings.appearance.palette_presets') => $presets,
-        ]);
-    }
-
-    /**
-     * @return array<string, string>|null
-     */
-    private static function paletteColors(string $key): ?array
-    {
-        [$source, $id] = array_pad(explode(':', $key, 2), 2, '');
-
-        return match ($source) {
-            'preset' => ThemePreset::tryFrom($id)?->colors(),
-            'history' => ctype_digit($id) ? app(ColorHistorySettings::class)->colors((int) $id) : null,
-            default => null,
-        };
+        $this->data['approve_colors'] = false;
     }
 
     /**
