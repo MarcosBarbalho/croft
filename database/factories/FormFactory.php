@@ -18,12 +18,16 @@ class FormFactory extends Factory
     {
         return [
             'name' => 'Contato',
-            'fields' => [
-                ['key' => 'name', 'label' => 'Nome', 'type' => FieldType::Text->value, 'required' => true],
-                ['key' => 'email', 'label' => 'Email', 'type' => FieldType::Email->value, 'required' => true],
-                ['key' => 'phone', 'label' => 'Telefone', 'type' => FieldType::Tel->value, 'required' => false],
-                ['key' => 'service', 'label' => 'Serviço', 'type' => FieldType::Select->value, 'required' => false, 'options' => ['Projeto residencial', 'Projeto comercial', 'Interiores']],
-                ['key' => 'message', 'label' => 'Mensagem', 'type' => FieldType::Textarea->value, 'required' => true],
+            'groups' => [
+                ['title' => 'Sobre você', 'fields' => [
+                    ['label' => 'Nome', 'type' => FieldType::Text->value, 'required' => true],
+                    ['label' => 'Email', 'type' => FieldType::Email->value, 'required' => true, 'half' => true],
+                    ['label' => 'Telefone', 'type' => FieldType::Tel->value, 'required' => false, 'half' => true],
+                ]],
+                ['title' => 'Sobre o projeto', 'fields' => [
+                    ['label' => 'Tipo de projeto', 'type' => FieldType::Choice->value, 'required' => true, 'request_type' => true, 'options' => ['Residencial', 'Comercial', 'Interiores']],
+                    ['label' => 'Mensagem', 'type' => FieldType::Textarea->value, 'required' => true],
+                ]],
             ],
             'notification_email' => fake()->safeEmail(),
         ];

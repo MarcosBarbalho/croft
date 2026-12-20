@@ -85,6 +85,10 @@ return [
         'email' => 'Email',
         'client_area_url' => 'Client area link',
         'client_area_url_help' => 'Shown in the footer. Leave blank to hide.',
+        'form_section' => 'Contact form',
+        'form_section_help' => 'Every call to action leads to the Contact page, which shows this form.',
+        'form' => 'Form',
+        'form_help' => 'Without a form, the Contact page invites visitors to write by email.',
     ],
 
     'social' => [

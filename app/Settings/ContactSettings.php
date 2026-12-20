@@ -14,6 +14,9 @@ class ContactSettings extends Settings
 
     public ?string $client_area_url;
 
+    /** Formulário de triagem mostrado na página Contato. */
+    public ?int $form_id;
+
     /**
      * Só phpstan-var: o laravel-settings lê a tag var comum para converter tipos.
      *

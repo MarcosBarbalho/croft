@@ -1,6 +1,36 @@
 <?php
 
 return [
+    'navigation_group' => 'Triage',
+    'model' => 'form',
+    'plural' => 'forms',
+    'name' => 'Form name',
+    'name_help' => 'Panel only; visitors do not see it.',
+    'groups' => 'Question groups',
+    'groups_help' => 'Each group is numbered on the site (1, 2, 3…). Inside it, questions follow this list order.',
+    'add_group' => 'Add group',
+    'group_title' => 'Group title',
+    'fields' => 'Questions',
+    'add_field' => 'Add question',
+    'field' => [
+        'label' => 'Question',
+        'type' => 'Answer type',
+        'required' => 'Required',
+        'placeholder' => 'Example text',
+        'placeholder_help' => 'Shown faded inside the field before the visitor types.',
+        'options' => 'Options',
+        'options_help' => 'Type each option and press Enter.',
+        'new_option' => 'New option',
+        'half' => 'Half width',
+        'half_help' => 'Two half-width questions in a row sit side by side.',
+        'request_type' => 'Request type',
+        'request_type_help' => 'Used to group answers in the triage panel. Only one question per form.',
+    ],
+    'fields_count' => 'Questions',
+    'submissions_count' => 'Answers',
+    'version' => 'Version',
+    'updated_at' => 'Updated',
+    'in_use' => 'On Contact',
     'field_types' => [
         'text' => 'Short text',
         'email' => 'Email',
@@ -8,5 +38,30 @@ return [
         'textarea' => 'Long text',
         'select' => 'Option list',
         'checkbox' => 'Checkbox',
+        'choice' => 'Button choice',
+    ],
+    'default' => [
+        'name' => 'Project triage',
+        'groups' => [
+            ['title' => 'About you', 'fields' => [
+                ['label' => 'Name', 'type' => 'text', 'required' => true],
+                ['label' => 'Email', 'type' => 'email', 'required' => true, 'half' => true, 'placeholder' => 'you@email.com'],
+                ['label' => 'Phone or WhatsApp', 'type' => 'tel', 'required' => true, 'half' => true],
+            ]],
+            ['title' => 'About the project', 'fields' => [
+                ['label' => 'Project type', 'type' => 'choice', 'required' => true, 'request_type' => true, 'options' => ['Residential', 'Commercial', 'Interiors']],
+                ['label' => 'Which stage are you at?', 'type' => 'choice', 'required' => true, 'options' => ['I have the land', 'New build', 'Renovation']],
+                ['label' => 'City', 'type' => 'text', 'required' => true, 'half' => true],
+                ['label' => 'Approximate area', 'type' => 'text', 'required' => false, 'half' => true],
+            ]],
+            ['title' => 'Planning', 'fields' => [
+                ['label' => 'Budget range', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Up to 100k', '100k to 300k', '300k to 600k', 'Over 600k']],
+                ['label' => 'When do you want to start?', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
+            ]],
+            ['title' => 'Tell us more', 'fields' => [
+                ['label' => 'Describe the project', 'type' => 'textarea', 'required' => true],
+                ['label' => 'How did you find us?', 'type' => 'select', 'required' => false, 'options' => ['Instagram', 'Referral', 'Google', 'Other']],
+            ]],
+        ],
     ],
 ];

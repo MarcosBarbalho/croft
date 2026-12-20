@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\SocialNetwork;
+use App\Models\Form;
 use App\Settings\ContactSettings;
 use App\Support\SocialLink;
 use App\Support\Value;
@@ -66,6 +67,15 @@ class ManageContact extends SettingsPage
                         ->helperText(__('settings.contact.client_area_url_help'))
                         ->url()
                         ->maxLength(255),
+                ]),
+            Section::make(__('settings.contact.form_section'))
+                ->description(__('settings.contact.form_section_help'))
+                ->columnSpanFull()
+                ->schema([
+                    Select::make('form_id')
+                        ->label(__('settings.contact.form'))
+                        ->helperText(__('settings.contact.form_help'))
+                        ->options(fn (): array => Form::query()->orderBy('name')->pluck('name', 'id')->all()),
                 ]),
             Section::make(__('settings.social.title'))
                 ->description(__('settings.social.help'))

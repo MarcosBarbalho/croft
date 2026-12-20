@@ -12,8 +12,34 @@ it('bumps the version only when the fields change', function (): void {
     $form->update(['name' => 'Orçamento']);
     expect($form->version)->toBe(1);
 
-    $form->update(['fields' => [['key' => 'name', 'label' => 'Nome', 'type' => 'text', 'required' => true]]]);
+    $form->update(['groups' => [['title' => 'Você', 'fields' => [['label' => 'Nome', 'type' => 'text', 'required' => true]]]]]);
     expect($form->fresh()?->version)->toBe(2);
+});
+
+it('normalizes fields: stable unique keys, options only on choices, one request type', function (): void {
+    $form = Form::factory()->create(['groups' => [
+        ['title' => 'A', 'fields' => [
+            ['label' => 'Cidade', 'type' => 'text', 'options' => ['x']],
+            ['label' => 'Cidade', 'type' => 'choice', 'options' => [' Sim ', 'Sim', ''], 'request_type' => true],
+            ['label' => 'Tipo', 'type' => 'select', 'options' => ['A'], 'request_type' => true],
+            ['label' => '', 'type' => 'text'],
+            ['label' => 'Sem tipo', 'type' => 'radio'],
+        ]],
+    ]]);
+
+    $fields = $form->fields();
+
+    expect(array_column($fields, 'key'))->toBe(['cidade', 'cidade_2', 'tipo'])
+        ->and($fields[0]['options'])->toBe([])
+        ->and($fields[1]['options'])->toBe(['Sim'])
+        ->and($form->requestTypeField()['key'])->toBe('cidade_2');
+
+    // Renomear a pergunta mantém a chave (as respostas antigas guardam o rótulo da época).
+    $groups = $form->groups;
+    $groups[0]['fields'][0]['label'] = 'Cidade do imóvel';
+    $form->update(['groups' => $groups]);
+
+    expect($form->fresh()->fields()[0]['key'])->toBe('cidade');
 });
 
 it('keeps submissions readable when the form is trashed', function (): void {

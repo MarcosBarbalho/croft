@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Forms\FormFields;
 use Database\Factories\FormFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,10 +13,13 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * @property list<array{key: string, label: string, type: string, required: bool, options?: list<string>}> $fields
+ * Formulário de triagem. Os campos ficam em grupos numerados; a estrutura é
+ * normalizada por App\Support\Forms\FormFields (chaves estáveis, opções limpas).
+ *
+ * @property list<array{title: ?string, fields: list<array<string, mixed>>}> $groups
  * @property int $version
  */
-#[Fillable(['name', 'fields', 'notification_email'])]
+#[Fillable(['name', 'groups', 'notification_email'])]
 class Form extends Model
 {
     /** @use HasFactory<FormFactory> */
@@ -32,9 +36,13 @@ class Form extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Form $form): void {
+            $form->groups = FormFields::normalize($form->groups ?? []);
+        });
+
         // Nova versão sempre que a definição dos campos muda.
         static::updating(function (Form $form): void {
-            if ($form->isDirty('fields')) {
+            if ($form->isDirty('groups')) {
                 $form->version++;
             }
         });
@@ -46,7 +54,7 @@ class Form extends Model
     protected function casts(): array
     {
         return [
-            'fields' => 'array',
+            'groups' => 'array',
             'version' => 'integer',
         ];
     }
@@ -59,10 +67,30 @@ class Form extends Model
         return $this->hasMany(FormSubmission::class);
     }
 
+    /**
+     * Todos os campos, na ordem, sem os grupos.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function fields(): array
+    {
+        return FormFields::flatten($this->groups ?? []);
+    }
+
+    /**
+     * Campo marcado como "tipo do pedido" (agrupa as respostas no painel).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function requestTypeField(): ?array
+    {
+        return collect($this->fields())->first(fn (array $field): bool => (bool) ($field['request_type'] ?? false));
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'fields', 'notification_email', 'version'])
+            ->logOnly(['name', 'groups', 'notification_email', 'version'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

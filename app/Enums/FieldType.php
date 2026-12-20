@@ -15,6 +15,15 @@ enum FieldType: string implements HasLabel
     case Textarea = 'textarea';
     case Select = 'select';
     case Checkbox = 'checkbox';
+    case Choice = 'choice';
+
+    /**
+     * Tipos com lista de opções definida pelo cliente.
+     */
+    public function hasOptions(): bool
+    {
+        return $this === self::Select || $this === self::Choice;
+    }
 
     public function getLabel(): string
     {
