@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\PostStatus;
+use App\Enums\PublicationStatus;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -20,7 +20,7 @@ it('treats a published post with a future date as scheduled', function (): void 
 });
 
 it('casts the status to the enum', function (): void {
-    expect(Post::factory()->create()->fresh()?->status)->toBe(PostStatus::Draft);
+    expect(Post::factory()->create()->fresh()?->status)->toBe(PublicationStatus::Draft);
 });
 
 it('attaches tags and detaches them when the tag is deleted', function (): void {

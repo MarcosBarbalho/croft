@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\PostStatus;
+use App\Enums\PublicationStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +20,7 @@ return new class extends Migration
             // HTML gerado pelo RichEditor do Filament; sanitizado na exibição.
             $table->longText('content')->nullable();
             $table->string('meta_description', 160)->nullable();
-            $table->string('status', 20)->default(PostStatus::Draft->value);
+            $table->string('status', 20)->default(PublicationStatus::Draft->value);
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
             $table->softDeletes();

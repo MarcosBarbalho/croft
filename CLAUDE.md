@@ -34,7 +34,7 @@
 - `Form` (nome, definição dos campos em JSON, email de notificação, versão).
 - `FormSubmission` (form, versão do form, respostas JSON, IP, data).
 - Settings (contato, landing) e mídia via pacotes spatie.
-- Decisões (passo 3): `PostStatus` só com `Draft`/`Published` (agendado = publicado com `published_at` futuro, sem job para mudar status); `content` em HTML do RichEditor, sanitizado na exibição; lixeira (soft delete) em posts e formulários, exclusão definitiva só pelo Suporte; formulário com respostas não pode ser excluído de vez; cada resposta guarda cópia dos campos (`key`, `label`, `value`) em vez de tabela de versões; capa e galerias via medialibrary (sem coluna); `laravel-settings` e `laravel-medialibrary` instalados só nas iterações do passo 7; `Project` (portfólio) confirmado.
+- Decisões (passo 3): `PublicationStatus` só com `Draft`/`Published` (agendado = publicado com `published_at` futuro, sem job para mudar status); `content` em HTML do RichEditor, sanitizado na exibição; lixeira (soft delete) em posts e formulários, exclusão definitiva só pelo Suporte; formulário com respostas não pode ser excluído de vez; cada resposta guarda cópia dos campos (`key`, `label`, `value`) em vez de tabela de versões; capa e galerias via medialibrary (sem coluna); `laravel-settings` e `laravel-medialibrary` instalados só nas iterações do passo 7; `Project` (portfólio) confirmado.
 
 ## Páginas
 Home, Blog (listagem), Post, Projetos (portfólio: listagem e detalhe), Sobre, Contato, Política de privacidade (LGPD).

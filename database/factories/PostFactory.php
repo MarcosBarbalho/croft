@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\PostStatus;
+use App\Enums\PublicationStatus;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -25,7 +25,7 @@ class PostFactory extends Factory
             'excerpt' => fake()->paragraph(),
             'content' => '<p>'.implode('</p><p>', fake()->paragraphs(4)).'</p>',
             'meta_description' => fake()->text(150),
-            'status' => PostStatus::Draft,
+            'status' => PublicationStatus::Draft,
             'published_at' => null,
         ];
     }
@@ -33,7 +33,7 @@ class PostFactory extends Factory
     public function draft(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => PostStatus::Draft,
+            'status' => PublicationStatus::Draft,
             'published_at' => null,
         ]);
     }
@@ -41,7 +41,7 @@ class PostFactory extends Factory
     public function published(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => PostStatus::Published,
+            'status' => PublicationStatus::Published,
             'published_at' => fake()->dateTimeBetween('-1 year', '-1 hour'),
         ]);
     }
@@ -52,7 +52,7 @@ class PostFactory extends Factory
     public function scheduled(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => PostStatus::Published,
+            'status' => PublicationStatus::Published,
             'published_at' => fake()->dateTimeBetween('+1 hour', '+1 month'),
         ]);
     }
