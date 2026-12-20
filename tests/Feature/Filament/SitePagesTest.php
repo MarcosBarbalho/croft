@@ -31,6 +31,7 @@ it('opens the page editors', function (string $url, string $section): void {
     ['/admin/pages/about', 'pages.sections.about.process'],
     ['/admin/pages/contact', 'pages.sections.contact.success'],
     ['/admin/pages/privacy', 'pages.sections.privacy.content'],
+    ['/admin/pages/projects', 'pages.sections.projects.header'],
 ]);
 
 it('saves a draft without changing the live site, then publishes it', function (): void {

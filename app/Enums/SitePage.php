@@ -10,6 +10,7 @@ use App\Support\Pages\Sections\ContactIntroSection;
 use App\Support\Pages\Sections\ContactSuccessSection;
 use App\Support\Pages\Sections\CtaCardSection;
 use App\Support\Pages\Sections\LegalTextSection;
+use App\Support\Pages\Sections\ListingHeaderSection;
 use App\Support\Pages\Sections\ManifestoSection;
 use App\Support\Pages\Sections\NoteCardSection;
 use App\Support\Pages\Sections\NumbersSection;
@@ -33,6 +34,7 @@ enum SitePage: string implements HasLabel
     case About = 'about';
     case Contact = 'contact';
     case Privacy = 'privacy';
+    case Projects = 'projects';
 
     public function getLabel(): string
     {
@@ -74,6 +76,11 @@ enum SitePage: string implements HasLabel
                 'content' => (new LegalTextSection)->fixed(),
                 'questions' => new NoteCardSection,
             ],
+            self::Projects => [
+                'header' => (new ListingHeaderSection)->fixed(),
+                'listing_cta' => new CtaCardSection(CtaCardVariant::Wide),
+                'detail_cta' => new CtaCardSection(CtaCardVariant::Accent),
+            ],
         };
     }
 
@@ -100,6 +107,7 @@ enum SitePage: string implements HasLabel
             self::About => 'about',
             self::Contact => 'contact',
             self::Privacy => 'privacy',
+            self::Projects => 'projects.index',
         };
     }
 }

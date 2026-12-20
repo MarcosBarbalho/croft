@@ -1,14 +1,9 @@
-@props(['project', 'heading' => 'h3'])
+{{-- Projeto com a legenda abaixo da capa (linha "trio" da listagem). --}}
+@props(['project', 'heading' => 'h2'])
 
-<article class="project-card">
-    {{-- Capa do projeto: medialibrary no passo 7.2. --}}
-    <div class="project-card__media media-placeholder" aria-hidden="true"></div>
-
-    <p class="project-card__meta">
-        {{ collect([$project->category?->getLabel(), $project->location, $project->year])->filter()->implode(' · ') }}
-    </p>
-
-    <{{ $heading }} class="project-card__title">
-        <a href="{{ route('projects.show', $project->slug) }}">{{ $project->title }}</a>
-    </{{ $heading }}>
-</article>
+<a {{ $attributes->class('project-card') }} href="{{ route('projects.show', $project->slug) }}">
+    {{-- Capa do projeto: medialibrary na etapa de projetos. --}}
+    <span class="project-card__image media-placeholder" aria-hidden="true"></span>
+    <span class="project-card__meta">{{ $project->meta() }}</span>
+    <{{ $heading }} class="project-card__title">{{ $project->title }}</{{ $heading }}>
+</a>

@@ -263,3 +263,7 @@
         fill-opacity: 0.6;
     }
 }
+
+.text-soft {
+    color: var(--color-text-soft);
+}

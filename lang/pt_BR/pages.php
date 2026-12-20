@@ -9,6 +9,22 @@ return [
         'title' => 'Nesta página',
         'count' => ':count seção|:count seções',
     ],
+    'projects' => [
+        'count' => ':count projeto|:count projetos',
+        'filter_label' => 'Filtrar por categoria',
+        'all' => 'Todos',
+        'empty' => 'Nenhum projeto publicado ainda.',
+        'breadcrumb' => 'Você está em',
+        'previous' => 'Projeto anterior',
+        'next' => 'Próximo projeto',
+        'see_all' => 'Ver todos os projetos',
+        'facts' => [
+            'location' => 'Local',
+            'year' => 'Ano',
+            'area' => 'Área',
+            'category' => 'Categoria',
+        ],
+    ],
     'contact' => [
         'fallback_title' => 'Escreva para nós',
         'fallback_text' => 'Conte um pouco sobre o seu projeto: o que você imagina, onde fica e quando quer começar.',
@@ -29,6 +45,7 @@ return [
         'about' => 'Sobre',
         'contact' => 'Contato',
         'privacy' => 'Privacidade',
+        'projects' => 'Projetos',
     ],
 
     'status' => [
@@ -81,11 +98,18 @@ return [
             'content' => 'Texto da política',
             'questions' => 'Card de dúvidas',
         ],
+        'projects' => [
+            'header' => 'Cabeçalho da listagem',
+            'listing_cta' => 'Card de chamada (listagem)',
+            'detail_cta' => 'Card de chamada (página de cada projeto)',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Título da página',
         'body' => 'Texto',
+        'show_count' => 'Mostrar a contagem',
+        'show_count_help' => 'Ex.: "24 projetos · 2019–2026", calculado automaticamente.',
         'legal_body_help' => 'Cada título (H2) vira um item do índice. {escritorio} e {email} são trocados pelo nome do escritório e pelo email de contato.',
         'placeholders_help' => '{email} é trocado pelo email de contato.',
         'response_time' => 'Prazo de resposta',
@@ -276,6 +300,24 @@ return [
             'questions' => [
                 'title' => 'Dúvidas sobre os seus dados?',
                 'text' => 'Escreva para {email}.',
+            ],
+        ],
+        'projects' => [
+            'header' => [
+                'eyebrow' => 'Portfólio',
+                'title' => 'Projetos',
+                'intro' => 'Casas, lojas e interiores pensados a partir do lugar e de quem vive neles. Do primeiro traço à obra entregue.',
+                'show_count' => true,
+            ],
+            'listing_cta' => [
+                'eyebrow' => 'Novo projeto',
+                'title' => 'Tem um projeto em mente?',
+                'text' => 'Conte para a gente o que você imagina.',
+            ],
+            'detail_cta' => [
+                'eyebrow' => 'Orçamento',
+                'title' => 'Gostou deste projeto?',
+                'text' => 'Vamos conversar sobre o seu.',
             ],
         ],
     ],

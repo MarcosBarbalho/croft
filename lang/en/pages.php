@@ -9,6 +9,22 @@ return [
         'title' => 'On this page',
         'count' => ':count section|:count sections',
     ],
+    'projects' => [
+        'count' => ':count project|:count projects',
+        'filter_label' => 'Filter by category',
+        'all' => 'All',
+        'empty' => 'No projects published yet.',
+        'breadcrumb' => 'You are here',
+        'previous' => 'Previous project',
+        'next' => 'Next project',
+        'see_all' => 'See all projects',
+        'facts' => [
+            'location' => 'Location',
+            'year' => 'Year',
+            'area' => 'Area',
+            'category' => 'Category',
+        ],
+    ],
     'contact' => [
         'fallback_title' => 'Write to us',
         'fallback_text' => 'Tell us a little about your project: what you imagine, where it is and when you want to start.',
@@ -29,6 +45,7 @@ return [
         'about' => 'About',
         'contact' => 'Contact',
         'privacy' => 'Privacy',
+        'projects' => 'Projects',
     ],
 
     'status' => [
@@ -81,11 +98,18 @@ return [
             'content' => 'Policy text',
             'questions' => 'Questions card',
         ],
+        'projects' => [
+            'header' => 'Listing header',
+            'listing_cta' => 'Call-to-action card (listing)',
+            'detail_cta' => 'Call-to-action card (each project page)',
+        ],
     ],
 
     'fields' => [
         'page_title' => 'Page title',
         'body' => 'Text',
+        'show_count' => 'Show the count',
+        'show_count_help' => 'E.g. "24 projects · 2019–2026", calculated automatically.',
         'legal_body_help' => 'Each heading (H2) becomes an index entry. {escritorio} and {email} are replaced by the studio name and contact email.',
         'placeholders_help' => '{email} is replaced by the contact email.',
         'response_time' => 'Response time',
@@ -275,6 +299,24 @@ return [
             'questions' => [
                 'title' => 'Questions about your data?',
                 'text' => 'Write to {email}.',
+            ],
+        ],
+        'projects' => [
+            'header' => [
+                'eyebrow' => 'Portfolio',
+                'title' => 'Projects',
+                'intro' => 'Houses, shops and interiors shaped by the place and the people who live in them.',
+                'show_count' => true,
+            ],
+            'listing_cta' => [
+                'eyebrow' => 'New project',
+                'title' => 'Have a project in mind?',
+                'text' => 'Tell us what you imagine.',
+            ],
+            'detail_cta' => [
+                'eyebrow' => 'Quote',
+                'title' => 'Liked this project?',
+                'text' => "Let's talk about yours.",
             ],
         ],
     ],
