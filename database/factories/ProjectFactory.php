@@ -24,7 +24,7 @@ class ProjectFactory extends Factory
             'title' => $title,
             'slug' => Str::slug($title),
             'summary' => fake()->paragraph(),
-            'description' => '<p>'.implode('</p><p>', fake()->paragraphs(3)).'</p>',
+            'description' => collect(range(1, 3))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode(''),
             'location' => fake()->city(),
             'year' => fake()->numberBetween(2015, 2026),
             'area' => fake()->randomFloat(2, 40, 600),

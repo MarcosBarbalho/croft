@@ -25,15 +25,15 @@ final readonly class SocialLink
      */
     public static function fromArray(array $item): ?self
     {
-        $network = SocialNetwork::tryFrom((string) ($item['network'] ?? ''));
-        $url = trim((string) ($item['url'] ?? ''));
+        $network = SocialNetwork::tryFrom(Value::string($item['network'] ?? null));
+        $url = trim(Value::string($item['url'] ?? null));
 
         // Só links http(s): bloqueia "javascript:" e afins.
         if ($network === null || ! preg_match('#^https?://#i', $url)) {
             return null;
         }
 
-        $label = trim((string) ($item['label'] ?? ''));
+        $label = trim(Value::string($item['label'] ?? null));
 
         return new self(
             network: $network,

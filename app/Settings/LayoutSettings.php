@@ -77,7 +77,7 @@ class LayoutSettings extends Settings
             ['page' => 'contact', 'route' => 'contact', 'active' => 'contact', 'label' => $this->nav_contact],
         ];
 
-        return collect($items)
+        $navigation = collect($items)
             ->filter(fn (array $item): bool => $this->isEnabled($item['page']))
             ->map(fn (array $item): array => [
                 'route' => $item['route'],
@@ -85,7 +85,8 @@ class LayoutSettings extends Settings
                 'label' => $item['label'],
                 'cta' => $item['page'] === 'contact',
             ])
-            ->values()
             ->all();
+
+        return array_values($navigation);
     }
 }

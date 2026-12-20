@@ -43,6 +43,7 @@ enum SocialNetwork: string implements HasLabel
      */
     public function svg(): string
     {
+        /** @var array<string, string> $cache */
         static $cache = [];
 
         $file = $this === self::Other ? 'globe' : $this->value;

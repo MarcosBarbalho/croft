@@ -11,4 +11,13 @@ parameters:
         - database
         - routes
 
+    # Arquivos publicados pelos pacotes (spatie): código de terceiros, fora da análise.
+    excludePaths:
+        - config/media-library.php
+        - config/settings.php
+        - database/migrations/2022_12_14_083707_create_settings_table.php
+        - database/migrations/2026_12_20_120951_create_activity_log_table.php
+        - database/migrations/2026_12_20_120952_add_event_column_to_activity_log_table.php
+        - database/migrations/2026_12_20_120953_add_batch_uuid_column_to_activity_log_table.php
+
     tmpDir: storage/framework/cache/phpstan

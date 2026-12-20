@@ -47,6 +47,7 @@ trait LogsTagChanges
         /** @var Post $post */
         $post = $this->getRecord();
 
+        /** @var list<string> */
         return $post->tags()->orderBy('name')->pluck('name')->values()->all();
     }
 }

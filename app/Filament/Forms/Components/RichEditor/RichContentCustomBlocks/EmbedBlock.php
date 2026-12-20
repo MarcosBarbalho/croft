@@ -4,6 +4,7 @@ namespace App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks;
 
 use App\Support\Embeds\EmbedThumbnails;
 use App\Support\Embeds\EmbedUrl;
+use App\Support\Value;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
@@ -51,7 +52,7 @@ class EmbedBlock extends RichContentCustomBlock
                     ->maxLength(255),
             ])
             ->mutateDataUsing(function (array $data): array {
-                $embed = EmbedUrl::parse($data['url'] ?? null);
+                $embed = EmbedUrl::parse(Value::nullableString($data['url'] ?? null));
 
                 if ($embed !== null) {
                     app(EmbedThumbnails::class)->fetch($embed);
@@ -94,7 +95,7 @@ class EmbedBlock extends RichContentCustomBlock
         return view('rich-content.embed', [
             'embed' => $embed,
             'thumbnailUrl' => app(EmbedThumbnails::class)->url($embed),
-            'caption' => (string) ($config['caption'] ?? ''),
+            'caption' => Value::string($config['caption'] ?? null),
             'isPreview' => (bool) ($data['preview'] ?? false),
         ])->render();
     }

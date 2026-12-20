@@ -23,7 +23,7 @@ class PostFactory extends Factory
             'title' => $title,
             'slug' => Str::slug($title),
             'excerpt' => fake()->paragraph(),
-            'content' => '<p>'.implode('</p><p>', fake()->paragraphs(4)).'</p>',
+            'content' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode(''),
             'meta_description' => fake()->text(150),
             'status' => PublicationStatus::Draft,
             'published_at' => null,

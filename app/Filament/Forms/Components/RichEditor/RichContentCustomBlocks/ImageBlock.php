@@ -3,6 +3,7 @@
 namespace App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks;
 
 use App\Support\Images\ContentImage;
+use App\Support\Value;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
@@ -84,8 +85,8 @@ class ImageBlock extends RichContentCustomBlock
 
         return view('rich-content.image', [
             'url' => $url,
-            'alt' => (string) ($config['alt'] ?? ''),
-            'caption' => (string) ($config['caption'] ?? ''),
+            'alt' => Value::string($config['alt'] ?? null),
+            'caption' => Value::string($config['caption'] ?? null),
         ])->render();
     }
 

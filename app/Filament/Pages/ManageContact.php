@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\SocialNetwork;
 use App\Settings\ContactSettings;
 use App\Support\SocialLink;
+use App\Support\Value;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -120,7 +121,8 @@ class ManageContact extends SettingsPage
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['social_links'] = array_values($data['social_links'] ?? []);
+        $links = $data['social_links'] ?? [];
+        $data['social_links'] = is_array($links) ? array_values($links) : [];
 
         return $data;
     }
@@ -135,6 +137,6 @@ class ManageContact extends SettingsPage
      */
     private static function network(mixed $state): ?SocialNetwork
     {
-        return $state instanceof SocialNetwork ? $state : SocialNetwork::tryFrom((string) $state);
+        return $state instanceof SocialNetwork ? $state : SocialNetwork::tryFrom(Value::string($state));
     }
 }

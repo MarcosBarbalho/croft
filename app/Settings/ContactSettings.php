@@ -14,8 +14,11 @@ class ContactSettings extends Settings
 
     public ?string $client_area_url;
 
-    // Itens com network, url, label, icon e visible. Sem docblock @var: o
-    // laravel-settings o usaria para converter tipos e não aceita shapes nem mixed.
+    /**
+     * Só phpstan-var: o laravel-settings lê a tag var comum para converter tipos.
+     *
+     * @phpstan-var list<array<string, mixed>>
+     */
     public array $social_links;
 
     public static function group(): string
@@ -30,10 +33,11 @@ class ContactSettings extends Settings
      */
     public function visibleSocialLinks(): array
     {
-        return collect($this->social_links)
-            ->map(fn (mixed $item): ?SocialLink => is_array($item) ? SocialLink::fromArray($item) : null)
+        $links = collect($this->social_links)
+            ->map(fn (array $item): ?SocialLink => SocialLink::fromArray($item))
             ->filter(fn (?SocialLink $link): bool => $link !== null && $link->visible)
-            ->values()
             ->all();
+
+        return array_values($links);
     }
 }

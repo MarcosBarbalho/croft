@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Enums\Role;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use App\Support\Value;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +21,7 @@ class CreateUser extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         $user = new User($data);
-        $user->role = $data['role'] instanceof Role ? $data['role'] : Role::from((string) $data['role']);
+        $user->role = $data['role'] instanceof Role ? $data['role'] : Role::from(Value::string($data['role']));
         $user->email_verified_at = now();
         $user->save();
 

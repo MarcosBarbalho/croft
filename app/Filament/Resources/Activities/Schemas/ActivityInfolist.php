@@ -29,17 +29,17 @@ class ActivityInfolist
                     ->placeholder('—'),
                 TextEntry::make('properties.ip')
                     ->label(__('activities.ip'))
-                    ->visible(fn (Activity $record): bool => filled($record->properties->get('ip'))),
+                    ->visible(fn (Activity $record): bool => filled($record->properties?->get('ip'))),
                 TextEntry::make('properties.email')
                     ->label(__('activities.attempted_email'))
-                    ->visible(fn (Activity $record): bool => filled($record->properties->get('email'))),
+                    ->visible(fn (Activity $record): bool => filled($record->properties?->get('email'))),
                 KeyValueEntry::make('properties.old')
                     ->label(__('activities.old'))
-                    ->visible(fn (Activity $record): bool => filled($record->properties->get('old')))
+                    ->visible(fn (Activity $record): bool => filled($record->properties?->get('old')))
                     ->columnSpanFull(),
                 KeyValueEntry::make('properties.attributes')
                     ->label(__('activities.attributes'))
-                    ->visible(fn (Activity $record): bool => filled($record->properties->get('attributes')))
+                    ->visible(fn (Activity $record): bool => filled($record->properties?->get('attributes')))
                     ->columnSpanFull(),
             ]);
     }

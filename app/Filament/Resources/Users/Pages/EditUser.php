@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Enums\Role;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use App\Support\Value;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +30,7 @@ class EditUser extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         $record->fill($data);
-        $record->role = $data['role'] instanceof Role ? $data['role'] : Role::from((string) $data['role']);
+        $record->role = $data['role'] instanceof Role ? $data['role'] : Role::from(Value::string($data['role']));
         $record->save();
 
         return $record;

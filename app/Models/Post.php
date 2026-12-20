@@ -65,23 +65,24 @@ class Post extends Model implements HasMedia
      */
     public function registerMediaConversions(?Media $media = null): void
     {
+        // Opções da conversão antes do redimensionamento: fit() e format() vêm do driver de imagem.
         $this->addMediaConversion('thumb')
-            ->fit(Fit::Crop, 320, 200)
-            ->format('webp')
             ->performOnCollections(self::COVER)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Crop, 320, 200)
+            ->format('webp');
 
         $this->addMediaConversion('card')
-            ->fit(Fit::Crop, 960, 600)
-            ->format('webp')
             ->performOnCollections(self::COVER)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Crop, 960, 600)
+            ->format('webp');
 
         $this->addMediaConversion('large')
-            ->fit(Fit::Max, 1920, 1920)
-            ->format('webp')
             ->performOnCollections(self::COVER)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Max, 1920, 1920)
+            ->format('webp');
     }
 
     /**

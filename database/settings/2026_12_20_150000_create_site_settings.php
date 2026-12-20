@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ThemePreset;
+use App\Support\Value;
 use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
 /**
@@ -10,7 +11,7 @@ return new class extends SettingsMigration
 {
     public function up(): void
     {
-        $this->migrator->add('appearance.site_name', (string) config('app.name'));
+        $this->migrator->add('appearance.site_name', Value::string(config('app.name'), 'Croft'));
         $this->migrator->add('appearance.logo', null);
         $this->migrator->add('appearance.favicon', null);
 
