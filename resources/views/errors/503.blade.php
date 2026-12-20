@@ -1,0 +1,7 @@
+<x-layouts.app :title="__('site.errors.503.title')">
+    <x-page-header :title="__('site.errors.503.title')" :lead="__('site.errors.503.message')" />
+
+    <section class="container">
+        <a class="button" href="{{ url('/') }}">{{ __('site.errors.back_home') }}</a>
+    </section>
+</x-layouts.app>

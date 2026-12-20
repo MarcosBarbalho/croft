@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
 /*
@@ -16,3 +17,15 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', 'Browser');
+
+// Feature tests não dependem dos assets compilados (CI sem `npm run build`);
+// Browser tests precisam do CSS/JS reais e continuam usando o Vite.
+pest()->beforeEach(function (): void {
+    $this->withoutVite();
+})->in('Feature');
+
+// O Chromium roda dentro do container `app` e não alcança o Vite dev server do
+// container `node` (public/hot): Browser tests usam sempre o build (public/build).
+pest()->beforeEach(function (): void {
+    Vite::useHotFile(storage_path('framework/testing/vite.hot'));
+})->in('Browser');
