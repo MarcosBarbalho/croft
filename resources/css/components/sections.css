@@ -5,8 +5,16 @@
     position: absolute;
     inset: 0 0 auto;
     border-bottom-color: transparent;
-    background: transparent;
-    backdrop-filter: none;
+
+    &::before {
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    &:has(.site-nav__menu.is-open)::before {
+        background: var(--color-bg);
+    }
 }
 
 /* Carrossel em tela cheia: fade entre fotos com zoom lento. */

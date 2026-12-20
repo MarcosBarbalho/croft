@@ -3,9 +3,26 @@
     top: 0;
     z-index: 50;
     border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-translucent);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+
+    /*
+     * O desfoque fica num pseudo-elemento: backdrop-filter no próprio cabeçalho
+     * o tornaria o bloco de contenção do menu mobile (position: fixed), que
+     * ficaria com altura zero e sem fundo.
+     */
+    &::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--color-bg-translucent);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        backdrop-filter: blur(12px) saturate(140%);
+        content: '';
+    }
+
+    /* Com o menu aberto, o cabeçalho fica sólido como o painel. */
+    &:has(.site-nav__menu.is-open)::before {
+        background: var(--color-bg);
+    }
 }
 
 .site-header__inner {
