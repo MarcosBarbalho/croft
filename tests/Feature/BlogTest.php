@@ -2,6 +2,7 @@
 
 use App\Filament\Resources\Posts\PostResource;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Tag;
 use App\Settings\ArchitectSettings;
 use Illuminate\Http\UploadedFile;
@@ -111,4 +112,20 @@ it('shows the reading time, the author box and related posts on a post', functio
         ->assertSee(trans_choice('pages.blog.reading_time', 3))
         ->assertSee('Ana Croft')
         ->assertSeeInOrder([__('pages.blog.related'), 'Leia também']);
+});
+
+it('shows the related project only while it is published', function (): void {
+    $project = Project::factory()->published()->create(['title' => 'Casa do Lago']);
+    $draft = Project::factory()->create(['title' => 'Casa Secreta']);
+    $post = Post::factory()->published()->create(['project_id' => $project->id]);
+    $other = Post::factory()->published()->create(['project_id' => $draft->id]);
+
+    $this->get(route('posts.show', $post->slug))
+        ->assertOk()
+        ->assertSee(__('pages.blog.related_project'))
+        ->assertSee(route('projects.show', $project->slug), false);
+
+    $this->get(route('posts.show', $other->slug))
+        ->assertOk()
+        ->assertDontSee('Casa Secreta');
 });

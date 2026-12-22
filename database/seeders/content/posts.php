@@ -12,6 +12,7 @@
  *   [[antes-depois:arquivo|arquivo|legenda]] antes e depois;
  *   [[projeto:Título do projeto]] card do projeto no meio do texto.
  * posição (opcional): wide (padrão), column, left ou right. <mark> é o realce.
+ * project (opcional): título do projeto relacionado (chamada no fim do post).
  * "days_ago" negativo = agendado para o futuro; null = rascunho.
  */
 return [
@@ -21,6 +22,7 @@ return [
         'meta_description' => 'Entenda as etapas de um projeto de arquitetura: briefing, estudo preliminar, anteprojeto, projeto executivo e acompanhamento de obra.',
         'cover' => ['drawing'],
         'tags' => ['Processo de projeto', 'Planejamento'],
+        'project' => 'Casa Mirante',
         'days_ago' => 3,
         'content' => <<<'HTML'
 <p>Muita gente chega à primeira reunião sem saber o que esperar de um projeto de arquitetura. É natural: ninguém constrói uma casa todo ano. Por isso, organizamos aqui as etapas do jeito que trabalhamos, com o que acontece em cada uma e o que você precisa decidir.</p>
@@ -75,6 +77,7 @@ HTML,
         'meta_description' => 'Como fachadas ventiladas e ripados reduzem o calor, protegem o edifício e diminuem o consumo de energia.',
         'cover' => 'fachada-metalica-curva',
         'tags' => ['Materiais', 'Sustentabilidade'],
+        'project' => 'Edifício Ripado',
         'days_ago' => 16,
         'content' => <<<'HTML'
 <p>Quando se fala em fachada, a primeira coisa que vem à cabeça é a aparência. Mas a pele de um edifício é também a sua principal defesa contra o sol, a chuva e o ruído.</p>
@@ -207,6 +210,7 @@ HTML,
         'meta_description' => 'O que o arquiteto faz no acompanhamento de obra e por que isso protege o orçamento e a qualidade da construção.',
         'cover' => ['construction'],
         'tags' => ['Obra', 'Processo de projeto'],
+        'project' => 'Residencial Vila Tijolo',
         'days_ago' => 95,
         'content' => <<<'HTML'
 <p>Entre o desenho e a casa pronta existem centenas de decisões tomadas no canteiro, muitas delas sob pressão de prazo. É aí que o acompanhamento do arquiteto faz diferença.</p>

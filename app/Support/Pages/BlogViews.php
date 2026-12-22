@@ -56,9 +56,12 @@ final class BlogViews
 
     public static function post(Post $post, bool $isPreview): View
     {
+        $project = $post->publishedProject();
+
         return view('pages.posts.show', [
             'post' => $post,
             'isPreview' => $isPreview,
+            'project' => $project,
             'sections' => Page::sectionsFor(SitePage::Blog),
             'related' => Post::published()->with(['tags', 'media'])->whereKeyNot($post->getKey())->latest('published_at')->limit(self::RELATED)->get(),
         ]);

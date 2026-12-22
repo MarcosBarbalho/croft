@@ -27,7 +27,10 @@ return [
         'publication' => 'Publication',
         'facts' => 'Facts',
         'cover' => 'Cover',
+        'posts' => 'Posts about this project',
     ],
+    'posts_help' => 'Only posts about this very project (the process, the build, behind the scenes). The project page lists the published ones, and each post shows the project. To point to merely similar posts, use Suggestions. A post has only one project: choosing it here removes it from its previous project.',
+    'post_in_other_project' => ':post (currently in :project)',
     'gallery' => [
         'help' => 'Photos and videos in display order. The site lays them out on its own: one wide photo, two side by side, one offset, and repeat. Each video and each before-and-after takes its own row. Photos appear whole, in their original format.',
         'add' => 'Add to gallery',
@@ -39,9 +42,6 @@ return [
         'video_url_help' => 'YouTube, Vimeo or Instagram. The video only loads when the visitor clicks.',
         'video_title' => 'Title next to the video',
         'video_text' => 'Text next to the video',
-    ],
-    'categories' => [
-        'residential' => 'Residential',
         'compare' => 'Before and after',
         'before_image' => 'Before photo',
         'after_image' => 'After photo',
@@ -50,6 +50,9 @@ return [
         'before_default' => 'Before',
         'after_default' => 'After',
         'compare_handle' => 'Drag to compare before and after',
+    ],
+    'categories' => [
+        'residential' => 'Residential',
         'commercial' => 'Commercial',
         'interiors' => 'Interiors',
     ],

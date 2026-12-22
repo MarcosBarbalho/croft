@@ -10,6 +10,8 @@ return [
     'excerpt' => 'Resumo',
     'excerpt_help' => 'Aparece na listagem do blog.',
     'content' => 'Conteúdo',
+    'project' => 'Projeto deste post',
+    'project_help' => 'Só quando o post fala deste mesmo projeto (o processo, a obra, os bastidores). O fim do post mostra o projeto, e o projeto lista este post. Para indicar um projeto apenas parecido, use Sugestões.',
     'tags' => 'Tags',
     'status' => 'Status',
     'published_at' => 'Data de publicação',

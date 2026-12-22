@@ -3,6 +3,7 @@
 use App\Enums\ProjectCategory;
 use App\Enums\ProjectSituation;
 use App\Http\Controllers\ProjectController;
+use App\Models\Post;
 use App\Models\Project;
 use App\Support\Images\SectionImage;
 use App\Support\Projects\GalleryRow;
@@ -114,4 +115,16 @@ it('puts a before-and-after in its own row without advancing the cycle', functio
     expect(array_map(fn (GalleryRow $row): string => $row->layout, $rows))->toBe(['full', 'compare', 'pair'])
         ->and($rows[1]->compare?->beforeLabel)->toBe('Obra')
         ->and($rows[1]->compare?->afterLabel)->toBe(__('projects.gallery.after_default'));
+});
+
+it('lists the published posts about the project', function (): void {
+    $project = Project::factory()->published()->create();
+    Post::factory()->published()->create(['title' => 'Como desenhamos a casa', 'project_id' => $project->id]);
+    Post::factory()->create(['title' => 'Rascunho da casa', 'project_id' => $project->id]);
+
+    $this->get(route('projects.show', $project->slug))
+        ->assertOk()
+        ->assertSee(__('pages.projects.posts_title'))
+        ->assertSee('Como desenhamos a casa')
+        ->assertDontSee('Rascunho da casa');
 });

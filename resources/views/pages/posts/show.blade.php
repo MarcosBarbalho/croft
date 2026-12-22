@@ -37,6 +37,10 @@
     </article>
 
     <section class="post__after container">
+        @if ($project)
+            {{-- O post conta o processo; o projeto mostra o resultado. --}}
+            <x-related-project :project="$project" :eyebrow="__('pages.blog.related_project')" />
+        @endif
         @isset($sections['author'])
             @include($sections['author']->view, $sections['author']->data)
         @endisset

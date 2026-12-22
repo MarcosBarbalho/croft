@@ -32,6 +32,15 @@ trait HasPublication
             ->where('published_at', '<=', now());
     }
 
+    /**
+     * Visível no site agora (mesma regra do escopo published).
+     */
+    public function isLive(): bool
+    {
+        return $this->status === PublicationStatus::Published
+            && $this->published_at?->isPast() === true;
+    }
+
     public function isScheduled(): bool
     {
         return $this->status === PublicationStatus::Published

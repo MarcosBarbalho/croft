@@ -108,6 +108,12 @@ class PostForm
                                         ->maxLength(50)
                                         ->unique('tags', 'name'),
                                 ]),
+                            Select::make('project_id')
+                                ->label(__('posts.project'))
+                                ->helperText(__('posts.project_help'))
+                                ->relationship('project', 'title')
+                                ->searchable()
+                                ->preload(),
                         ]),
                     Section::make(__('posts.sections.cover'))
                         ->schema([

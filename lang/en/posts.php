@@ -10,6 +10,8 @@ return [
     'excerpt' => 'Excerpt',
     'excerpt_help' => 'Shown in the blog listing.',
     'content' => 'Content',
+    'project' => 'Project of this post',
+    'project_help' => 'Only when the post is about this very project (the process, the build, behind the scenes). The end of the post shows the project, and the project lists this post. To point to a merely similar project, use Suggestions.',
     'tags' => 'Tags',
     'status' => 'Status',
     'published_at' => 'Publication date',

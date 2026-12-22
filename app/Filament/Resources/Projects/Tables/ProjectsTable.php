@@ -18,6 +18,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ProjectsTable
 {
@@ -25,6 +26,7 @@ class ProjectsTable
     {
         return $table
             ->defaultSort('updated_at', 'desc')
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('posts:id,project_id,title'))
             ->columns([
                 ImageColumn::make('cover')
                     ->label(__('projects.cover'))
@@ -51,6 +53,14 @@ class ProjectsTable
                     ->placeholder('—'),
                 TextColumn::make('situation')
                     ->label(__('projects.situation'))
+                    ->placeholder('—')
+                    ->toggleable(),
+                TextColumn::make('posts.title')
+                    ->label(__('projects.sections.posts'))
+                    ->badge()
+                    ->color('gray')
+                    ->limitList(2)
+                    ->expandableLimitedList()
                     ->placeholder('—')
                     ->toggleable(),
                 TextColumn::make('published_at')

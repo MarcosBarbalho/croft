@@ -6,7 +6,10 @@ use App\Enums\ProjectCategory;
 use App\Enums\ProjectSituation;
 use App\Enums\PublicationStatus;
 use App\Filament\Forms\Components\GalleryBuilder;
+use App\Models\Post;
+use App\Models\Project;
 use App\Support\Pages\ImageField;
+use App\Support\Value;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -122,6 +125,10 @@ class ProjectForm
                                 ->minValue(0)
                                 ->maxValue(99999999),
                         ]),
+                    Section::make(__('projects.sections.posts'))
+                        ->schema([
+                            self::relatedPosts(),
+                        ]),
                     Section::make(__('projects.sections.cover'))
                         ->schema([
                             // Coluna estreita: descrição e ponto focal um abaixo do outro.
@@ -129,6 +136,42 @@ class ProjectForm
                         ]),
                 ])->columnSpan(['lg' => 1]),
             ]);
+    }
+
+    /**
+     * Posts associados ao projeto (a mesma ligação do campo "Projeto relacionado" do
+     * post). Cada post tem um projeto só: escolher aqui tira o post do projeto anterior.
+     * Salva post a post, para cada mudança entrar no log de auditoria.
+     */
+    private static function relatedPosts(): Select
+    {
+        return Select::make('related_posts')
+            ->hiddenLabel()
+            ->helperText(__('projects.posts_help'))
+            ->multiple()
+            ->searchable()
+            ->preload()
+            ->options(fn (?Project $record): array => Post::query()
+                ->with('project:id,title')
+                ->latest('published_at')
+                ->get(['id', 'title', 'project_id'])
+                ->mapWithKeys(fn (Post $post): array => [
+                    $post->id => $post->project !== null && ! $post->project->is($record)
+                        ? __('projects.post_in_other_project', ['post' => $post->title, 'project' => $post->project->title])
+                        : $post->title,
+                ])
+                ->all())
+            ->afterStateHydrated(function (Select $component, ?Project $record): void {
+                $component->state($record?->posts()->pluck('id')->all() ?? []);
+            })
+            ->dehydrated(false)
+            ->saveRelationshipsUsing(function (Project $record, mixed $state): void {
+                $ids = array_map(fn (mixed $id): int => Value::int($id), is_array($state) ? $state : []);
+
+                $record->posts()->whereNotIn('id', $ids)->get()->each(fn (Post $post) => $post->update(['project_id' => null]));
+                Post::query()->whereKey($ids)->where(fn ($query) => $query->whereNull('project_id')->orWhere('project_id', '!=', $record->id))
+                    ->get()->each(fn (Post $post) => $post->update(['project_id' => $record->id]));
+            });
     }
 
     /**

@@ -52,6 +52,17 @@
         </section>
     @endif
 
+    @if ($posts->isNotEmpty())
+        <section class="container section-block">
+            <h2 class="heading-lg post-rows__title">{{ __('pages.projects.posts_title') }}</h2>
+            <div class="post-rows" data-line="left">
+                @foreach ($posts as $post)
+                    <x-post-row :post="$post" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if ($next)
         <section class="container section-block">
             <div class="project-nav">

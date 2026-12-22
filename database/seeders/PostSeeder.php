@@ -19,7 +19,7 @@ class PostSeeder extends Seeder
 {
     public function run(SeedImages $images): void
     {
-        /** @var list<array{title: string, excerpt: string, meta_description: string, cover: string|list<string>, tags: list<string>, days_ago: int|null, content: string}> $posts */
+        /** @var list<array{title: string, excerpt: string, meta_description: string, cover: string|list<string>, tags: list<string>, project?: string, days_ago: int|null, content: string}> $posts */
         $posts = require database_path('seeders/content/posts.php');
 
         foreach ($posts as $data) {
@@ -31,6 +31,7 @@ class PostSeeder extends Seeder
                 'excerpt' => $data['excerpt'],
                 'meta_description' => $data['meta_description'],
                 'content' => $this->withBlocks($data['content'], $images),
+                'project_id' => isset($data['project']) ? Project::query()->where('title', $data['project'])->value('id') : null,
                 'status' => $daysAgo === null ? PublicationStatus::Draft : PublicationStatus::Published,
                 'published_at' => $daysAgo === null ? null : now()->subDays($daysAgo)->setTime(9, 30),
             ]);
@@ -80,6 +81,7 @@ class PostSeeder extends Seeder
 
         $html = preg_replace_callback(
             '/\[\[projeto:([^\]]+)\]\]/u',
+            fn (array $match): string => $this->block('project', ['project_id' => Project::query()->where('title', $match[1])->value('id')]),
             (string) $html,
         );
 

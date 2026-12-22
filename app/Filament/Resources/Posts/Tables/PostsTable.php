@@ -50,6 +50,12 @@ class PostsTable
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->placeholder('—'),
+                TextColumn::make('project.title')
+                    ->label(__('posts.project'))
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—')
+                    ->toggleable(),
                 TextColumn::make('tags.name')
                     ->label(__('posts.tags'))
                     ->badge()
@@ -66,7 +72,7 @@ class PostsTable
                     ->options(PublicationStatus::class),
                 TrashedFilter::make(),
             ])
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('tags'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['tags', 'project:id,title']))
             ->recordActions([
                 EditAction::make(),
                 RestoreAction::make(),

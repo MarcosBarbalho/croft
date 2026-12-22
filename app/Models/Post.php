@@ -9,6 +9,7 @@ use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -26,14 +27,33 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $content
  * @property string|null $excerpt
  * @property string|null $meta_description
+ * @property int|null $project_id projeto relacionado (chamada no fim do post)
  */
-#[Fillable(['title', 'slug', 'excerpt', 'content', 'meta_description', 'status', 'published_at'])]
+#[Fillable(['title', 'slug', 'excerpt', 'content', 'meta_description', 'project_id', 'status', 'published_at'])]
 class Post extends Model implements HasMedia
 {
     /** @use HasFactory<PostFactory> */
     use HasFactory, HasPublication, InteractsWithMedia, LogsActivity, SoftDeletes;
 
     public const string COVER = 'cover';
+
+    /**
+     * Projeto relacionado: o post conta o processo, o projeto mostra o resultado.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Projeto relacionado, só se estiver publicado (senão o post não o mostra).
+     */
+    public function publishedProject(): ?Project
+    {
+        return $this->project?->isLive() ? $this->project : null;
+    }
 
     /**
      * @return BelongsToMany<Tag, $this>
@@ -114,7 +134,7 @@ class Post extends Model implements HasMedia
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['title', 'slug', 'excerpt', 'content', 'meta_description', 'status', 'published_at'])
+            ->logOnly(['title', 'slug', 'excerpt', 'content', 'meta_description', 'project_id', 'status', 'published_at'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

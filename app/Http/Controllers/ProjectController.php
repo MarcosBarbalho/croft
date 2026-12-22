@@ -50,6 +50,8 @@ class ProjectController extends Controller
             'previous' => $newer,
             'next' => $older ?? Project::published()->whereKeyNot($project->getKey())->latest('published_at')->first(),
             'sections' => Page::sectionsFor(SitePage::Projects),
+            // Posts que contam o processo deste projeto.
+            'posts' => $project->posts()->published()->with(['tags', 'media'])->latest('published_at')->get(),
         ]);
     }
 }

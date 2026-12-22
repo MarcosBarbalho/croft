@@ -27,7 +27,10 @@ return [
         'publication' => 'Publicação',
         'facts' => 'Ficha',
         'cover' => 'Capa',
+        'posts' => 'Posts sobre este projeto',
     ],
+    'posts_help' => 'Só posts que falam deste mesmo projeto (o processo, a obra, os bastidores). A página do projeto lista os publicados, e cada post mostra o projeto. Para indicar posts apenas parecidos, use Sugestões. Um post tem um projeto só: escolher aqui tira o post do projeto anterior.',
+    'post_in_other_project' => ':post (hoje em :project)',
     'gallery' => [
         'help' => 'Fotos e vídeos na ordem em que aparecem. O site monta o layout sozinho: uma foto larga, duas lado a lado, uma deslocada, e repete. Cada vídeo e cada antes e depois ocupam uma linha própria. As fotos aparecem inteiras, no formato original.',
         'add' => 'Adicionar à galeria',
@@ -39,9 +42,6 @@ return [
         'video_url_help' => 'YouTube, Vimeo ou Instagram. O vídeo só carrega quando o visitante clica.',
         'video_title' => 'Título ao lado do vídeo',
         'video_text' => 'Texto ao lado do vídeo',
-    ],
-    'categories' => [
-        'residential' => 'Residencial',
         'compare' => 'Antes e depois',
         'before_image' => 'Foto de antes',
         'after_image' => 'Foto de depois',
@@ -50,6 +50,9 @@ return [
         'before_default' => 'Antes',
         'after_default' => 'Depois',
         'compare_handle' => 'Arraste para comparar antes e depois',
+    ],
+    'categories' => [
+        'residential' => 'Residencial',
         'commercial' => 'Comercial',
         'interiors' => 'Interiores',
     ],
