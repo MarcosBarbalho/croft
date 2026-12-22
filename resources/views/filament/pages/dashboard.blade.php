@@ -23,6 +23,10 @@
             @endforeach
         </div>
 
+        @if ($activeTab === 'overview')
+            <div class="tdash-filter-area">@include('filament.dashboard.filters')</div>
+        @endif
+
         <div wire:loading.delay.class="opacity-50" role="tabpanel">
             @include("filament.dashboard.{$activeTab}", ['data' => $data, 'range' => $range])
         </div>

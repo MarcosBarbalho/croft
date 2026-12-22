@@ -13,12 +13,12 @@
 
     <div class="tdash-grid tdash-kpis tdash-kpis--six">
         @foreach ($data['kpis'] as $item)
-            <x-dashboard.kpi :kpi="$item['kpi']" :series="$item['series']" />
+            <x-dashboard.kpi :kpi="$item['kpi']" :series="$item['series']" :ignored="$item['ignored']" />
         @endforeach
     </div>
 
     <div class="tdash-blocks">
-        @foreach ($data['blocks'] as ['block' => $block, 'data' => $content])
+        @foreach ($data['blocks'] as ['block' => $block, 'data' => $content, 'ignored' => $ignored])
             <section class="tdash-card tdash-b-{{ $block->size }}" wire:key="block-{{ $block->id }}">
                 <div>
                     <div class="tdash-head">
@@ -29,6 +29,9 @@
                     </div>
                     @if (\Illuminate\Support\Facades\Lang::has("reports.blocks.help.{$block->id}"))
                         <p class="tdash-help">{{ __("reports.blocks.help.{$block->id}") }}</p>
+                    @endif
+                    @if ($ignored)
+                        <p class="tdash-help tdash-ignored">{{ $ignored }}</p>
                     @endif
                 </div>
                 @include('filament.dashboard.blocks.'.($block->view ?? 'report'), ['block' => $block, ...$content])

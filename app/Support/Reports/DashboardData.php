@@ -63,7 +63,7 @@ final class DashboardData
 
         return [
             'attention' => Attention::items($this->period),
-            'kpis' => array_map(fn (ReportMetric $metric): array => ['kpi' => $this->kpi($metric), 'series' => $metric === ReportMetric::FirstResponse ? [] : $series($metric)], [
+            'kpis' => array_map(fn (ReportMetric $metric): array => ['kpi' => $this->kpi($metric), 'series' => $metric === ReportMetric::FirstResponse ? [] : $series($metric), 'ignored' => $this->ignoredBy([$metric])], [
                 ReportMetric::Visitors,
                 ReportMetric::Submissions,
                 ReportMetric::Conversion,
@@ -71,8 +71,27 @@ final class DashboardData
                 ReportMetric::Closed,
                 ReportMetric::FirstResponse,
             ]),
-            'blocks' => array_map(fn (Block $block): array => ['block' => $block, 'data' => $this->block($block)], Block::defaults()),
+            'blocks' => array_map(fn (Block $block): array => ['block' => $block, 'data' => $this->block($block), 'ignored' => $this->ignoredBy($block->metrics())], Block::defaults()),
         ];
+    }
+
+    /**
+     * Aviso de que um filtro da tela não vale para o quadro inteiro ou para a parte
+     * dele que conta visitas.
+     *
+     * @param  list<ReportMetric>  $metrics
+     */
+    private function ignoredBy(array $metrics): ?string
+    {
+        foreach ($metrics as $metric) {
+            $filters = implode(', ', ReportFilters::ignoredBy($metric, $this->filters));
+
+            if ($filters !== '') {
+                return Value::string(__(count($metrics) > 1 || $metric === ReportMetric::Conversion ? 'reports.filters.ignored_by_visitors' : 'reports.filters.ignored', ['filters' => $filters]));
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -110,6 +110,26 @@ return [
         'budget' => 'Investimento',
         'no_open' => 'Nenhum pedido em aberto.',
     ],
+    'filters' => [
+        'city' => 'Cidade da visita',
+        'answers' => 'Resposta do formulário',
+        'clear' => 'Limpar filtros',
+        'remove' => 'Remover o filtro :filter',
+        'no_options' => 'Sem opções ainda.',
+        'ignored' => 'Não usa o filtro: :filters.',
+        'ignored_by_visitors' => 'As visitas não usam o filtro: :filters.',
+    ],
+    'searches' => [
+        'title' => 'Buscas salvas',
+        'name' => 'Nome da busca',
+        'save' => 'Salvar busca',
+        'delete' => 'Apagar a busca :name',
+        'errors' => [
+            'empty' => 'Escolha ao menos um filtro antes de salvar.',
+            'name_required' => 'Dê um nome de até :max letras à busca.',
+            'limit' => 'Você já tem :max buscas salvas. Apague uma para salvar outra.',
+        ],
+    ],
     'overview' => [
         'see_all' => 'Ver todas as respostas',
     ],

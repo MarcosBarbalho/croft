@@ -12,6 +12,7 @@ use App\Support\Reports\CategoryColors;
 use App\Support\Reports\DashboardData;
 use App\Support\Reports\Format;
 use App\Support\Reports\Period;
+use App\Support\Reports\ReportFilters;
 use App\Support\Reports\Reports;
 
 /**
@@ -204,4 +205,28 @@ it('lists what needs attention and hides what is at zero', function (): void {
 
     expect(array_column($items, 'value', 'key'))->toBe(['unanswered' => '1', 'stalled_contacted' => '1'])
         ->and($items[0]['help'])->toContain('01/06/2026');
+});
+
+it('filters by an answer, including multiple choice, accents and quotes', function (): void {
+    foreach (['Até R$ 300 mil', ['Sala', 'Até R$ 300 mil'], 'Tijolo "à vista"', 'Outro'] as $value) {
+        reportRequest('2026-12-10 09:00', ['data' => [['key' => 'escolha', 'label' => 'Escolha', 'value' => $value]]]);
+    }
+
+    $total = fn (string ...$values): float|int|null => Reports::total(ReportMetric::Submissions, Period::resolve('30d'), ['answer:escolha' => $values]);
+
+    expect($total('Até R$ 300 mil'))->toBe(2)
+        ->and($total('Tijolo "à vista"'))->toBe(1)
+        ->and($total('Até R$ 300 mil', 'Outro'))->toBe(3)
+        ->and($total('Nada'))->toBe(0);
+});
+
+it('never filters by an open question', function (): void {
+    Form::factory()->create(['groups' => [['title' => null, 'fields' => [
+        ['key' => 'nome', 'type' => 'text', 'label' => 'Nome'],
+        ['key' => 'faixa', 'type' => 'select', 'label' => 'Faixa', 'options' => ['Baixa', 'Alta']],
+    ]]]]);
+
+    expect(ReportFilters::sanitize(['answer:nome' => ['Ana'], 'answer:faixa' => ['Alta']]))->toBe(['answer:faixa' => ['Alta']])
+        ->and(ReportFilters::questions())->toHaveKey('faixa', 'Faixa')->not->toHaveKey('nome')
+        ->and(ReportFilters::options()['answer:faixa'])->toBe(['label' => 'Faixa', 'options' => ['Baixa' => 'Baixa', 'Alta' => 'Alta']]);
 });

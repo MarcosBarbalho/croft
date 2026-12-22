@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * os números batem entre si. Resultados ficam alguns minutos em cache.
  *
  * Filtros: lista de valores por chave (source, campaign, city, device, category,
- * form, status). Um filtro que a tabela da medida não tem é ignorado (ex.: status
+ * form, status) ou "answer:<pergunta>". Um filtro que a tabela da medida não tem é ignorado (ex.: status
  * não filtra visitas). Categoria "Outro" (sem categoria) é OTHER.
  *
  * @phpstan-type Filters array<string, list<string>>
@@ -154,6 +154,14 @@ final class Reports
     }
 
     /**
+     * Se uma tabela tem a coluna de um filtro. Só pedidos têm respostas.
+     */
+    public static function accepts(string $table, string $filter): bool
+    {
+        return isset(self::FILTER_COLUMNS[$table][$filter]) || ($table === ReportMetric::SUBMISSIONS && str_starts_with($filter, ReportFilters::ANSWER));
+    }
+
+    /**
      * @param  Filters  $filters
      */
     public static function applyFilters(Builder $query, string $table, array $filters): Builder
@@ -171,6 +179,20 @@ final class Reports
 
                 if (in_array(self::OTHER, $values, true)) {
                     $query->orWhereNull($column);
+                }
+            });
+        }
+
+        foreach ($table === ReportMetric::SUBMISSIONS ? $filters : [] as $key => $values) {
+            if (! str_starts_with($key, ReportFilters::ANSWER) || $values === []) {
+                continue;
+            }
+
+            // Mesma codificação do cast do Eloquent: o MariaDB compara os acentos
+            // escapados (\u00e9) literalmente.
+            $query->where(function (Builder $query) use ($key, $values): void {
+                foreach ($values as $value) {
+                    $query->orWhereRaw('JSON_CONTAINS(data, ?)', [(string) json_encode(['key' => substr($key, strlen(ReportFilters::ANSWER)), 'value' => $value])]);
                 }
             });
         }
@@ -438,7 +460,7 @@ final class Reports
     {
         $fields = [];
 
-        foreach (Form::withTrashed()->latest('id')->get() as $form) {
+        foreach (ReportFilters::forms() as $form) {
             foreach ($form->fields() as $field) {
                 if (($field['key'] ?? null) === $key) {
                     $fields[] = $field;

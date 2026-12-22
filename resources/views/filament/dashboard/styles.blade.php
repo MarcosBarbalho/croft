@@ -91,6 +91,22 @@
     .tdash-table--inset th, .tdash-table--inset td { padding-inline: .5rem; }
     .tdash-table--inset tr > :first-child { padding-inline-start: 0; }
     .tdash-table--inset tr > :last-child { padding-inline-end: 0; }
+    .tdash-ignored { font-style: italic; }
+    .tdash-filter-area { display: grid; gap: .6rem; }
+    .tdash-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .8125rem; }
+    .tdash-filters__sep { width: 1px; height: 1.4rem; background: rgba(127, 127, 127, .3); }
+    .tdash-filter { position: relative; }
+    .tdash-chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.1rem; padding: .3rem .8rem; border-radius: 999px; border: 1px solid rgba(127, 127, 127, .3); font-size: .8125rem; font-weight: 500; }
+    .tdash-chip[data-active] { border-color: var(--primary-400, #7aa2c7); background: rgba(122, 162, 199, .16); }
+    .tdash-chip--saved button:last-child { color: var(--tdash-muted); padding: 0 .2rem; font-size: 1rem; line-height: 1; }
+    .tdash-menu { position: absolute; z-index: 20; top: calc(100% + .35rem); inset-inline-start: 0; width: max-content; min-width: 12rem; max-width: min(20rem, 80vw); max-height: 20rem; overflow-y: auto; padding: .5rem; border-radius: .6rem; border: 1px solid rgba(127, 127, 127, .3); background: var(--tdash-gap); box-shadow: 0 12px 28px rgba(0, 0, 0, .25); }
+    .tdash-menu__title { display: flex; justify-content: space-between; gap: .75rem; width: 100%; padding: .45rem .5rem; font-weight: 500; text-align: start; }
+    .tdash-menu__item { display: flex; align-items: center; gap: .55rem; padding: .4rem .5rem; border-radius: .4rem; cursor: pointer; }
+    .tdash-menu__item:hover { background: rgba(127, 127, 127, .14); }
+    .tdash-menu__item input { width: 1rem; height: 1rem; flex: none; accent-color: var(--primary-500, #4f86b8); }
+    .tdash-save { display: inline-flex; align-items: center; gap: .5rem; }
+    .tdash-save input { width: 11rem; min-height: 2.1rem; padding: .3rem .7rem; border-radius: .5rem; border: 1px solid rgba(127, 127, 127, .3); background: transparent; font-size: .8125rem; }
+    .tdash button:focus-visible, .tdash a:focus-visible, .tdash input:focus-visible, .tdash select:focus-visible { outline: 2px solid var(--primary-400, #7aa2c7); outline-offset: 2px; }
     .tdash-inline-bar { height: .45rem; border-radius: 999px; background: rgba(127, 127, 127, .18); overflow: hidden; min-width: 4rem; }
     .tdash-inline-bar > span { display: block; height: 100%; background: var(--primary-400, #7aa2c7); border-radius: 999px; }
     .tdash-heat { display: grid; grid-template-columns: 2.25rem repeat(24, minmax(0, 1fr)); gap: 3px; align-items: center; }

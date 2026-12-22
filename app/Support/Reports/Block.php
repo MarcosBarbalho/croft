@@ -94,6 +94,21 @@ final readonly class Block
         return Value::string(__('reports.blocks.by', ['metric' => $metric, 'dimension' => $dimension]));
     }
 
+    /**
+     * Medidas que o quadro mostra, para avisar quando um filtro não vale para elas.
+     *
+     * @return list<ReportMetric>
+     */
+    public function metrics(): array
+    {
+        return match ($this->view) {
+            null => [$this->metric ?? ReportMetric::Submissions],
+            'timeline', 'funnel', 'sources', 'devices' => [ReportMetric::Visitors, ReportMetric::Submissions],
+            'projects', 'posts' => [ReportMetric::Visitors],
+            default => [ReportMetric::Submissions],
+        };
+    }
+
     public function filterLabels(): string
     {
         return implode(', ', Reports::filterLabels($this->filters));

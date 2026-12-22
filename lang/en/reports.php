@@ -110,6 +110,26 @@ return [
         'budget' => 'Budget',
         'no_open' => 'No open requests.',
     ],
+    'filters' => [
+        'city' => 'Visit city',
+        'answers' => 'Form answer',
+        'clear' => 'Clear filters',
+        'remove' => 'Remove the filter :filter',
+        'no_options' => 'No options yet.',
+        'ignored' => 'Does not use the filter: :filters.',
+        'ignored_by_visitors' => 'Visits do not use the filter: :filters.',
+    ],
+    'searches' => [
+        'title' => 'Saved searches',
+        'name' => 'Search name',
+        'save' => 'Save search',
+        'delete' => 'Delete the search :name',
+        'errors' => [
+            'empty' => 'Choose at least one filter before saving.',
+            'name_required' => 'Give the search a name of up to :max letters.',
+            'limit' => 'You already have :max saved searches. Delete one to save another.',
+        ],
+    ],
     'overview' => [
         'see_all' => 'See all submissions',
     ],

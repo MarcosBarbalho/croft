@@ -1,4 +1,4 @@
-@props(['kpi', 'note' => null, 'series' => []])
+@props(['kpi', 'note' => null, 'series' => [], 'ignored' => null])
 @php
     use App\Support\Reports\Format;
     $change = $kpi['change'];
@@ -23,4 +23,7 @@
             {{ $note ?? __('reports.no_comparison') }}
         @endif
     </span>
+    @if ($ignored)
+        <span class="tdash-help tdash-ignored">{{ $ignored }}</span>
+    @endif
 </div>

@@ -14,6 +14,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Activitylog\LogOptions;
@@ -53,6 +54,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->logOnly(['name', 'email', 'role'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    /**
+     * Quadros e buscas salvas do dashboard (pessoais).
+     *
+     * @return HasOne<DashboardPreference, $this>
+     */
+    public function dashboardPreference(): HasOne
+    {
+        return $this->hasOne(DashboardPreference::class);
     }
 
     public function isOwner(): bool
