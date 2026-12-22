@@ -238,7 +238,11 @@
     display: grid;
     align-content: start;
     gap: var(--space-3);
+    /* Sem min-width: 0 a palavra mais longa alarga o card além da coluna. */
+    min-width: 0;
     min-height: 17rem;
+    /* O título se mede pela largura do card (ver .step-card__title). */
+    container-type: inline-size;
     padding: var(--space-6);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -253,8 +257,15 @@
     line-height: 1;
 }
 
+.step-card__title,
+.step-card__text {
+    /* Último recurso: só quebra uma palavra se ela não couber nem sozinha na linha. */
+    overflow-wrap: break-word;
+}
+
 .step-card__title {
-    font-size: var(--text-lg);
+    /* Em card estreito o título diminui para "Acompanhamento" caber inteiro. */
+    font-size: min(var(--text-lg), 11.5cqi);
     letter-spacing: -0.02em;
     line-height: 1.2;
 }
