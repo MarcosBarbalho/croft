@@ -2,20 +2,26 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\ReportDimension;
+use App\Enums\ReportMetric;
 use App\Models\DashboardPreference;
 use App\Models\User;
+use App\Support\Reports\Block;
 use App\Support\Reports\DashboardData;
 use App\Support\Reports\Period;
 use App\Support\Reports\ReportFilters;
+use App\Support\Reports\Reports;
 use App\Support\Value;
 use BackedEnum;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 
 /**
- * Dashboard de triagem e uso do site (página inicial do painel), em abas prontas.
+ * Dashboard de triagem e uso do site (página inicial do painel), em abas prontas. Cada usuário
+ * filtra, organiza e monta os quadros da visão geral (DashboardPreference).
  * Dono e Suporte veem tudo; o período padrão é de 30 dias.
  */
 class Dashboard extends BaseDashboard
@@ -84,6 +90,18 @@ class Dashboard extends BaseDashboard
         }
     }
 
+    /** Modo Personalizar da visão geral. */
+    public bool $editing = false;
+
+    /**
+     * Quadro em montagem: id (null = novo), metric, split (divisão ou
+     * "answer:<pergunta>"), format, title e filters. Vem do navegador: use sempre
+     * draftBlock().
+     *
+     * @var array<mixed>|null
+     */
+    public ?array $draft = null;
+
     /**
      * @return array<string, list<string>>
      */
@@ -147,6 +165,229 @@ class Dashboard extends BaseDashboard
     }
 
     /**
+     * Nova ordem dos quadros visíveis, vinda do arrastar. Ids desconhecidos são
+     * ignorados e os que faltam (escondidos) ficam no fim.
+     *
+     * @param  array<mixed>  $ids
+     */
+    public function reorder(array $ids): void
+    {
+        $blocks = array_column($this->preference()->blockList(), null, 'id');
+        $ordered = [];
+
+        foreach ($ids as $id) {
+            if (is_string($id) && isset($blocks[$id])) {
+                $ordered[$id] = $blocks[$id];
+            }
+        }
+
+        $this->preference()->saveBlocks(array_values([...$ordered, ...array_diff_key($blocks, $ordered)]));
+    }
+
+    public function moveBlock(string $id, int $step): void
+    {
+        $ids = array_column($this->visibleBlocks(), 'id');
+        $from = array_search($id, $ids, true);
+        $to = $from === false ? null : $from + ($step <=> 0);
+
+        if ($from === false || ! isset($ids[$to])) {
+            return;
+        }
+
+        [$ids[$from], $ids[$to]] = [$ids[$to], $ids[$from]];
+        $this->reorder($ids);
+    }
+
+    public function resizeBlock(string $id, int $size): void
+    {
+        if (in_array($size, Block::SIZES, true)) {
+            $this->changeBlock($id, fn (Block $block): Block => $block->with(size: $size));
+        }
+    }
+
+    public function toggleBlock(string $id): void
+    {
+        $this->changeBlock($id, fn (Block $block): Block => $block->with(hidden: ! $block->hidden));
+    }
+
+    /**
+     * Volta aos quadros padrão. As buscas salvas ficam.
+     */
+    public function resetBlocks(): void
+    {
+        $preference = $this->preference();
+        $preference->blocks = null;
+        $preference->save();
+        $this->draft = null;
+    }
+
+    public function newBlock(): void
+    {
+        $this->draft = ['id' => null, 'metric' => ReportMetric::Submissions->value, 'split' => ReportDimension::Source->value, 'format' => 'bars', 'title' => '', 'filters' => []];
+        $this->resetErrorBag();
+    }
+
+    public function editBlock(string $id): void
+    {
+        $block = $this->findBlock($id);
+
+        if ($block === null || $block->view !== null) {
+            return;
+        }
+
+        $this->draft = [
+            'id' => $id,
+            'metric' => $block->metric?->value,
+            'split' => $block->answerKey === null ? $block->dimension?->value : ReportFilters::ANSWER.$block->answerKey,
+            'format' => $block->format,
+            'title' => $block->title ?? '',
+            'filters' => $block->filters,
+        ];
+        $this->resetErrorBag();
+    }
+
+    /**
+     * Trocar a medida pode invalidar a divisão: volta para a primeira que ela aceita.
+     */
+    public function updatedDraft(): void
+    {
+        if ($this->draft === null) {
+            return;
+        }
+
+        $splits = $this->splits();
+
+        if (! array_key_exists(Value::string($this->draft['split'] ?? null), $splits)) {
+            $this->draft['split'] = array_key_first($splits);
+        }
+    }
+
+    public function toggleDraftFilter(string $key, string $value): void
+    {
+        if ($this->draft !== null) {
+            $this->draft['filters'] = ReportFilters::toggle(ReportFilters::sanitize($this->draft['filters'] ?? null), $key, $value);
+        }
+    }
+
+    public function saveBlock(): void
+    {
+        $block = $this->draftBlock();
+
+        if ($block === null) {
+            return;
+        }
+
+        $preference = $this->preference();
+        $blocks = $preference->blockList();
+        $index = array_search($block->id, array_column($blocks, 'id'), true);
+
+        if ($index !== false) {
+            $blocks[$index] = $block;
+        } elseif (count(array_filter($blocks, fn (Block $block): bool => $block->isCustom())) >= DashboardPreference::MAX_CUSTOM_BLOCKS) {
+            $this->addError('block', Value::string(__('reports.builder.limit', ['max' => DashboardPreference::MAX_CUSTOM_BLOCKS])));
+
+            return;
+        } else {
+            array_unshift($blocks, $block);
+        }
+
+        $preference->saveBlocks(array_values($blocks));
+        $this->draft = null;
+    }
+
+    public function deleteBlock(string $id): void
+    {
+        $this->preference()->saveBlocks(array_values(array_filter(
+            $this->preference()->blockList(),
+            fn (Block $block): bool => $block->id !== $id || ! $block->isCustom(),
+        )));
+
+        if (($this->draft['id'] ?? null) === $id) {
+            $this->draft = null;
+        }
+    }
+
+    /**
+     * O quadro em montagem, validado, ou null se a combinação não for possível.
+     */
+    private function draftBlock(): ?Block
+    {
+        if ($this->draft === null) {
+            return null;
+        }
+
+        $current = $this->findBlock(Value::string($this->draft['id'] ?? null));
+        $current = $current?->view === null ? $current : null;
+        $split = Value::string($this->draft['split'] ?? null);
+        $isAnswer = str_starts_with($split, ReportFilters::ANSWER);
+
+        return Block::fromArray([
+            ...$this->draft,
+            'id' => $current->id ?? 'c_'.Str::lower(Str::random(8)),
+            'size' => $current->size ?? 6,
+            'hidden' => false,
+            'dimension' => $isAnswer ? ReportDimension::Answer->value : $split,
+            'answerKey' => $isAnswer ? substr($split, strlen(ReportFilters::ANSWER)) : null,
+        ]);
+    }
+
+    private function draftMetric(): ReportMetric
+    {
+        return ReportMetric::tryFrom(Value::string($this->draft['metric'] ?? null)) ?? ReportMetric::Submissions;
+    }
+
+    /**
+     * Divisões que a medida em montagem aceita. A pergunta atual do quadro continua na
+     * lista mesmo que não exista mais, para o cliente ver o que precisa trocar.
+     *
+     * @return array<string, string>
+     */
+    private function splits(): array
+    {
+        $metric = $this->draftMetric();
+        $splits = [];
+
+        foreach (ReportDimension::cases() as $dimension) {
+            if ($dimension !== ReportDimension::Answer && $dimension->supports($metric)) {
+                $splits[$dimension->value] = $dimension->getLabel();
+            }
+        }
+
+        if (ReportDimension::Answer->supports($metric)) {
+            $questions = ReportFilters::questions();
+            $current = $this->findBlock(Value::string($this->draft['id'] ?? null))?->answerKey;
+
+            foreach ($current === null ? $questions : $questions + [$current => $current] as $key => $label) {
+                $splits[ReportFilters::ANSWER.$key] = Value::string(__('reports.builder.answer', ['question' => $label]));
+            }
+        }
+
+        return $splits;
+    }
+
+    private function findBlock(string $id): ?Block
+    {
+        return array_column($this->preference()->blockList(), null, 'id')[$id] ?? null;
+    }
+
+    /**
+     * @param  callable(Block): Block  $change
+     */
+    private function changeBlock(string $id, callable $change): void
+    {
+        $preference = $this->preference();
+        $preference->saveBlocks(array_map(fn (Block $block): Block => $block->id === $id ? $change($block) : $block, $preference->blockList()));
+    }
+
+    /**
+     * @return list<Block>
+     */
+    private function visibleBlocks(): array
+    {
+        return array_values(array_filter($this->preference()->blockList(), fn (Block $block): bool => ! $block->hidden));
+    }
+
+    /**
      * Sempre as do usuário logado: nenhum id vem do navegador.
      */
     private function preference(): DashboardPreference
@@ -182,8 +423,35 @@ class Dashboard extends BaseDashboard
             'data' => match ($tab) {
                 'traffic' => $data->traffic(),
                 'pipeline' => $data->pipeline(),
-                default => $data->overview(),
+                default => $data->overview($this->visibleBlocks()),
             },
+            ...($isOverview && $this->editing ? $this->editorData($data) : []),
+        ];
+    }
+
+    /**
+     * Dados do modo Personalizar: quadros escondidos e o quadro em montagem.
+     *
+     * @return array<string, mixed>
+     */
+    private function editorData(DashboardData $data): array
+    {
+        $hidden = array_values(array_filter($this->preference()->blockList(), fn (Block $block): bool => $block->hidden));
+
+        if ($this->draft === null) {
+            return ['hiddenBlocks' => $hidden];
+        }
+
+        $block = $this->draftBlock();
+        $table = $this->draftMetric()->table();
+
+        return [
+            'hiddenBlocks' => $hidden,
+            'draftBlock' => $block,
+            'draftData' => $block === null ? [] : $data->block($block),
+            'draftFilters' => $block->filters ?? [],
+            'draftOptions' => array_filter(ReportFilters::options(), fn (string $key): bool => Reports::accepts($table, $key), ARRAY_FILTER_USE_KEY),
+            'splits' => $this->splits(),
         ];
     }
 }

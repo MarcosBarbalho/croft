@@ -17,25 +17,33 @@
         @endforeach
     </div>
 
-    <div class="tdash-blocks">
-        @foreach ($data['blocks'] as ['block' => $block, 'data' => $content, 'ignored' => $ignored])
-            <section class="tdash-card tdash-b-{{ $block->size }}" wire:key="block-{{ $block->id }}">
-                <div>
-                    <div class="tdash-head">
-                        <h2>{{ $block->title() }}</h2>
-                        @if ($block->id === 'latest')
-                            <a class="tdash-link" href="{{ \App\Filament\Resources\FormSubmissions\FormSubmissionResource::getUrl() }}">{{ __('reports.overview.see_all') }} →</a>
+    <div class="{{ $editing && $draft !== null ? 'tdash-work' : '' }}">
+        @if ($editing && $draft !== null)
+            @include('filament.dashboard.builder')
+        @endif
+        <div class="tdash-blocks" wire:key="blocks-{{ $editing ? 'editing' : 'viewing' }}" @if ($editing) x-data x-sortable x-on:end.stop="$wire.reorder($event.target.sortable.toArray())" @endif>
+            @foreach ($data['blocks'] as ['block' => $block, 'data' => $content, 'ignored' => $ignored])
+                <section class="tdash-card tdash-b-{{ $block->size }}" wire:key="block-{{ $block->id }}" @if ($editing) x-sortable-item="{{ $block->id }}" @endif>
+                    @if ($editing)
+                        @include('filament.dashboard.block-tools', ['isFirst' => $loop->first, 'isLast' => $loop->last])
+                    @endif
+                    <div>
+                        <div class="tdash-head">
+                            <h2>{{ $block->title() }}</h2>
+                            @if ($block->id === 'latest')
+                                <a class="tdash-link" href="{{ \App\Filament\Resources\FormSubmissions\FormSubmissionResource::getUrl() }}">{{ __('reports.overview.see_all') }} →</a>
+                            @endif
+                        </div>
+                        @if (\Illuminate\Support\Facades\Lang::has("reports.blocks.help.{$block->id}"))
+                            <p class="tdash-help">{{ __("reports.blocks.help.{$block->id}") }}</p>
+                        @endif
+                        @if ($ignored)
+                            <p class="tdash-help tdash-ignored">{{ $ignored }}</p>
                         @endif
                     </div>
-                    @if (\Illuminate\Support\Facades\Lang::has("reports.blocks.help.{$block->id}"))
-                        <p class="tdash-help">{{ __("reports.blocks.help.{$block->id}") }}</p>
-                    @endif
-                    @if ($ignored)
-                        <p class="tdash-help tdash-ignored">{{ $ignored }}</p>
-                    @endif
-                </div>
-                @include('filament.dashboard.blocks.'.($block->view ?? 'report'), ['block' => $block, ...$content])
-            </section>
-        @endforeach
+                    @include('filament.dashboard.blocks.'.($block->view ?? 'report'), ['block' => $block, ...$content])
+                </section>
+            @endforeach
+        </div>
     </div>
 </div>

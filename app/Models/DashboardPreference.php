@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Reports\Block;
 use App\Support\Reports\ReportFilters;
 use App\Support\Reports\Reports;
 use Database\Factories\DashboardPreferenceFactory;
@@ -26,6 +27,8 @@ class DashboardPreference extends Model
     use HasFactory;
 
     public const MAX_SEARCHES = 10;
+
+    public const MAX_CUSTOM_BLOCKS = 20;
 
     public const MAX_NAME_LENGTH = 60;
 
@@ -54,6 +57,40 @@ class DashboardPreference extends Model
     public static function for(User $user): self
     {
         return $user->dashboardPreference()->first() ?? $user->dashboardPreference()->make();
+    }
+
+    /**
+     * Quadros da visão geral, na ordem do usuário. Os inválidos e repetidos saem; um
+     * quadro pronto que falte (criado depois da personalização) entra no fim.
+     *
+     * @return list<Block>
+     */
+    public function blockList(): array
+    {
+        $blocks = [];
+
+        foreach ($this->blocks ?? [] as $data) {
+            $block = Block::fromArray($data);
+
+            if ($block !== null) {
+                $blocks[$block->id] ??= $block;
+            }
+        }
+
+        foreach (Block::defaults() as $default) {
+            $blocks[$default->id] ??= $default;
+        }
+
+        return array_values($blocks);
+    }
+
+    /**
+     * @param  list<Block>  $blocks
+     */
+    public function saveBlocks(array $blocks): void
+    {
+        $this->blocks = array_map(fn (Block $block): array => $block->toArray(), $blocks);
+        $this->save();
     }
 
     /**

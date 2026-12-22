@@ -115,3 +115,96 @@ it('stops at 10 saved searches', function (): void {
     $page->call('saveSearch', 'Busca 1')->assertHasNoErrors()
         ->call('saveSearch', 'Busca 11')->assertHasErrors('search');
 });
+
+it('reorders, resizes and hides blocks only for the current user', function (): void {
+    $other = User::factory()->support()->create();
+    $ids = fn (User $user): array => array_column(DashboardPreference::for($user)->blockList(), 'id');
+    $default = $ids($other);
+
+    $page = Livewire::test(Dashboard::class)
+        ->set('editing', true)
+        ->call('reorder', ['latest', 'nope', 'funnel'])
+        ->call('moveBlock', 'funnel', -1)
+        ->call('resizeBlock', 'funnel', 12)
+        ->call('resizeBlock', 'latest', 99)
+        ->call('toggleBlock', 'latest')
+        ->assertSee('Escondidos:');
+
+    $blocks = array_column(DashboardPreference::for(auth()->user())->blockList(), null, 'id');
+
+    expect(array_slice($ids(auth()->user()), 0, 2))->toBe(['funnel', 'latest'])
+        ->and($blocks)->toHaveCount(count($default))
+        ->and($blocks['funnel']->size)->toBe(12)
+        ->and($blocks['latest']->size)->toBe(12)
+        ->and($blocks['latest']->hidden)->toBeTrue()
+        ->and(array_column(array_column($page->viewData('data')['blocks'], 'block'), 'id'))->not->toContain('latest')
+        ->and($ids($other))->toBe($default);
+});
+
+it('creates, edits and deletes a block', function (): void {
+    $page = Livewire::test(Dashboard::class)
+        ->set('editing', true)
+        ->call('newBlock')
+        ->set('draft.split', 'status')
+        ->set('draft.metric', 'visitors')
+        ->assertSet('draft.split', 'day')
+        ->set('draft.split', 'device')
+        ->call('saveBlock')
+        ->assertSet('draft', null)
+        ->assertSee('Visitantes por aparelho');
+
+    $id = DashboardPreference::for(auth()->user())->blockList()[0]->id;
+
+    $page->call('editBlock', $id)
+        ->set('draft.title', 'Meu quadro')
+        ->call('saveBlock')
+        ->assertSee('Meu quadro')
+        ->call('deleteBlock', 'funnel')
+        ->call('deleteBlock', $id)
+        ->assertDontSee('Meu quadro')
+        ->assertSee('Do clique ao contrato');
+});
+
+it('stops at 20 custom blocks', function (): void {
+    $blocks = array_map(fn (int $n): array => ['id' => 'c_'.str_pad((string) $n, 8, '0', STR_PAD_LEFT), 'size' => 3, 'metric' => 'submissions', 'format' => 'number'], range(1, 20));
+    DashboardPreference::factory()->for(auth()->user())->create(['blocks' => $blocks]);
+
+    Livewire::test(Dashboard::class)->set('editing', true)->call('newBlock')->call('saveBlock')->assertHasErrors('block');
+});
+
+it('lets the filter of the block win over the one of the page', function (): void {
+    FormSubmission::factory()->count(3)->create(['category_name' => 'Reforma', 'source' => 'search']);
+    FormSubmission::factory()->create(['category_name' => 'Residencial', 'source' => 'search']);
+    FormSubmission::factory()->create(['category_name' => 'Residencial', 'source' => 'social']);
+    DashboardPreference::factory()->for(auth()->user())->create(['blocks' => [
+        ['id' => 'c_abcd1234', 'size' => 3, 'metric' => 'submissions', 'format' => 'number', 'filters' => ['category' => ['Residencial']]],
+    ]]);
+
+    $page = Livewire::withQueryParams(['filters' => ['category' => ['Reforma'], 'source' => ['search']]])->test(Dashboard::class);
+
+    expect($page->viewData('data')['blocks'][0]['data']['total'])->toBe(1);
+});
+
+it('restores the default layout and keeps the searches', function (): void {
+    Livewire::test(Dashboard::class)
+        ->call('toggleFilter', 'device', 'mobile')
+        ->call('saveSearch', 'Só celular')
+        ->set('editing', true)
+        ->call('newBlock')
+        ->call('saveBlock')
+        ->call('resetBlocks');
+
+    $preference = DashboardPreference::for(auth()->user());
+
+    expect($preference->blocks)->toBeNull()
+        ->and($preference->savedSearches())->toHaveCount(1);
+});
+
+it('survives a tampered draft', function (array $draft): void {
+    Livewire::test(Dashboard::class)->set('editing', true)->set('draft', $draft)->call('saveBlock')->assertOk();
+
+    expect(DashboardPreference::for(auth()->user())->blocks)->toBeNull();
+})->with([
+    'empty' => [[]],
+    'lists' => [['id' => ['x'], 'metric' => ['y'], 'split' => ['z'], 'format' => [], 'title' => [], 'filters' => 'q']],
+]);

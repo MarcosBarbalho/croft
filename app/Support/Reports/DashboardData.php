@@ -54,9 +54,10 @@ final class DashboardData
     }
 
     /**
+     * @param  list<Block>  $blocks  quadros visíveis, na ordem da tela
      * @return array<string, mixed>
      */
-    public function overview(): array
+    public function overview(array $blocks): array
     {
         $granularity = $this->period->granularity();
         $series = fn (ReportMetric $metric): array => Reports::breakdown($metric, $granularity, $this->period, $this->filters);
@@ -71,7 +72,7 @@ final class DashboardData
                 ReportMetric::Closed,
                 ReportMetric::FirstResponse,
             ]),
-            'blocks' => array_map(fn (Block $block): array => ['block' => $block, 'data' => $this->block($block), 'ignored' => $this->ignoredBy($block->metrics())], Block::defaults()),
+            'blocks' => array_map(fn (Block $block): array => ['block' => $block, 'data' => $this->block($block), 'ignored' => $this->ignoredBy($block->metrics())], $blocks),
         ];
     }
 
@@ -133,13 +134,15 @@ final class DashboardData
         $metric = $block->metric ?? ReportMetric::Submissions;
         $dimension = $block->dimension;
         $own = $block->filters;
+        // O nome automático já diz os filtros do quadro.
+        $described = $block->title === null ? [] : $own;
         $filters = [...$this->filters, ...$own];
 
         if ($dimension === ReportDimension::Answer && count($filters['category'] ?? []) !== 1 && Reports::hasMixedOptions((string) $block->answerKey)) {
             $category = Reports::topCategoryFor((string) $block->answerKey, $this->period, $filters);
 
             if ($category !== null) {
-                $own['category'] = $filters['category'] = [$category];
+                $described['category'] = $filters['category'] = [$category];
             }
         }
 
@@ -150,7 +153,7 @@ final class DashboardData
             'rows' => $block->format === 'number' || $dimension === null ? [] : Reports::breakdown($metric, $dimension, $this->period, $filters, $isOpen ? self::ROW_LIMIT : 0, $block->answerKey),
             'total' => $block->format === 'number' ? Reports::total($metric, $this->period, $filters) : null,
             'format' => $metric->format(),
-            'filters' => implode(', ', Reports::filterLabels($own)),
+            'filters' => implode(', ', Reports::filterLabels($described)),
         ];
     }
 

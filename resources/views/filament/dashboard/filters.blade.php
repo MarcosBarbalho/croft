@@ -1,41 +1,9 @@
 {{-- Filtros da visão geral e buscas salvas do usuário. --}}
 @php
     use App\Support\Reports\ReportFilters;
-    $answers = array_filter($filterOptions, fn ($key) => str_starts_with($key, ReportFilters::ANSWER), ARRAY_FILTER_USE_KEY);
-    $groups = array_map(fn ($key, $filter) => ['label' => $filter['label'], 'filters' => [$key => $filter]], array_keys(array_diff_key($filterOptions, $answers)), array_diff_key($filterOptions, $answers));
-    if ($answers !== []) {
-        $groups[] = ['label' => __('reports.filters.answers'), 'filters' => $answers];
-    }
 @endphp
 <div class="tdash-filters">
-    @foreach ($groups as $i => $group)
-        @php $count = array_sum(array_map(fn ($key) => count($activeFilters[$key] ?? []), array_keys($group['filters']))); @endphp
-        <div class="tdash-filter" wire:key="filter-{{ $i }}" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-            <button type="button" class="tdash-chip" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-expanded="false" @if ($count > 0) data-active @endif>
-                {{ $group['label'] }}@if ($count > 0) ({{ $count }})@endif <span aria-hidden="true">▾</span>
-            </button>
-            <div class="tdash-menu" x-show="open" x-cloak>
-                @foreach ($group['filters'] as $key => $filter)
-                    @php $isNested = count($group['filters']) > 1; @endphp
-                    <div wire:key="options-{{ $key }}" x-data="{ shown: @js(! $isNested || isset($activeFilters[$key])) }">
-                    @if ($isNested)
-                        <button type="button" class="tdash-menu__title" x-on:click="shown = ! shown" x-bind:aria-expanded="shown">{{ $filter['label'] }} <span aria-hidden="true">▾</span></button>
-                    @endif
-                    <div x-show="shown">
-                    @forelse ($filter['options'] as $value => $label)
-                        <label class="tdash-menu__item" wire:key="{{ $key }}-{{ md5($value) }}">
-                            <input type="checkbox" @checked(in_array((string) $value, $activeFilters[$key] ?? [], true)) wire:change="toggleFilter(@js($key), @js((string) $value))">
-                            <span>{{ $label }}</span>
-                        </label>
-                    @empty
-                        <p class="tdash-help">{{ __('reports.filters.no_options') }}</p>
-                    @endforelse
-                    </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    @endforeach
+    @include('filament.dashboard.filter-menus', ['options' => $filterOptions, 'active' => $activeFilters, 'action' => 'toggleFilter'])
 
     @foreach ($searches as $i => $search)
         @if ($loop->first)

@@ -2,6 +2,7 @@
 
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\User;
 
 dataset('public pages', [
     'home' => '/',
@@ -41,3 +42,18 @@ it('opens and closes the mobile menu', function (): void {
 it('renders the panel login page without JavaScript errors or console logs', function (): void {
     visit('/admin/login')->assertNoSmoke();
 });
+
+it('lets the owner build a dashboard block without JavaScript errors', function (bool $isMobile): void {
+    $this->actingAs(User::factory()->owner()->create());
+    $page = visit('/admin');
+
+    ($isMobile ? $page->on()->mobile() : $page)
+        ->click('Personalizar')
+        ->click('@new-block')
+        ->assertSee('Prévia')
+        ->click('Criar quadro')
+        ->assertSee('Pedidos recebidos por origem')
+        ->click('Concluir')
+        ->assertDontSee('Personalizando a visão geral')
+        ->assertNoSmoke();
+})->with(['desktop' => false, 'mobile' => true]);

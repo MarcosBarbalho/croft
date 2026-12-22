@@ -14,7 +14,10 @@
                     <label>{{ __('reports.until') }} <input type="date" wire:model.live="until" max="{{ now()->toDateString() }}"></label>
                 </div>
             @endif
-            <span class="tdash-help">{{ $range->from->format('d/m/Y') }} – {{ $range->until->format('d/m/Y') }}</span>
+            @if ($activeTab === 'overview' && ! $editing)
+                <button type="button" class="tdash-btn" style="order: 1" wire:click="$set('editing', true)">{{ __('reports.customize.start') }}</button>
+            @endif
+            <span class="tdash-help" style="margin-inline-start: auto">{{ $range->from->format('d/m/Y') }} – {{ $range->until->format('d/m/Y') }}</span>
         </div>
 
         <div class="tdash-tabs" role="tablist">
@@ -24,6 +27,9 @@
         </div>
 
         @if ($activeTab === 'overview')
+            @if ($editing)
+                @include('filament.dashboard.customize')
+            @endif
             <div class="tdash-filter-area">@include('filament.dashboard.filters')</div>
         @endif
 

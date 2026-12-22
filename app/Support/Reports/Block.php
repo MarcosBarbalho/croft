@@ -19,6 +19,8 @@ final readonly class Block
 
     public const SIZES = [3, 4, 6, 8, 12];
 
+    public const MAX_TITLE_LENGTH = 60;
+
     public const BUDGET_KEY = 'faixa_de_investimento';
 
     /**
@@ -59,6 +61,101 @@ final readonly class Block
             self::answers('project_city', 4, 'cidade'),
             new self('latest', 12, 'latest'),
         ];
+    }
+
+    /**
+     * Quadro guardado nas preferências, ou null se não for válido. Dos quadros prontos
+     * com view própria só valem o tamanho e a visibilidade.
+     */
+    public static function fromArray(mixed $data): ?self
+    {
+        if (! is_array($data) || ! is_string($data['id'] ?? null) || ! in_array($data['size'] ?? null, self::SIZES, true)) {
+            return null;
+        }
+
+        $id = $data['id'];
+        $isHidden = ($data['hidden'] ?? false) === true;
+        $default = array_column(self::defaults(), null, 'id')[$id] ?? null;
+
+        if ($default?->view !== null) {
+            return new self($id, $data['size'], $default->view, hidden: $isHidden);
+        }
+
+        $metric = is_string($data['metric'] ?? null) ? ReportMetric::tryFrom($data['metric']) : null;
+        $format = $data['format'] ?? null;
+
+        if (($default === null && preg_match('/^c_[a-z0-9]{8}$/', $id) !== 1) || $metric === null || ! is_string($format) || ! in_array($format, self::FORMATS, true)) {
+            return null;
+        }
+
+        $dimension = null;
+        $answerKey = null;
+
+        if ($format !== 'number') {
+            $dimension = is_string($data['dimension'] ?? null) ? ReportDimension::tryFrom($data['dimension']) : null;
+
+            if ($dimension === null || ! $dimension->supports($metric)) {
+                return null;
+            }
+
+            if ($dimension === ReportDimension::Answer) {
+                $answerKey = $data['answerKey'] ?? null;
+
+                if (! is_string($answerKey) || preg_match('/^\w{1,100}$/', $answerKey) !== 1 || ReportFilters::isPrivateQuestion($answerKey)) {
+                    return null;
+                }
+            }
+        }
+
+        $title = is_string($data['title'] ?? null) ? mb_substr(trim($data['title']), 0, self::MAX_TITLE_LENGTH) : '';
+
+        return new self(
+            $id,
+            $data['size'],
+            metric: $metric,
+            dimension: $dimension,
+            answerKey: $answerKey,
+            filters: array_filter(ReportFilters::sanitize($data['filters'] ?? null), fn (string $key): bool => Reports::accepts($metric->table(), $key), ARRAY_FILTER_USE_KEY),
+            format: $format,
+            title: $title === '' ? null : $title,
+            hidden: $isHidden,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'size' => $this->size,
+            'hidden' => $this->hidden,
+            ...($this->view !== null ? [] : [
+                'metric' => $this->metric?->value,
+                'dimension' => $this->dimension?->value,
+                'answerKey' => $this->answerKey,
+                'filters' => $this->filters,
+                'format' => $this->format,
+                'title' => $this->title,
+            ]),
+        ];
+    }
+
+    /**
+     * Cópia com outro tamanho ou visibilidade.
+     */
+    public function with(?int $size = null, ?bool $hidden = null): self
+    {
+        return new self($this->id, $size ?? $this->size, $this->view, $this->metric, $this->dimension, $this->answerKey, $this->filters, $this->format, $this->title, $hidden ?? $this->hidden);
+    }
+
+    /**
+     * Criado pelo usuário (os prontos só podem ser escondidos, não apagados).
+     */
+    public function isCustom(): bool
+    {
+        return str_starts_with($this->id, 'c_');
     }
 
     public function title(): string

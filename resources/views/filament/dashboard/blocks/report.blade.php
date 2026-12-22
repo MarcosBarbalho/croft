@@ -7,7 +7,7 @@
 @elseif ($rows === [])
     <p class="tdash-empty">{{ __($block->dimension === \App\Enums\ReportDimension::Answer ? 'reports.blocks.no_answers' : 'reports.empty') }}</p>
 @elseif ($block->format === 'table')
-    <div class="tdash-scroll"><table class="tdash-table tdash-table--inset">
+    <div class="tdash-scroll tdash-scroll--tall"><table class="tdash-table tdash-table--inset">
         <thead><tr><th>{{ $block->dimension?->getLabel() }}</th><th class="tdash-num">{{ $block->metric?->getLabel() }}</th></tr></thead>
         <tbody>
             @foreach ($rows as $row)
@@ -15,9 +15,9 @@
             @endforeach
         </tbody>
     </table></div>
-@elseif ($block->format === 'columns' && count($rows) > 12)
+@elseif ($block->dimension?->isTime() && count($rows) > 12)
     <x-dashboard.time-chart :rows="$rows" type="bars" :width="$block->size >= 6 ? 800 : 460" :format="$format" :label="$block->title()" />
-@elseif ($block->format === 'columns')
+@elseif ($block->format === 'columns' && count($rows) <= 12)
     <x-dashboard.columns :rows="$rows" :format="$format" />
 @else
     <x-dashboard.hbars :rows="$rows" :format="$format" />
