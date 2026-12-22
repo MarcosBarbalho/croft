@@ -143,6 +143,8 @@ return [
         'form_note' => 'Nota abaixo do botão',
         'show_email' => 'Mostrar o email',
         'success_title_help' => 'Use {nome} para incluir o primeiro nome de quem enviou.',
+        'category_hint' => 'Aviso antes da escolha',
+        'category_hint_help' => 'Aparece no lugar das perguntas até o visitante escolher uma categoria.',
         'steps_title' => 'Título dos próximos passos',
         'projects_link' => 'Link para os projetos',
         'blog_link' => 'Link para o blog',
@@ -306,6 +308,7 @@ return [
             ],
             'success' => [
                 'title' => 'Recebemos seu contato, {nome}!',
+                'category_hint' => 'Escolha uma opção acima para ver as perguntas do formulário.',
                 'text' => 'Obrigado por contar sobre o seu projeto. Respondemos em até 2 dias úteis.',
                 'steps_title' => 'O que acontece agora',
                 'steps' => [

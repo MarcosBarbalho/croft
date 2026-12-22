@@ -43,7 +43,15 @@ it('asks for a category first and links each one, plus "Outro" with the default 
         ->assertSee(route('contact', ['tipo' => 'reforma']), false)
         // Os formulários já estão na página, escondidos até a escolha.
         ->assertSee('name="answers[nome]"', false)
-        ->assertSee('data-form="'.$this->form->id.'" disabled hidden', false);
+        ->assertSee('data-form="'.$this->form->id.'" disabled hidden', false)
+        // Aviso no lugar das perguntas até a escolha.
+        ->assertSee(__('pages.defaults.contact.intro.category_hint'))
+        ->assertSee('form-step is-pending', false);
+
+    // Com a categoria escolhida pelo link, o aviso já vem escondido.
+    $this->get(route('contact', ['tipo' => 'reforma']))
+        ->assertSee('class="form-pending" role="status"  hidden', false)
+        ->assertDontSee('form-step is-pending', false);
 });
 
 it('opens with the category from the link and shows its own form', function (): void {

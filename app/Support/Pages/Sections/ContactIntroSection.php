@@ -35,6 +35,11 @@ class ContactIntroSection extends SectionType
                 ->helperText(__('pages.fields.category_question_help'))
                 ->required()
                 ->maxLength(80),
+            TextInput::make('category_hint')
+                ->label(__('pages.fields.category_hint'))
+                ->helperText(__('pages.fields.category_hint_help'))
+                ->required()
+                ->maxLength(120),
             TextInput::make('other_label')
                 ->label(__('pages.fields.other_label'))
                 ->helperText(__('pages.fields.other_label_help'))
@@ -49,7 +54,7 @@ class ContactIntroSection extends SectionType
     {
         return [
             'eyebrow' => null, 'title' => null, 'lead' => null, 'response_time' => null, 'show_email' => true, 'show_social_links' => true,
-            'category_question' => null, 'other_label' => null, 'submit_label' => null, 'form_note' => null,
+            'category_question' => null, 'category_hint' => null, 'other_label' => null, 'submit_label' => null, 'form_note' => null,
         ];
     }
 

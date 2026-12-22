@@ -142,6 +142,8 @@ return [
         'submit_label' => 'Send button text',
         'form_note' => 'Note below the button',
         'show_email' => 'Show the email',
+        'category_hint' => 'Hint before choosing',
+        'category_hint_help' => 'Shown in place of the questions until the visitor picks a category.',
         'success_title_help' => 'Use {nome} to include the sender first name.',
         'steps_title' => 'Next steps title',
         'projects_link' => 'Link to projects',
@@ -305,6 +307,7 @@ return [
             ],
             'success' => [
                 'title' => 'We got your message, {nome}!',
+                'category_hint' => 'Pick an option above to see the form questions.',
                 'text' => 'Thanks for telling us about your project.',
                 'steps_title' => 'What happens now',
                 'steps' => [

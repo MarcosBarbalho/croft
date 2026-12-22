@@ -25,8 +25,14 @@
     @endif
 
     @if ($hasChoices)
-        <div class="form-step">
-            <p class="form-step__title" id="contact-category-label">{{ $texts['category_question'] }}</p>
+        <div
+            @class(['form-step', 'is-pending' => $activeFormId === null])
+            x-bind:class="{ 'is-pending': formId === null }"
+        >
+            <p class="form-step__title" id="contact-category-label">
+                <span class="form-group__number" aria-hidden="true">1</span>
+                {{ $texts['category_question'] }}
+            </p>
             <input type="hidden" name="category" value="{{ $selected?->slug }}" x-bind:value="category">
             <div class="choice-pills" role="group" aria-labelledby="contact-category-label">
                 @foreach ($choices as $choice)
@@ -43,6 +49,15 @@
                 <p class="field__error">{{ $message }}</p>
             @enderror
         </div>
+
+        {{-- Até escolher: aviso no lugar das perguntas, com um esboço do que vem a seguir. --}}
+        <div class="form-pending" role="status" @if ($activeFormId !== null) hidden @endif x-bind:hidden="formId !== null">
+            <x-heroicon-o-arrow-up class="form-pending__icon" aria-hidden="true" />
+            <p class="form-pending__text">{{ $texts['category_hint'] }}</p>
+            <span class="form-pending__sketch" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </span>
+        </div>
     @endif
 
     @foreach ($forms as $formId => $form)
@@ -58,7 +73,8 @@
             @foreach ($form->groups as $group)
                 <fieldset class="form-group">
                     <legend class="form-group__title">
-                        <span class="form-group__number" aria-hidden="true">{{ $loop->iteration }}</span>
+                        {{-- Com categorias, a escolha é o passo 1 e os grupos seguem dali. --}}
+                        <span class="form-group__number" aria-hidden="true">{{ $loop->iteration + ($hasChoices ? 1 : 0) }}</span>
                         {{ $group['title'] }}
                     </legend>
 
