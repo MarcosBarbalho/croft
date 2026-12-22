@@ -2,44 +2,35 @@
 
 namespace Database\Seeders;
 
-use App\Models\Form;
-use App\Models\FormSubmission;
-use App\Models\Post;
-use App\Models\Project;
-use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Support\SeedImages;
 use Illuminate\Database\Seeder;
 
 /**
- * Dados de exemplo para o ambiente de desenvolvimento (sem eventos de model,
- * então nada vai para o log de auditoria).
+ * Dados de exemplo para o ambiente de desenvolvimento: site preenchido com textos
+ * reais (fictícios) e as fotos de database/seeders/images, sorteadas por tipo a cada
+ * seed. Nada vai para o log de auditoria. Login: test@example.com / password.
  */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Uma instância só: a contagem de uso das fotos vale para todos os seeders.
+        app()->instance(SeedImages::class, new SeedImages);
 
-        $tags = Tag::factory(6)->create();
+        activity()->withoutLogs(function (): void {
+            User::factory()->owner()->create([
+                'name' => 'Rafael Moreira',
+                'email' => 'test@example.com',
+            ]);
 
-        Post::factory(8)->published()->create()
-            ->each(fn (Post $post) => $post->tags()->attach($tags->random(2)));
-        Post::factory(2)->draft()->create();
-        Post::factory()->scheduled()->create();
-
-        Project::factory(6)->published()->create();
-        Project::factory()->create();
-
-        $contact = Form::factory()->create();
-        FormSubmission::factory(3)->for($contact)->create();
+            $this->call([
+                SiteSettingsSeeder::class,
+                ProjectSeeder::class,
+                PostSeeder::class,
+                PageSeeder::class,
+                FormSubmissionSeeder::class,
+            ]);
+        });
     }
 }
