@@ -58,6 +58,8 @@
         </section>
     @endif
 
+    <x-suggested-projects :projects="$suggestedProjects" :title="__('pages.blog.suggested_projects')" />
+
     @isset($sections['post_cta'])
         @include($sections['post_cta']->view, $sections['post_cta']->data)
     @endisset

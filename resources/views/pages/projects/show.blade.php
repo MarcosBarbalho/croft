@@ -63,6 +63,19 @@
         </section>
     @endif
 
+    <x-suggested-projects :projects="$suggestedProjects" :title="__('pages.projects.suggested_projects')" />
+
+    @if ($suggestedPosts->isNotEmpty())
+        <section class="container section-block">
+            <h2 class="heading-lg post-rows__title">{{ __('pages.projects.suggested_posts') }}</h2>
+            <div class="post-rows" data-line="right">
+                @foreach ($suggestedPosts as $suggestedPost)
+                    <x-post-row :post="$suggestedPost" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if ($next)
         <section class="container section-block">
             <div class="project-nav">

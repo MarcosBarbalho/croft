@@ -12,6 +12,7 @@ return [
     'blog' => [
         'tag_title' => 'Posts sobre :tag',
         'filter_label' => 'Filtrar por tag',
+        'suggested_projects' => 'Projetos que podem interessar',
         'related_project' => 'Veja o projeto',
         'in_text_project' => 'Projeto',
         'filter_button' => 'Tag',
@@ -31,6 +32,8 @@ return [
         'breadcrumb' => 'Você está em',
         'previous' => 'Projeto anterior',
         'next' => 'Próximo projeto',
+        'suggested_projects' => 'Projetos afins',
+        'suggested_posts' => 'Leituras afins',
         'posts_title' => 'Sobre este projeto no blog',
         'see_all' => 'Ver todos os projetos',
         'facts' => [

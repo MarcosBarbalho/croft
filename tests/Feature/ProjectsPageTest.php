@@ -128,3 +128,17 @@ it('lists the published posts about the project', function (): void {
         ->assertSee('Como desenhamos a casa')
         ->assertDontSee('Rascunho da casa');
 });
+
+it('shows the suggested projects and posts in the chosen order', function (): void {
+    $first = Project::factory()->published()->create(['title' => 'Primeiro afim']);
+    $second = Project::factory()->published()->create(['title' => 'Segundo afim']);
+    $post = Post::factory()->published()->create(['title' => 'Leitura afim']);
+    $project = Project::factory()->published()->create([
+        'suggested_project_ids' => [$second->id, $first->id],
+        'suggested_post_ids' => [$post->id],
+    ]);
+
+    $this->get(route('projects.show', $project->slug))
+        ->assertOk()
+        ->assertSeeInOrder([__('pages.projects.suggested_projects'), 'Segundo afim', 'Primeiro afim', __('pages.projects.suggested_posts'), 'Leitura afim']);
+});

@@ -57,13 +57,18 @@ final class BlogViews
     public static function post(Post $post, bool $isPreview): View
     {
         $project = $post->publishedProject();
+        $suggested = $post->suggestedPosts();
 
         return view('pages.posts.show', [
             'post' => $post,
             'isPreview' => $isPreview,
             'project' => $project,
             'sections' => Page::sectionsFor(SitePage::Blog),
-            'related' => Post::published()->with(['tags', 'media'])->whereKeyNot($post->getKey())->latest('published_at')->limit(self::RELATED)->get(),
+            // Posts sugeridos no painel; sem sugestões, os mais recentes.
+            'related' => $suggested->isNotEmpty()
+                ? $suggested
+                : Post::published()->with(['tags', 'media'])->whereKeyNot($post->getKey())->latest('published_at')->limit(self::RELATED)->get(),
+            'suggestedProjects' => $post->suggestedProjects(),
         ]);
     }
 }

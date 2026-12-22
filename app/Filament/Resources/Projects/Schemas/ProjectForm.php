@@ -6,6 +6,7 @@ use App\Enums\ProjectCategory;
 use App\Enums\ProjectSituation;
 use App\Enums\PublicationStatus;
 use App\Filament\Forms\Components\GalleryBuilder;
+use App\Filament\Forms\Components\SuggestionsSection;
 use App\Models\Post;
 use App\Models\Project;
 use App\Support\Pages\ImageField;
@@ -129,6 +130,7 @@ class ProjectForm
                         ->schema([
                             self::relatedPosts(),
                         ]),
+                    SuggestionsSection::make(),
                     Section::make(__('projects.sections.cover'))
                         ->schema([
                             // Coluna estreita: descrição e ponto focal um abaixo do outro.

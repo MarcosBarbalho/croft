@@ -129,3 +129,22 @@ it('shows the related project only while it is published', function (): void {
         ->assertOk()
         ->assertDontSee('Casa Secreta');
 });
+
+it('uses the suggested posts in "Continue reading" and shows the suggested projects', function (): void {
+    $suggestedPost = Post::factory()->published()->create(['title' => 'Post afim']);
+    Post::factory()->published()->create(['title' => 'Post mais recente', 'published_at' => now()]);
+    $draftProject = Project::factory()->create(['title' => 'Projeto rascunho']);
+    $suggestedProject = Project::factory()->published()->create(['title' => 'Projeto afim']);
+    $post = Post::factory()->published()->create([
+        'suggested_post_ids' => [$suggestedPost->id],
+        'suggested_project_ids' => [$draftProject->id, $suggestedProject->id],
+    ]);
+
+    $this->get(route('posts.show', $post->slug))
+        ->assertOk()
+        ->assertSee('Post afim')
+        ->assertDontSee('Post mais recente')
+        ->assertSee(__('pages.blog.suggested_projects'))
+        ->assertSee('Projeto afim')
+        ->assertDontSee('Projeto rascunho');
+});

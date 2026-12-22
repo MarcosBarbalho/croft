@@ -52,6 +52,9 @@ class ProjectController extends Controller
             'sections' => Page::sectionsFor(SitePage::Projects),
             // Posts que contam o processo deste projeto.
             'posts' => $project->posts()->published()->with(['tags', 'media'])->latest('published_at')->get(),
+            // Afins (sem relação direta), escolhidos no painel.
+            'suggestedPosts' => $project->suggestedPosts(),
+            'suggestedProjects' => $project->suggestedProjects(),
         ]);
     }
 }

@@ -6,14 +6,17 @@ use App\Enums\ProjectCategory;
 use App\Enums\ProjectSituation;
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\HasPublication;
+use App\Models\Concerns\HasSuggestions;
 use App\Support\Images\ResponsiveImage;
 use App\Support\Images\SectionImage;
 use App\Support\Projects\GalleryRow;
 use App\Support\Projects\ProjectGallery;
+use App\Support\Suggestions;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,7 +44,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory, HasPublication, LogsActivity, SoftDeletes;
+    use HasFactory, HasPublication, HasSuggestions, LogsActivity, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -106,12 +109,33 @@ class Project extends Model
         return ProjectGallery::rows($this->gallery ?? []);
     }
 
+    /**
+     * Posts afins escolhidos no painel (só os publicados, na ordem escolhida).
+     *
+     * @return Collection<int, Post>
+     */
+    public function suggestedPosts(): Collection
+    {
+        return Suggestions::posts($this->suggested_post_ids);
+    }
+
+    /**
+     * Projetos afins escolhidos no painel (só os publicados, na ordem escolhida).
+     *
+     * @return Collection<int, Project>
+     */
+    public function suggestedProjects(): Collection
+    {
+        return Suggestions::projects($this->suggested_project_ids);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
             ->logOnly([
                 'title', 'slug', 'summary', 'description', 'cover', 'gallery', 'location', 'year', 'area',
                 'category', 'situation', 'status', 'published_at', 'sort_order',
+                'suggested_post_ids', 'suggested_project_ids',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();

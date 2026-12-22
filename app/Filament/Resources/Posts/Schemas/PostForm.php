@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Enums\PublicationStatus;
+use App\Filament\Forms\Components\SuggestionsSection;
 use App\Models\Post;
 use App\Support\RichContent;
 use Filament\Forms\Components\DateTimePicker;
@@ -115,6 +116,7 @@ class PostForm
                                 ->searchable()
                                 ->preload(),
                         ]),
+                    SuggestionsSection::make(),
                     Section::make(__('posts.sections.cover'))
                         ->schema([
                             SpatieMediaLibraryFileUpload::make('cover')

@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
                 SiteSettingsSeeder::class,
                 ProjectSeeder::class,
                 PostSeeder::class,
+                SuggestionSeeder::class,
                 PageSeeder::class,
                 FormSubmissionSeeder::class,
             ]);

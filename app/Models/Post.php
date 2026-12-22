@@ -4,9 +4,12 @@ namespace App\Models;
 
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\HasPublication;
+use App\Models\Concerns\HasSuggestions;
 use App\Support\RichContent;
+use App\Support\Suggestions;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +36,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Post extends Model implements HasMedia
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasPublication, InteractsWithMedia, LogsActivity, SoftDeletes;
+    use HasFactory, HasPublication, HasSuggestions, InteractsWithMedia, LogsActivity, SoftDeletes;
 
     public const string COVER = 'cover';
 
@@ -131,10 +134,30 @@ class Post extends Model implements HasMedia
         return $this->meta_description ?: $this->excerpt;
     }
 
+    /**
+     * Posts afins escolhidos no painel (só os publicados, na ordem escolhida).
+     *
+     * @return Collection<int, Post>
+     */
+    public function suggestedPosts(): Collection
+    {
+        return Suggestions::posts($this->suggested_post_ids);
+    }
+
+    /**
+     * Projetos afins escolhidos no painel (só os publicados, na ordem escolhida).
+     *
+     * @return Collection<int, Project>
+     */
+    public function suggestedProjects(): Collection
+    {
+        return Suggestions::projects($this->suggested_project_ids);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['title', 'slug', 'excerpt', 'content', 'meta_description', 'project_id', 'status', 'published_at'])
+            ->logOnly(['title', 'slug', 'excerpt', 'content', 'meta_description', 'project_id', 'suggested_post_ids', 'suggested_project_ids', 'status', 'published_at'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

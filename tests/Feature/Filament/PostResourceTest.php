@@ -4,6 +4,7 @@ use App\Enums\PublicationStatus;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -98,4 +99,19 @@ it('uploads a cover and generates the WebP versions', function (): void {
     expect($cover)->not->toBeNull()
         ->and($cover->hasGeneratedConversion('card'))->toBeTrue()
         ->and(Post::sole()->coverUrl('card'))->toEndWith('.webp');
+});
+
+it('saves suggested posts and projects, without suggesting the post itself', function (): void {
+    $post = Post::factory()->create();
+    $other = Post::factory()->create();
+    $project = Project::factory()->create();
+
+    Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
+        ->assertFormFieldExists('suggested_post_ids', fn ($field): bool => ! array_key_exists($post->id, $field->getOptions()))
+        ->fillForm(['suggested_post_ids' => [$other->id], 'suggested_project_ids' => [$project->id]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($post->fresh()->suggested_post_ids)->toBe([$other->id])
+        ->and($post->fresh()->suggested_project_ids)->toBe([$project->id]);
 });
