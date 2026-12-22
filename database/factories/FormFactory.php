@@ -29,7 +29,6 @@ class FormFactory extends Factory
                     ['label' => 'Mensagem', 'type' => FieldType::Textarea->value, 'required' => true],
                 ]],
             ],
-            'notification_email' => fake()->safeEmail(),
         ];
     }
 }

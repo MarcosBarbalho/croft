@@ -167,7 +167,7 @@ class FormScenarioSeeder extends Seeder
      */
     private function createForm(string $name, array $groups, int $version = 1, ?Carbon $createdAt = null, ?Carbon $updatedAt = null, ?Carbon $deletedAt = null): Form
     {
-        $form = Form::query()->create(['name' => $name, 'groups' => $groups, 'notification_email' => 'contato@croftarquitetura.com.br']);
+        $form = Form::query()->create(['name' => $name, 'groups' => $groups]);
 
         // Datas e versão da história, sem disparar os eventos do model.
         DB::table('forms')->where('id', $form->id)->update([

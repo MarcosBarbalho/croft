@@ -106,6 +106,16 @@ class FormSubmission extends Model
     }
 
     /**
+     * Avisos deste pedido (email e Telegram), na ordem em que foram criados.
+     *
+     * @return HasMany<SubmissionNotice, $this>
+     */
+    public function notices(): HasMany
+    {
+        return $this->hasMany(SubmissionNotice::class)->orderBy('id');
+    }
+
+    /**
      * Muda o status da triagem. Sair de "Novo" pela primeira vez marca a primeira
      * resposta; o valor do projeto só é gravado ao fechar (pode ficar em branco).
      */
@@ -153,6 +163,20 @@ class FormSubmission extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Cidade do projeto: a resposta "Cidade" ou, sem ela, a aproximada da visita.
+     */
+    public function projectCity(): ?string
+    {
+        foreach ($this->data as $answer) {
+            if (str_starts_with($answer['key'], 'cidade') && is_string($answer['value']) && $answer['value'] !== '') {
+                return $answer['value'];
+            }
+        }
+
+        return $this->city;
     }
 
     public function getActivitylogOptions(): LogOptions

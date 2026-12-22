@@ -20,7 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property list<array{title: ?string, fields: list<array<string, mixed>>}> $groups
  * @property int $version
  */
-#[Fillable(['name', 'groups', 'notification_email'])]
+#[Fillable(['name', 'groups'])]
 class Form extends Model
 {
     /** @use HasFactory<FormFactory> */
@@ -99,7 +99,7 @@ class Form extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'groups', 'notification_email', 'version'])
+            ->logOnly(['name', 'groups', 'version'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

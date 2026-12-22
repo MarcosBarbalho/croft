@@ -10,6 +10,7 @@ use App\Models\FormSubmission;
 use App\Support\Analytics\Visitor;
 use App\Support\Analytics\VisitOrigin;
 use App\Support\Forms\FormAnswers;
+use App\Support\Notifications\SubmissionNotices;
 use App\Support\Value;
 use Illuminate\Http\RedirectResponse;
 
@@ -51,7 +52,7 @@ class ContactSubmissionController extends Controller
             ];
         }
 
-        FormSubmission::create([
+        $submission = FormSubmission::create([
             'form_id' => $choice->form->id,
             'form_version' => $choice->form->version,
             'contact_category_id' => $choice->category?->id,
@@ -61,6 +62,9 @@ class ContactSubmissionController extends Controller
             'consented_at' => now(),
             ...VisitOrigin::for(Visitor::hash($request)),
         ]);
+
+        // O pedido já está guardado: um problema nos avisos nunca vira erro para o visitante.
+        rescue(fn () => SubmissionNotices::dispatch($submission), report: true);
 
         return to_route('contact')->with(ContactController::SUBMITTED_SESSION_KEY, self::senderName($data, $fields));
     }

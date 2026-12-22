@@ -22,6 +22,18 @@ services:
       s3:
         condition: service_started
 
+  scheduler:
+    # Faz o papel do cron do hPanel: roda o agendador (que processa a fila) a cada minuto
+    image: croft-app:dev
+    user: www-data
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
   mysql:
     # Provisório: ajustar para a mesma versão da Hostinger (ver hPanel).
     image: ${DB_IMAGE:-mariadb:11.4}
