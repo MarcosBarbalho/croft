@@ -25,7 +25,7 @@ class FormFactory extends Factory
                     ['label' => 'Telefone', 'type' => FieldType::Tel->value, 'required' => false, 'half' => true],
                 ]],
                 ['title' => 'Sobre o projeto', 'fields' => [
-                    ['label' => 'Tipo de projeto', 'type' => FieldType::Choice->value, 'required' => true, 'request_type' => true, 'options' => ['Residencial', 'Comercial', 'Interiores']],
+                    ['label' => 'Etapa', 'type' => FieldType::Choice->value, 'required' => true, 'options' => ['Terreno', 'Obra nova', 'Reforma']],
                     ['label' => 'Mensagem', 'type' => FieldType::Textarea->value, 'required' => true],
                 ]],
             ],

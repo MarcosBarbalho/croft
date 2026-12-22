@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Settings\ContactSettings;
 use App\Support\Forms\FormFields;
 use Database\Factories\FormFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -78,13 +79,21 @@ class Form extends Model
     }
 
     /**
-     * Campo marcado como "tipo do pedido" (agrupa as respostas no painel).
+     * Categorias do Contato que usam este formulário.
      *
-     * @return array<string, mixed>|null
+     * @return HasMany<ContactCategory, $this>
      */
-    public function requestTypeField(): ?array
+    public function categories(): HasMany
     {
-        return collect($this->fields())->first(fn (array $field): bool => (bool) ($field['request_type'] ?? false));
+        return $this->hasMany(ContactCategory::class);
+    }
+
+    /**
+     * Em uso no site: é o formulário padrão ou está ligado a alguma categoria.
+     */
+    public function isInUse(): bool
+    {
+        return app(ContactSettings::class)->form_id === $this->id || $this->categories()->exists();
     }
 
     public function getActivitylogOptions(): LogOptions

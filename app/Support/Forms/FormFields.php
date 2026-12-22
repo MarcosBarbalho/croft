@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
 
 /**
  * Estrutura dos formulários: grupos com campos. Garante chaves únicas e estáveis
- * (geradas do rótulo só na criação do campo), opções só nos tipos de escolha e no
- * máximo um campo "tipo do pedido".
+ * (geradas do rótulo só na criação do campo) e opções só nos tipos de escolha.
+ * O "tipo do pedido" é a categoria do Contato, não uma pergunta.
  */
 final class FormFields
 {
@@ -20,7 +20,6 @@ final class FormFields
     public static function normalize(array $groups): array
     {
         $usedKeys = [];
-        $hasRequestType = false;
         $normalized = [];
 
         foreach ($groups as $group) {
@@ -39,8 +38,6 @@ final class FormFields
                 }
 
                 $key = self::uniqueKey(Value::string($field['key'] ?? null) ?: $label, $usedKeys);
-                $isRequestType = $type->hasOptions() && ! $hasRequestType && (bool) ($field['request_type'] ?? false);
-                $hasRequestType = $hasRequestType || $isRequestType;
 
                 $fields[] = [
                     'key' => $key,
@@ -50,7 +47,6 @@ final class FormFields
                     'placeholder' => Value::nullableString($field['placeholder'] ?? null),
                     'options' => $type->hasOptions() ? self::options($field['options'] ?? []) : [],
                     'half' => (bool) ($field['half'] ?? false),
-                    'request_type' => $isRequestType,
                 ];
             }
 
@@ -78,6 +74,47 @@ final class FormFields
         }
 
         return $fields;
+    }
+
+    /**
+     * Linhas de exibição: duas perguntas de meia largura seguidas ficam lado a lado;
+     * as demais ocupam a linha toda.
+     *
+     * @param  list<array<string, mixed>>  $fields
+     * @return list<list<array<string, mixed>>>
+     */
+    public static function rows(array $fields): array
+    {
+        $rows = [];
+        $pending = null;
+
+        foreach ($fields as $field) {
+            if (! ($field['half'] ?? false)) {
+                if ($pending !== null) {
+                    $rows[] = [$pending];
+                    $pending = null;
+                }
+
+                $rows[] = [$field];
+
+                continue;
+            }
+
+            if ($pending === null) {
+                $pending = $field;
+
+                continue;
+            }
+
+            $rows[] = [$pending, $field];
+            $pending = null;
+        }
+
+        if ($pending !== null) {
+            $rows[] = [$pending];
+        }
+
+        return $rows;
     }
 
     /**

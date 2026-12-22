@@ -85,10 +85,10 @@ return [
         'email' => 'Email',
         'client_area_url' => 'Link da Área do cliente',
         'client_area_url_help' => 'Aparece no rodapé. Deixe em branco para esconder.',
-        'form_section' => 'Formulário do Contato',
-        'form_section_help' => 'Todas as chamadas do site levam à página Contato, que mostra este formulário.',
-        'form' => 'Formulário',
-        'form_help' => 'Sem formulário, a página Contato convida a escrever por email.',
+        'form_section' => 'Formulário padrão do Contato',
+        'form_section_help' => 'Usado quando não há categoria visível, nas categorias sem formulário próprio e na opção "Outro". As categorias ficam em Triagem → Categorias.',
+        'form' => 'Formulário padrão',
+        'form_help' => 'Sem nenhum formulário, a página Contato convida a escrever por email.',
     ],
 
     'social' => [

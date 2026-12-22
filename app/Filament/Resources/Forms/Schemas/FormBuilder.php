@@ -16,7 +16,8 @@ use Filament\Schemas\Schema;
 
 /**
  * Construtor de formulários: grupos numerados com perguntas. A posição do
- * formulário no site é fixa (página Contato); o cliente só define o conteúdo.
+ * formulário no site é fixa (página Contato, conforme a categoria escolhida);
+ * o cliente só define o conteúdo.
  */
 class FormBuilder
 {
@@ -105,10 +106,6 @@ class FormBuilder
                     ->label(__('forms.field.half'))
                     ->helperText(__('forms.field.half_help'))
                     ->visible(fn (Get $get): bool => ! in_array(self::type($get('type')), [FieldType::Textarea, FieldType::Choice, FieldType::Checkbox], true)),
-                Toggle::make('request_type')
-                    ->label(__('forms.field.request_type'))
-                    ->helperText(__('forms.field.request_type_help'))
-                    ->visible(fn (Get $get): bool => self::type($get('type'))?->hasOptions() ?? false),
             ]);
     }
 

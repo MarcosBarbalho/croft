@@ -85,10 +85,10 @@ return [
         'email' => 'Email',
         'client_area_url' => 'Client area link',
         'client_area_url_help' => 'Shown in the footer. Leave blank to hide.',
-        'form_section' => 'Contact form',
-        'form_section_help' => 'Every call to action leads to the Contact page, which shows this form.',
-        'form' => 'Form',
-        'form_help' => 'Without a form, the Contact page invites visitors to write by email.',
+        'form_section' => 'Default Contact form',
+        'form_section_help' => 'Used when no category is visible, by categories without their own form and by the "Other" option. Categories live in Triage → Categories.',
+        'form' => 'Default form',
+        'form_help' => 'Without any form, the Contact page invites visitors to write by email.',
     ],
 
     'social' => [

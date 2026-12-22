@@ -8,7 +8,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 
 /**
- * Coluna da esquerda do Contato: título da página, convite, prazo de resposta, email e redes.
+ * Contato: título da página, convite, prazo de resposta, email e redes (coluna da
+ * esquerda) e os textos fixos do formulário (pergunta da categoria, "Outro", botão).
  */
 class ContactIntroSection extends SectionType
 {
@@ -29,12 +30,27 @@ class ContactIntroSection extends SectionType
                 ->maxLength(60),
             Toggle::make('show_email')->label(__('pages.fields.show_email'))->helperText(__('pages.fields.show_social_links_help')),
             Toggle::make('show_social_links')->label(__('pages.fields.show_social_links'))->helperText(__('pages.fields.show_social_links_help')),
+            TextInput::make('category_question')
+                ->label(__('pages.fields.category_question'))
+                ->helperText(__('pages.fields.category_question_help'))
+                ->required()
+                ->maxLength(80),
+            TextInput::make('other_label')
+                ->label(__('pages.fields.other_label'))
+                ->helperText(__('pages.fields.other_label_help'))
+                ->required()
+                ->maxLength(40),
+            TextInput::make('submit_label')->label(__('pages.fields.submit_label'))->required()->maxLength(40),
+            TextInput::make('form_note')->label(__('pages.fields.form_note'))->maxLength(120),
         ];
     }
 
     public function emptyContent(): array
     {
-        return ['eyebrow' => null, 'title' => null, 'lead' => null, 'response_time' => null, 'show_email' => true, 'show_social_links' => true];
+        return [
+            'eyebrow' => null, 'title' => null, 'lead' => null, 'response_time' => null, 'show_email' => true, 'show_social_links' => true,
+            'category_question' => null, 'other_label' => null, 'submit_label' => null, 'form_note' => null,
+        ];
     }
 
     public function viewData(array $content): array

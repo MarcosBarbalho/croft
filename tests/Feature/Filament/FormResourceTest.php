@@ -3,6 +3,7 @@
 use App\Filament\Pages\ManageContact;
 use App\Filament\Resources\Forms\Pages\CreateForm;
 use App\Filament\Resources\Forms\Pages\EditForm;
+use App\Models\ContactCategory;
 use App\Models\Form;
 use App\Models\User;
 use App\Settings\ContactSettings;
@@ -10,14 +11,24 @@ use Filament\Forms\Components\Repeater;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
-    $this->actingAs(User::factory()->owner()->create());
+    $this->owner = User::factory()->owner()->create();
+    $this->actingAs($this->owner);
 });
 
-it('ships the default triage form chosen on the contact page', function (): void {
+it('ships project types, each with its form, and a short default form', function (): void {
     $form = Form::findOrFail(app(ContactSettings::class)->form_id);
+    $formByCategory = ContactCategory::query()->visible()->with('form')->get()
+        ->mapWithKeys(fn (ContactCategory $category): array => [$category->name => $category->form?->name])
+        ->all();
 
-    expect($form->groups)->toHaveCount(4)
-        ->and($form->requestTypeField()['label'])->toBe('Tipo de projeto');
+    expect($form->name)->toBe('Contato geral')
+        ->and($form->groups)->toHaveCount(2)
+        ->and($formByCategory)->toBe([
+            'Residencial' => 'Projeto novo',
+            'Comercial' => 'Projeto novo',
+            'Reforma' => 'Reforma',
+            'Interiores' => 'Interiores',
+        ]);
 
     $this->get('/admin/forms')->assertOk()->assertSee($form->name);
 });
@@ -31,7 +42,7 @@ it('creates a form with grouped questions', function (): void {
             'groups' => [
                 ['title' => 'Você', 'fields' => [
                     ['label' => 'Nome', 'type' => 'text', 'required' => true],
-                    ['label' => 'Serviço', 'type' => 'choice', 'options' => ['Projeto', 'Obra'], 'request_type' => true, 'required' => true],
+                    ['label' => 'Serviço', 'type' => 'choice', 'options' => ['Projeto', 'Obra'], 'required' => true],
                 ]],
             ],
         ])
@@ -41,7 +52,7 @@ it('creates a form with grouped questions', function (): void {
     $form = Form::where('name', 'Orçamento')->sole();
 
     expect(array_column($form->fields(), 'key'))->toBe(['nome', 'servico'])
-        ->and($form->requestTypeField()['options'])->toBe(['Projeto', 'Obra']);
+        ->and($form->fields()[1]['options'])->toBe(['Projeto', 'Obra']);
 });
 
 it('requires options on choice questions', function (): void {
@@ -80,4 +91,17 @@ it('chooses the form shown on the contact page', function (): void {
         ->assertHasNoFormErrors();
 
     expect(app(ContactSettings::class)->refresh()->form_id)->toBe($form->id);
+});
+
+it('shows where each form is used and keeps forms in use out of the trash', function (): void {
+    $default = Form::findOrFail(app(ContactSettings::class)->form_id);
+    $own = Form::factory()->create(['name' => 'Reformas']);
+    $unused = Form::factory()->create(['name' => 'Rascunho']);
+    ContactCategory::factory()->create(['name' => 'Reforma de apartamento', 'form_id' => $own->id]);
+
+    $this->get('/admin/forms')->assertSeeInOrder(['Reformas', 'Reforma de apartamento']);
+
+    expect($this->owner->can('delete', $default))->toBeFalse()
+        ->and($this->owner->can('delete', $own))->toBeFalse()
+        ->and($this->owner->can('delete', $unused))->toBeTrue();
 });

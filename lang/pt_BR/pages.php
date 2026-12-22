@@ -103,7 +103,7 @@ return [
             'behind_the_scenes' => 'Bastidores',
         ],
         'contact' => [
-            'intro' => 'Apresentação e contato',
+            'intro' => 'Apresentação, contato e textos do formulário',
             'success' => 'Tela de sucesso (depois do envio)',
         ],
         'privacy' => [
@@ -133,6 +133,12 @@ return [
         'placeholders_help' => '{email} é trocado pelo email de contato.',
         'response_time' => 'Prazo de resposta',
         'response_time_help' => 'Ex.: "Respondemos em até 2 dias úteis". Vazio, não aparece.',
+        'category_question' => 'Pergunta das categorias',
+        'category_question_help' => 'Aparece acima dos botões de categoria (Triagem → Categorias).',
+        'other_label' => 'Nome da opção "Outro"',
+        'other_label_help' => 'Última opção, com o formulário padrão.',
+        'submit_label' => 'Texto do botão de envio',
+        'form_note' => 'Nota abaixo do botão',
         'show_email' => 'Mostrar o email',
         'success_title_help' => 'Use {nome} para incluir o primeiro nome de quem enviou.',
         'steps_title' => 'Título dos próximos passos',
@@ -291,6 +297,10 @@ return [
                 'title' => 'Vamos conversar sobre o seu projeto?',
                 'lead' => 'Responda algumas perguntas. Leva uns 2 minutos e ajuda a preparar a nossa primeira conversa.',
                 'response_time' => 'Respondemos em até 2 dias úteis',
+                'category_question' => 'Que tipo de projeto?',
+                'other_label' => 'Outro',
+                'submit_label' => 'Enviar',
+                'form_note' => 'Seus dados são usados só para responder este contato.',
             ],
             'success' => [
                 'title' => 'Recebemos seu contato, {nome}!',

@@ -23,14 +23,14 @@ return [
         'new_option' => 'New option',
         'half' => 'Half width',
         'half_help' => 'Two half-width questions in a row sit side by side.',
-        'request_type' => 'Request type',
-        'request_type_help' => 'Used to group answers in the triage panel. Only one question per form.',
     ],
     'fields_count' => 'Questions',
     'submissions_count' => 'Answers',
     'version' => 'Version',
     'updated_at' => 'Updated',
-    'in_use' => 'On Contact',
+    'in_use' => 'Used on Contact',
+    'not_in_use' => 'Not on the site',
+    'default_form' => 'Default',
     'field_types' => [
         'text' => 'Short text',
         'email' => 'Email',
@@ -40,8 +40,43 @@ return [
         'checkbox' => 'Checkbox',
         'choice' => 'Button choice',
     ],
+    'categories' => [
+        'model' => 'category',
+        'plural' => 'categories',
+        'help' => 'Visitors pick a category on the Contact page and answer its form. Drag to change the order on the site.',
+        'name' => 'Name',
+        'name_help' => 'Shown as a button on Contact. E.g. Residential, Renovation.',
+        'slug' => 'Address (slug)',
+        'slug_help' => 'Used in the direct link: /contato?tipo=slug. Left blank, it comes from the name.',
+        'form' => 'Form',
+        'form_help' => 'One form can serve several categories.',
+        'default_form' => 'Default form',
+        'visible' => 'Visible on the site',
+        'visible_help' => 'Categories with answers cannot be deleted; hide them instead.',
+    ],
+    'public' => [
+        'optional' => '(optional)',
+        'select_placeholder' => 'Select',
+        'consent' => 'I agree to the use of my data to reply to this message, as described in the :link.',
+        'privacy_link' => 'Privacy policy',
+        'has_errors' => 'Please check the highlighted fields.',
+        'too_many' => 'We received too many messages in a short time. Try again later or write to our email.',
+        'turnstile_failed' => 'We could not confirm you are not a robot. Please try again.',
+        'honeypot_label' => 'Leave this field empty',
+        'validation' => [
+            'required' => 'Required field.',
+            'accepted' => 'Tick to continue.',
+            'email' => 'Enter a valid email.',
+            'in' => 'Choose one of the options.',
+            'max' => 'Answer too long.',
+            'regex' => 'Enter a valid phone number, with area code.',
+            'string' => 'Invalid answer.',
+            'category' => 'Choose one of the options above.',
+            'consent' => 'To send, accept the use of your data to reply to this message.',
+        ],
+    ],
     'default' => [
-        'name' => 'Project triage',
+        'name' => 'General contact',
         'groups' => [
             ['title' => 'About you', 'fields' => [
                 ['label' => 'Name', 'type' => 'text', 'required' => true],
@@ -49,19 +84,98 @@ return [
                 ['label' => 'Phone or WhatsApp', 'type' => 'tel', 'required' => true, 'half' => true],
             ]],
             ['title' => 'About the project', 'fields' => [
-                ['label' => 'Project type', 'type' => 'choice', 'required' => true, 'request_type' => true, 'options' => ['Residential', 'Commercial', 'Interiors']],
-                ['label' => 'Which stage are you at?', 'type' => 'choice', 'required' => true, 'options' => ['I have the land', 'New build', 'Renovation']],
-                ['label' => 'City', 'type' => 'text', 'required' => true, 'half' => true],
-                ['label' => 'Approximate area', 'type' => 'text', 'required' => false, 'half' => true],
+                ['label' => 'City', 'type' => 'text', 'required' => false, 'half' => true],
+                ['label' => 'When do you want to start?', 'type' => 'select', 'required' => false, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
+                ['label' => 'Tell us about your project', 'type' => 'textarea', 'required' => true],
             ]],
-            ['title' => 'Planning', 'fields' => [
-                ['label' => 'Budget range', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Up to 100k', '100k to 300k', '300k to 600k', 'Over 600k']],
-                ['label' => 'When do you want to start?', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
-            ]],
-            ['title' => 'Tell us more', 'fields' => [
-                ['label' => 'Describe the project', 'type' => 'textarea', 'required' => true],
-                ['label' => 'How did you find us?', 'type' => 'select', 'required' => false, 'options' => ['Instagram', 'Referral', 'Google', 'Other']],
-            ]],
+        ],
+    ],
+    'presets' => [
+        'forms' => [
+            'new_build' => [
+                'name' => 'New build',
+                'groups' => [
+                    ['title' => 'About you', 'fields' => [
+                        ['label' => 'Name', 'type' => 'text', 'required' => true],
+                        ['label' => 'Email', 'type' => 'email', 'required' => true, 'half' => true, 'placeholder' => 'you@email.com'],
+                        ['label' => 'Phone or WhatsApp', 'type' => 'tel', 'required' => true, 'half' => true],
+                    ]],
+                    ['title' => 'The plot', 'fields' => [
+                        ['label' => 'Do you already have the plot?', 'type' => 'choice', 'required' => true, 'options' => ['Yes', 'Looking for one', 'Not yet']],
+                        ['label' => 'City', 'type' => 'text', 'required' => true, 'half' => true],
+                        ['label' => 'Plot area', 'type' => 'text', 'required' => false, 'half' => true],
+                    ]],
+                    ['title' => 'The project', 'fields' => [
+                        ['label' => 'Desired built area', 'type' => 'text', 'required' => false, 'half' => true],
+                        ['label' => 'Floors', 'type' => 'select', 'required' => false, 'half' => true, 'options' => ['Single storey', '2 floors', '3 or more', 'Not sure yet']],
+                        ['label' => 'What is a must-have?', 'type' => 'textarea', 'required' => true],
+                    ]],
+                    ['title' => 'Planning', 'fields' => [
+                        ['label' => 'Budget range', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Up to 300k', '300k to 600k', '600k to 1M', 'Over 1M']],
+                        ['label' => 'When do you want to start?', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
+                        ['label' => 'How did you find us?', 'type' => 'select', 'required' => false, 'options' => ['Instagram', 'Referral', 'Google', 'Other']],
+                    ]],
+                ],
+            ],
+            'renovation' => [
+                'name' => 'Renovation',
+                'groups' => [
+                    ['title' => 'About you', 'fields' => [
+                        ['label' => 'Name', 'type' => 'text', 'required' => true],
+                        ['label' => 'Email', 'type' => 'email', 'required' => true, 'half' => true, 'placeholder' => 'you@email.com'],
+                        ['label' => 'Phone or WhatsApp', 'type' => 'tel', 'required' => true, 'half' => true],
+                    ]],
+                    ['title' => 'The property', 'fields' => [
+                        ['label' => 'Property type', 'type' => 'choice', 'required' => true, 'options' => ['House', 'Apartment', 'Office', 'Shop']],
+                        ['label' => 'City', 'type' => 'text', 'required' => true, 'half' => true],
+                        ['label' => 'Approximate area', 'type' => 'text', 'required' => false, 'half' => true],
+                        ['label' => 'Will the property be occupied during the works?', 'type' => 'choice', 'required' => true, 'options' => ['Yes', 'No, it will be empty', 'Not sure yet']],
+                    ]],
+                    ['title' => 'The renovation', 'fields' => [
+                        ['label' => 'Renovation size', 'type' => 'choice', 'required' => true, 'options' => ['One room', 'A few rooms', 'The whole property']],
+                        ['label' => 'Which rooms?', 'type' => 'text', 'required' => false, 'half' => true],
+                        ['label' => 'Changes to walls or services?', 'type' => 'select', 'required' => false, 'half' => true, 'options' => ['Yes', 'No', 'Not sure']],
+                        ['label' => 'Describe the renovation', 'type' => 'textarea', 'required' => true],
+                    ]],
+                    ['title' => 'Planning', 'fields' => [
+                        ['label' => 'Budget range', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Up to 50k', '50k to 150k', '150k to 300k', 'Over 300k']],
+                        ['label' => 'When do you want to start?', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
+                        ['label' => 'How did you find us?', 'type' => 'select', 'required' => false, 'options' => ['Instagram', 'Referral', 'Google', 'Other']],
+                    ]],
+                ],
+            ],
+            'interiors' => [
+                'name' => 'Interiors',
+                'groups' => [
+                    ['title' => 'About you', 'fields' => [
+                        ['label' => 'Name', 'type' => 'text', 'required' => true],
+                        ['label' => 'Email', 'type' => 'email', 'required' => true, 'half' => true, 'placeholder' => 'you@email.com'],
+                        ['label' => 'Phone or WhatsApp', 'type' => 'tel', 'required' => true, 'half' => true],
+                    ]],
+                    ['title' => 'The space', 'fields' => [
+                        ['label' => 'Space type', 'type' => 'choice', 'required' => true, 'options' => ['House', 'Apartment', 'Office', 'Shop or restaurant']],
+                        ['label' => 'City', 'type' => 'text', 'required' => true, 'half' => true],
+                        ['label' => 'Property status', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Off-plan', 'Just handed over', 'Already furnished']],
+                    ]],
+                    ['title' => 'The project', 'fields' => [
+                        ['label' => 'Which rooms?', 'type' => 'text', 'required' => true],
+                        ['label' => 'Style you like', 'type' => 'choice', 'required' => false, 'options' => ['Contemporary', 'Minimalist', 'Classic', 'Rustic', 'Not sure yet']],
+                        ['label' => 'Includes custom joinery?', 'type' => 'choice', 'required' => true, 'options' => ['Yes', 'No', 'I would like advice']],
+                        ['label' => 'Tell us more', 'type' => 'textarea', 'required' => false],
+                    ]],
+                    ['title' => 'Planning', 'fields' => [
+                        ['label' => 'Budget range', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Up to 50k', '50k to 100k', '100k to 200k', 'Over 200k']],
+                        ['label' => 'When do you want to start?', 'type' => 'select', 'required' => true, 'half' => true, 'options' => ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Not sure yet']],
+                        ['label' => 'How did you find us?', 'type' => 'select', 'required' => false, 'options' => ['Instagram', 'Referral', 'Google', 'Other']],
+                    ]],
+                ],
+            ],
+        ],
+        'categories' => [
+            ['name' => 'Residential', 'form' => 'new_build'],
+            ['name' => 'Commercial', 'form' => 'new_build'],
+            ['name' => 'Renovation', 'form' => 'renovation'],
+            ['name' => 'Interiors', 'form' => 'interiors'],
         ],
     ],
 ];

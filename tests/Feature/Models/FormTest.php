@@ -3,6 +3,7 @@
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\User;
+use App\Support\Forms\FormFields;
 use Illuminate\Database\QueryException;
 use Spatie\Activitylog\Models\Activity;
 
@@ -16,12 +17,12 @@ it('bumps the version only when the fields change', function (): void {
     expect($form->fresh()?->version)->toBe(2);
 });
 
-it('normalizes fields: stable unique keys, options only on choices, one request type', function (): void {
+it('normalizes fields: stable unique keys and options only on choices', function (): void {
     $form = Form::factory()->create(['groups' => [
         ['title' => 'A', 'fields' => [
             ['label' => 'Cidade', 'type' => 'text', 'options' => ['x']],
             ['label' => 'Cidade', 'type' => 'choice', 'options' => [' Sim ', 'Sim', ''], 'request_type' => true],
-            ['label' => 'Tipo', 'type' => 'select', 'options' => ['A'], 'request_type' => true],
+            ['label' => 'Tipo', 'type' => 'select', 'options' => ['A']],
             ['label' => '', 'type' => 'text'],
             ['label' => 'Sem tipo', 'type' => 'radio'],
         ]],
@@ -32,7 +33,7 @@ it('normalizes fields: stable unique keys, options only on choices, one request 
     expect(array_column($fields, 'key'))->toBe(['cidade', 'cidade_2', 'tipo'])
         ->and($fields[0]['options'])->toBe([])
         ->and($fields[1]['options'])->toBe(['Sim'])
-        ->and($form->requestTypeField()['key'])->toBe('cidade_2');
+        ->and($fields[1])->not->toHaveKey('request_type');
 
     // Renomear a pergunta mantém a chave (as respostas antigas guardam o rótulo da época).
     $groups = $form->groups;
@@ -79,4 +80,17 @@ it('audits only the deletion of submissions', function (): void {
     $submission->delete();
 
     expect(Activity::whereMorphedTo('subject', $submission)->sole()->event)->toBe('deleted');
+});
+
+it('pairs consecutive half-width questions in one row', function (): void {
+    $rows = FormFields::rows([
+        ['key' => 'a', 'half' => true],
+        ['key' => 'b', 'half' => true],
+        ['key' => 'c', 'half' => true],
+        ['key' => 'd', 'half' => false],
+        ['key' => 'e', 'half' => true],
+    ]);
+
+    expect(array_map(fn (array $row): array => array_column($row, 'key'), $rows))
+        ->toBe([['a', 'b'], ['c'], ['d'], ['e']]);
 });

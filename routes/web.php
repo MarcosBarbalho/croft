@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContactSubmissionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostPreviewController;
@@ -38,3 +39,6 @@ Route::middleware(ResolvePagePreview::class)->group(function (): void {
     Route::get('/contato', ContactController::class)->name('contact');
     Route::get('/privacidade', PrivacyController::class)->name('privacy');
 });
+
+// Envio do formulário do Contato (limite de envios por IP em AppServiceProvider).
+Route::post('/contato', [ContactSubmissionController::class, 'store'])->middleware('throttle:contact-form')->name('contact.store');

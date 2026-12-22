@@ -19,6 +19,14 @@ final class Value
         };
     }
 
+    /**
+     * O valor como inteiro, se for número (ou texto numérico); senão o padrão.
+     */
+    public static function int(mixed $value, int $default = 0): int
+    {
+        return is_numeric($value) ? (int) $value : $default;
+    }
+
     public static function nullableString(mixed $value): ?string
     {
         $string = self::string($value);

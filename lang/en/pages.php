@@ -103,7 +103,7 @@ return [
             'behind_the_scenes' => 'Behind the scenes',
         ],
         'contact' => [
-            'intro' => 'Intro and contact',
+            'intro' => 'Intro, contact and form texts',
             'success' => 'Success screen (after sending)',
         ],
         'privacy' => [
@@ -133,6 +133,12 @@ return [
         'placeholders_help' => '{email} is replaced by the contact email.',
         'response_time' => 'Response time',
         'response_time_help' => 'E.g. "We reply within 2 business days". Empty hides it.',
+        'category_question' => 'Category question',
+        'category_question_help' => 'Shown above the category buttons (Triage → Categories).',
+        'other_label' => '"Other" option name',
+        'other_label_help' => 'Last option, with the default form.',
+        'submit_label' => 'Send button text',
+        'form_note' => 'Note below the button',
         'show_email' => 'Show the email',
         'success_title_help' => 'Use {nome} to include the sender first name.',
         'steps_title' => 'Next steps title',
@@ -290,6 +296,10 @@ return [
                 'title' => 'Shall we talk about your project?',
                 'lead' => 'Answer a few questions. It takes about 2 minutes and helps prepare our first conversation.',
                 'response_time' => 'We reply within 2 business days',
+                'category_question' => 'What kind of project?',
+                'other_label' => 'Other',
+                'submit_label' => 'Send',
+                'form_note' => 'Your data is used only to reply to this message.',
             ],
             'success' => [
                 'title' => 'We got your message, {nome}!',
