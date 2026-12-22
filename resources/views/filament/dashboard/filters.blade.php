@@ -5,14 +5,14 @@
 <div class="tdash-filters">
     @include('filament.dashboard.filter-menus', ['options' => $filterOptions, 'active' => $activeFilters, 'action' => 'toggleFilter'])
 
-    @foreach ($searches as $i => $search)
+    @foreach ($searches as $search)
         @if ($loop->first)
             <span class="tdash-filters__sep" aria-hidden="true"></span>
             <span class="tdash-help">{{ __('reports.searches.title') }}</span>
         @endif
         <span class="tdash-chip tdash-chip--saved" wire:key="search-{{ md5($search['name']) }}" @if ($search['filters'] === $activeFilters) data-active @endif>
-            <button type="button" wire:click="applySearch({{ $i }})" aria-pressed="{{ $search['filters'] === $activeFilters ? 'true' : 'false' }}">{{ $search['name'] }}</button>
-            <button type="button" wire:click="deleteSearch({{ $i }})" aria-label="{{ __('reports.searches.delete', ['name' => $search['name']]) }}">×</button>
+            <button type="button" wire:click="applySearch(@js($search['name']))" aria-pressed="{{ $search['filters'] === $activeFilters ? 'true' : 'false' }}">{{ $search['name'] }}</button>
+            <button type="button" wire:click="deleteSearch(@js($search['name']))" aria-label="{{ __('reports.searches.delete', ['name' => $search['name']]) }}">×</button>
         </span>
     @endforeach
 </div>

@@ -46,7 +46,7 @@ final class ReportFilters
                 continue;
             }
 
-            $valid = array_filter($values, fn (mixed $value): bool => is_string($value) && $value !== '' && mb_strlen($value) <= 255 && match ($key) {
+            $valid = array_filter($values, fn (mixed $value): bool => is_string($value) && $value !== '' && mb_check_encoding($value, 'UTF-8') && mb_strlen($value) <= 255 && match ($key) {
                 'source' => TrafficSource::tryFrom($value) !== null,
                 'device' => DeviceType::tryFrom($value) !== null,
                 default => true,
@@ -108,7 +108,7 @@ final class ReportFilters
         }
 
         $options = [
-            'category' => [...$named($categories), Reports::OTHER => Reports::label(ReportDimension::Category, Reports::OTHER)],
+            'category' => $named($categories) + (DB::table(ReportMetric::SUBMISSIONS)->whereNull('category_name')->exists() ? [Reports::OTHER => Reports::label(ReportDimension::Category, Reports::OTHER)] : []),
             'source' => $sources,
             'city' => $named($cities),
             'device' => $devices,

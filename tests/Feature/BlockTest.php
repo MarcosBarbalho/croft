@@ -24,7 +24,6 @@ it('rejects blocks the engine cannot compute', function (mixed $change): void {
     'metric as a list' => [['metric' => ['submissions']]],
     'visitors by status' => [['metric' => 'visitors', 'dimension' => 'status']],
     'width outside the grid' => [['size' => 99]],
-    'open question' => [['dimension' => 'answer', 'answerKey' => 'nome']],
     'question missing' => [['dimension' => 'answer']],
     'unknown format' => [['format' => 'pie']],
     'made-up id' => [['id' => '<script>']],

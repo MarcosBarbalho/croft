@@ -244,7 +244,7 @@ final class DashboardData
     private function latest(): Collection
     {
         $query = FormSubmission::query()->whereIn('status', [SubmissionStatus::New, SubmissionStatus::Contacted]);
-        Reports::applyFilters($query->getQuery(), ReportMetric::SUBMISSIONS, $this->filters);
+        Reports::applyFilters($query->getQuery(), ReportMetric::SUBMISSIONS, $this->filters, $this->period);
 
         return $query->latest()->limit(6)->get();
     }

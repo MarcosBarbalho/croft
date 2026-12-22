@@ -17,6 +17,9 @@ final readonly class Period
 
     public function __construct(public Carbon $from, public Carbon $until) {}
 
+    /** Início mais antigo aceito, em anos: uma data absurda na URL geraria milhares de meses. */
+    private const MAX_YEARS = 10;
+
     /**
      * Período a partir de um atalho ("30d") ou de datas escolhidas (Y-m-d). As datas
      * vêm da URL: se alguma for inválida, vale o período padrão.
@@ -27,7 +30,19 @@ final readonly class Period
             $start = Carbon::parse($from)->startOfDay();
             $end = Carbon::parse($until)->endOfDay();
 
-            return $start->lte($end) ? new self($start, $end) : new self($end->copy()->startOfDay(), $start->copy()->endOfDay());
+            if ($start->gt($end)) {
+                [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
+            }
+
+            $oldest = now()->subYears(self::MAX_YEARS)->startOfDay();
+            $today = now();
+            $limit = fn (Carbon $date): Carbon => match (true) {
+                $date->lt($oldest) => $oldest->copy(),
+                $date->gt($today) => $today->copy(),
+                default => $date,
+            };
+
+            return new self($limit($start)->startOfDay(), $limit($end)->endOfDay());
         }
 
         $days = self::PRESETS[$preset] ?? self::PRESETS[self::DEFAULT];

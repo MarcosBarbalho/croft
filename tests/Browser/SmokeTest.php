@@ -57,3 +57,14 @@ it('lets the owner build a dashboard block without JavaScript errors', function 
         ->assertDontSee('Personalizando a visão geral')
         ->assertNoSmoke();
 })->with(['desktop' => false, 'mobile' => true]);
+
+it('keeps the filter menu in sync when a filter is removed elsewhere', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+
+    visit('/admin?filters[source][0]=search')
+        ->assertSee('Origem: Busca')
+        ->assertScript("[...document.querySelectorAll('.tdash-menu input')].filter(i => i.checked).length", 1)
+        ->click('Limpar filtros')
+        ->assertDontSee('Limpar filtros')
+        ->assertScript("[...document.querySelectorAll('.tdash-menu input')].filter(i => i.checked).length", 0);
+});

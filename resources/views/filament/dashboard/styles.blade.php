@@ -136,7 +136,8 @@
     .tdash details summary { cursor: pointer; font-size: .75rem; color: var(--tdash-muted); }
     .tdash details[open] summary { margin-bottom: .5rem; }
     .tdash-empty { font-size: .875rem; color: var(--tdash-muted); }
-    .tdash-link { color: var(--primary-400, #7aa2c7); font-size: .8125rem; }
+    .dark .tdash-link { color: var(--primary-400, #7aa2c7); }
+    .tdash-link { color: var(--primary-700, #2b5c86); font-size: .8125rem; }
     .tdash-badge { display: inline-flex; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 500; background: rgba(127, 127, 127, .18); }
     .sr-only-dash { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

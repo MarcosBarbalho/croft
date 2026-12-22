@@ -65,7 +65,8 @@ final readonly class Block
 
     /**
      * Quadro guardado nas preferências, ou null se não for válido. Dos quadros prontos
-     * com view própria só valem o tamanho e a visibilidade.
+     * com view própria só valem o tamanho e a visibilidade. Uma pergunta que deixou de
+     * ser de escolha é mantida, sem dados, para o cliente não perder o quadro.
      */
     public static function fromArray(mixed $data): ?self
     {
@@ -101,7 +102,7 @@ final readonly class Block
             if ($dimension === ReportDimension::Answer) {
                 $answerKey = $data['answerKey'] ?? null;
 
-                if (! is_string($answerKey) || preg_match('/^\w{1,100}$/', $answerKey) !== 1 || ReportFilters::isPrivateQuestion($answerKey)) {
+                if (! is_string($answerKey) || preg_match('/^\w{1,100}$/', $answerKey) !== 1) {
                     return null;
                 }
             }

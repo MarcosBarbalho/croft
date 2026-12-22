@@ -8,6 +8,7 @@ use App\Models\FormSubmission;
 use App\Models\PageView;
 use App\Models\Post;
 use App\Support\Reports\Attention;
+use App\Support\Reports\Block;
 use App\Support\Reports\CategoryColors;
 use App\Support\Reports\DashboardData;
 use App\Support\Reports\Format;
@@ -86,7 +87,13 @@ it('computes closed value, ticket, close rate and the median first response', fu
         ->and(Format::change(247.17))->toBe('↑ mais de 999%');
 });
 
+function reportQuestion(string $key, array $options): void
+{
+    Form::factory()->create(['groups' => [['title' => null, 'fields' => [['key' => $key, 'type' => 'multi_choice', 'label' => 'Pergunta', 'options' => $options]]]]]);
+}
+
 it('groups submissions by the answer to a question, counting each choice', function (): void {
+    reportQuestion('ambientes', ['Sala', 'Cozinha']);
     reportRequest('2026-12-10 09:00', ['data' => [['key' => 'ambientes', 'label' => 'Ambientes', 'value' => ['Sala', 'Cozinha']]]]);
     reportRequest('2026-12-11 09:00', ['data' => [['key' => 'ambientes', 'label' => 'Ambientes', 'value' => ['Sala']]]]);
 
@@ -229,4 +236,42 @@ it('never filters by an open question', function (): void {
     expect(ReportFilters::sanitize(['answer:nome' => ['Ana'], 'answer:faixa' => ['Alta']]))->toBe(['answer:faixa' => ['Alta']])
         ->and(ReportFilters::questions())->toHaveKey('faixa', 'Faixa')->not->toHaveKey('nome')
         ->and(ReportFilters::options()['answer:faixa'])->toBe(['label' => 'Faixa', 'options' => ['Baixa' => 'Baixa', 'Alta' => 'Alta']]);
+});
+
+it('never lists what was typed when a question is a choice in one form and open in another', function (): void {
+    reportQuestion('contato', ['Email', 'Telefone']);
+    Form::factory()->create(['groups' => [['title' => null, 'fields' => [['key' => 'contato', 'type' => 'tel', 'label' => 'Contato']]]]]);
+
+    foreach (['Email', '(11) 91234-5678', '(11) 98765-4321'] as $value) {
+        reportRequest('2026-12-10 09:00', ['data' => [['key' => 'contato', 'label' => 'Contato', 'value' => $value], ['key' => 'nome_antigo', 'label' => 'Nome', 'value' => 'Ana']]]);
+    }
+
+    $labels = fn (string $key): array => array_column(Reports::breakdown(ReportMetric::Submissions, ReportDimension::Answer, Period::resolve('30d'), answerKey: $key), 'value', 'label');
+
+    expect($labels('contato'))->toBe(['Email' => 1, 'Outras respostas' => 2])
+        ->and($labels('nome_antigo'))->toBe([]);
+});
+
+it('follows a visitor through the site when filtering by source', function (): void {
+    reportVisit('a', '2026-12-20 10:00');
+    reportVisit('a', '2026-12-20 10:02', ['path' => '/projetos/casa', 'route' => 'projects.show', 'source' => 'internal']);
+    reportVisit('a', '2026-12-20 10:05', ['path' => '/contato', 'route' => 'contact', 'source' => 'internal']);
+    reportVisit('b', '2026-12-20 12:00', ['source' => 'social']);
+
+    $data = new DashboardData(Period::resolve('30d'), ['source' => ['search']]);
+
+    expect(array_slice(array_column($data->funnel(), 'value'), 0, 3))->toBe([1, 1, 1])
+        ->and($data->block(new Block('projects', 4, 'projects'))['rows'])->toHaveCount(1);
+});
+
+it('does not count internal navigation as a source', function (): void {
+    reportVisit('a', '2026-12-20 10:00');
+    reportVisit('a', '2026-12-20 10:02', ['source' => 'internal']);
+
+    expect(array_column(Reports::breakdown(ReportMetric::Visitors, ReportDimension::Source, Period::resolve('30d')), 'key'))->toBe(['search']);
+});
+
+it('limits how far back a custom period goes', function (): void {
+    expect(Period::resolve('custom', '0001-01-01', '9999-12-31')->key())->toBe('2016-12-21_2026-12-21')
+        ->and(Period::resolve('custom', '2026-12-10', '2026-12-01')->key())->toBe('2026-12-01_2026-12-10');
 });

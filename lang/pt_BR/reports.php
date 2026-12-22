@@ -22,6 +22,7 @@ return [
     'show_table' => 'Ver em tabela',
     'empty' => 'Sem dados no período.',
     'others' => 'Demais',
+    'other_answers' => 'Outras respostas',
     'none' => '(nenhum)',
     'over_limit' => 'mais de 999%',
     'metrics' => [

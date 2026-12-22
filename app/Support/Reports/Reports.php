@@ -9,6 +9,7 @@ use App\Enums\ReportMetric;
 use App\Enums\SubmissionStatus;
 use App\Enums\TrafficSource;
 use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Support\Value;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
@@ -104,7 +105,10 @@ final class Reports
                 $rows[] = ['key' => (string) $key, 'label' => self::label($dimension, (string) $key), 'value' => $value];
             }
 
-            if ($limit > 0 && count($rows) > $limit && self::isAdditive($metric)) {
+            // Quem viu várias páginas contaria várias vezes em "Demais".
+            $canSum = self::isAdditive($metric) && ! ($metric === ReportMetric::Visitors && $dimension === ReportDimension::Page);
+
+            if ($limit > 0 && count($rows) > $limit && $canSum) {
                 $rest = array_sum(array_map(fn (array $row): float|int => $row['value'] ?? 0, array_slice($rows, $limit)));
                 $rows = [...array_slice($rows, 0, $limit), ['key' => self::OTHER.'_rest', 'label' => Value::string(__('reports.others')), 'value' => $rest]];
             } elseif ($limit > 0) {
@@ -150,7 +154,7 @@ final class Reports
      */
     public static function base(string $table, Period $period, array $filters = []): Builder
     {
-        return self::applyFilters(DB::table($table)->whereBetween('created_at', [$period->from, $period->until]), $table, $filters);
+        return self::applyFilters(DB::table($table)->whereBetween('created_at', [$period->from, $period->until]), $table, $filters, $period);
     }
 
     /**
@@ -164,12 +168,20 @@ final class Reports
     /**
      * @param  Filters  $filters
      */
-    public static function applyFilters(Builder $query, string $table, array $filters): Builder
+    public static function applyFilters(Builder $query, string $table, array $filters, Period $period): Builder
     {
         foreach (self::FILTER_COLUMNS[$table] ?? [] as $key => $column) {
             $values = $filters[$key] ?? [];
 
             if ($values === []) {
+                continue;
+            }
+
+            // A origem e a campanha ficam só na entrada da visita (as páginas seguintes são
+            // "navegação interna"): o filtro vale para tudo que o visitante viu.
+            if ($table === ReportMetric::VIEWS && in_array($key, ['source', 'campaign'], true)) {
+                $query->whereIn('visitor', DB::table($table)->select('visitor')->whereBetween('created_at', [$period->from, $period->until])->whereIn($column, $values));
+
                 continue;
             }
 
@@ -316,7 +328,15 @@ final class Reports
 
         $values = [];
 
-        foreach (self::base($metric->table(), $period, $filters)->select(new Expression("{$expression} as k, ".self::aggregate($metric).' as v'))->groupByRaw('k')->get() as $row) {
+        $query = self::base($metric->table(), $period, $filters);
+
+        // "Navegação interna" não é uma origem: a visita já estava no site.
+        if ($dimension === ReportDimension::Source && $metric->table() === ReportMetric::VIEWS) {
+            $query->where('source', '<>', TrafficSource::Internal->value)
+                ->when($filters['source'] ?? [], fn (Builder $query, array $sources): Builder => $query->whereIn('source', $sources));
+        }
+
+        foreach ($query->select(new Expression("{$expression} as k, ".self::aggregate($metric).' as v'))->groupByRaw('k')->get() as $row) {
             $values[Value::string($row->k ?? '')] = self::number($row->v ?? null);
         }
 
@@ -325,13 +345,26 @@ final class Reports
 
     /**
      * Agrupa pela resposta de uma pergunta (respostas com várias escolhas contam em
-     * cada uma). Calculado em PHP sobre as respostas do período.
+     * cada uma). Calculado em PHP sobre as respostas do período. Fora a cidade, só as
+     * opções dos formulários aparecem: o resto (texto digitado, opções que mudaram) vira
+     * "Outras respostas", para um nome ou telefone nunca ser listado.
      *
      * @param  Filters  $filters
      * @return array<string, float|int|null>
      */
     private static function answerValues(ReportMetric $metric, Period $period, array $filters, string $answerKey): array
     {
+        $isCity = in_array($answerKey, FormSubmission::CITY_KEYS, true);
+        $options = [];
+
+        foreach ($isCity ? [] : self::questionOptions($answerKey) as $option) {
+            $options[mb_strtolower($option)] = $option;
+        }
+
+        if (! $isCity && $options === []) {
+            return [];
+        }
+
         $groups = [];
         $spellings = [];
 
@@ -348,8 +381,9 @@ final class Reports
                     $text = trim(Value::string($value));
 
                     if ($text !== '') {
+                        $text = $isCity ? $text : ($options[mb_strtolower($text)] ?? Value::string(__('reports.other_answers')));
                         $group = mb_strtolower($text);
-                        $groups[$group][] = $row;
+                        $groups[$group][spl_object_id($row)] = $row;
                         $spellings[$group][$text] = ($spellings[$group][$text] ?? 0) + 1;
                     }
                 }
@@ -360,7 +394,7 @@ final class Reports
 
         foreach ($groups as $group => $rows) {
             arsort($spellings[$group]);
-            $values[(string) array_key_first($spellings[$group])] = self::valueOf($metric, $rows);
+            $values[(string) array_key_first($spellings[$group])] = self::valueOf($metric, array_values($rows));
         }
 
         return $values;
@@ -407,6 +441,7 @@ final class Reports
     {
         $row = self::base(ReportMetric::SUBMISSIONS, $period, $filters)
             ->whereRaw('JSON_CONTAINS(data, ?)', [(string) json_encode(['key' => $key])])
+            ->whereRaw('NOT JSON_CONTAINS(data, ?)', [(string) json_encode(['key' => $key, 'value' => null])])
             ->selectRaw('category_name, COUNT(*) as total')
             ->groupBy('category_name')
             ->orderByDesc('total')
@@ -563,6 +598,6 @@ final class Reports
      */
     private static function remember(array $key, \Closure $callback): mixed
     {
-        return Cache::remember('reports:'.hash('sha256', (string) json_encode($key)), self::CACHE_SECONDS, $callback);
+        return Cache::remember('reports:'.hash('sha256', json_encode($key, JSON_THROW_ON_ERROR)), self::CACHE_SECONDS, $callback);
     }
 }

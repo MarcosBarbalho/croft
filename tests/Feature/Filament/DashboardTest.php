@@ -46,6 +46,7 @@ it('is visible to Support too', function (): void {
 
 it('opens with an invalid date in the URL', function (): void {
     $this->get(Dashboard::getUrl(['period' => 'custom', 'from' => 'abc', 'until' => '2026-12-01']))->assertOk();
+    $this->get(Dashboard::getUrl(['tab' => "\xFF", 'period' => 'custom', 'from' => "\xFF", 'until' => '2026-12-01']))->assertOk();
 });
 
 it('renders the overview with an empty database', function (): void {
@@ -83,6 +84,7 @@ it('ignores invalid filters in the URL', function (mixed $filters): void {
     'text instead of a list' => [['source' => 'search']],
     'nested list' => [['category' => [['a' => 'b']]]],
     'unknown value' => [['device' => ['fridge']]],
+    'broken text' => [['city' => ["\xFF"]]],
 ]);
 
 it('saves, applies and deletes a search only for the current user', function (): void {
@@ -94,13 +96,13 @@ it('saves, applies and deletes a search only for the current user', function ():
         ->call('saveSearch', 'Só celular')
         ->assertHasNoErrors()
         ->call('clearFilters')
-        ->call('applySearch', 0)
+        ->call('applySearch', 'Só celular')
         ->assertSet('filters', ['device' => ['mobile']]);
 
     expect($searches(auth()->user()))->toBe([['name' => 'Só celular', 'filters' => ['device' => ['mobile']]]])
         ->and($searches($other))->toBe([]);
 
-    $page->call('deleteSearch', 0);
+    $page->call('deleteSearch', 'Outra')->call('deleteSearch', 'Só celular');
 
     expect($searches(auth()->user()))->toBe([]);
 });
@@ -208,3 +210,14 @@ it('survives a tampered draft', function (array $draft): void {
     'empty' => [[]],
     'lists' => [['id' => ['x'], 'metric' => ['y'], 'split' => ['z'], 'format' => [], 'title' => [], 'filters' => 'q']],
 ]);
+
+it('never builds a block from an open question', function (): void {
+    Livewire::test(Dashboard::class)
+        ->set('editing', true)
+        ->call('newBlock')
+        ->set('draft.split', 'answer:nome')
+        ->assertSet('draft.split', 'day')
+        ->call('saveBlock');
+
+    expect(DashboardPreference::for(auth()->user())->blockList()[0]->answerKey)->toBeNull();
+});

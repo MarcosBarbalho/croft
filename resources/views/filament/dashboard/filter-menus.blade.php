@@ -25,7 +25,7 @@
                     <div x-show="shown">
                         @forelse ($filter['options'] as $value => $label)
                             <label class="tdash-menu__item" wire:key="{{ $action }}-{{ $key }}-{{ md5($value) }}">
-                                <input type="checkbox" @checked(in_array((string) $value, $active[$key] ?? [], true)) wire:change="{{ $action }}(@js($key), @js((string) $value))">
+                                <input type="checkbox" x-bind:checked="@js(in_array((string) $value, $active[$key] ?? [], true))" wire:change="{{ $action }}(@js($key), @js((string) $value))">
                                 <span>{{ $label }}</span>
                             </label>
                         @empty

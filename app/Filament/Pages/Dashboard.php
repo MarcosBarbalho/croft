@@ -53,6 +53,21 @@ class Dashboard extends BaseDashboard
     public array $filters = [];
 
     /**
+     * Descarta o que veio inválido na URL (inclusive bytes que não formam texto, que o
+     * Livewire não consegue devolver ao navegador).
+     */
+    public function mount(): void
+    {
+        $this->filters = $this->activeFilters();
+        $this->setTab($this->tab);
+        $this->setPeriod($this->period);
+
+        foreach (['from', 'until'] as $date) {
+            $this->{$date} = mb_check_encoding((string) $this->{$date}, 'UTF-8') ? $this->{$date} : null;
+        }
+    }
+
+    /**
      * O dashboard usa a tela toda: os quadros se distribuem em 12 colunas.
      */
     public function getMaxContentWidth(): Width
@@ -150,17 +165,15 @@ class Dashboard extends BaseDashboard
         $this->resetErrorBag();
     }
 
-    public function applySearch(int $index): void
+    public function applySearch(string $name): void
     {
-        $this->filters = $this->preference()->savedSearches()[$index]['filters'] ?? $this->filters;
+        $this->filters = array_column($this->preference()->savedSearches(), 'filters', 'name')[$name] ?? $this->filters;
     }
 
-    public function deleteSearch(int $index): void
+    public function deleteSearch(string $name): void
     {
         $preference = $this->preference();
-        $searches = $preference->savedSearches();
-        unset($searches[$index]);
-        $preference->searches = array_values($searches);
+        $preference->searches = array_values(array_filter($preference->savedSearches(), fn (array $search): bool => $search['name'] !== $name));
         $preference->save();
     }
 
@@ -320,6 +333,11 @@ class Dashboard extends BaseDashboard
         $current = $current?->view === null ? $current : null;
         $split = Value::string($this->draft['split'] ?? null);
         $isAnswer = str_starts_with($split, ReportFilters::ANSWER);
+
+        // Só as divisões oferecidas: uma pergunta aberta (nome, telefone) nunca entra.
+        if (($this->draft['format'] ?? null) !== 'number' && ! array_key_exists($split, $this->splits())) {
+            return null;
+        }
 
         return Block::fromArray([
             ...$this->draft,

@@ -2,7 +2,7 @@
 @php
     use App\Support\Reports\Block;
 @endphp
-<aside class="tdash-card tdash-builder" wire:key="builder" x-data x-init="$el.scrollIntoView({ block: 'nearest' })" aria-label="{{ __('reports.builder.title') }}">
+<aside class="tdash-card tdash-builder" wire:key="builder-{{ is_string($draft['id'] ?? null) ? $draft['id'] : 'new' }}" x-data x-init="$el.scrollIntoView({ block: 'nearest' })" aria-label="{{ __('reports.builder.title') }}">
     <div class="tdash-head"><h2>{{ ($draft['id'] ?? null) === null ? __('reports.builder.title') : __('reports.builder.edit') }}</h2></div>
     <label class="tdash-field">{{ __('reports.builder.metric') }}
         <select wire:model.live="draft.metric">
