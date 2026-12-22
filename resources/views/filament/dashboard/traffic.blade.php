@@ -7,7 +7,7 @@
 @endphp
 <div class="tdash">
     <section class="tdash-card tdash-card--flush">
-        <div class="tdash-head"><div><h2>{{ __('reports.traffic.sources') }}</h2><p class="tdash-help">{{ __('reports.traffic.sources_help') }}</p></div></div>
+        <div class="tdash-head"><div><x-dashboard.heading :title="__('reports.traffic.sources')" :info="__('dashboard-info.blocks.sources')" /><p class="tdash-help">{{ __('reports.traffic.sources_help') }}</p></div></div>
         <div class="tdash-scroll"><table class="tdash-table">
             <thead><tr><th>{{ __('reports.dimensions.source') }}</th><th class="tdash-num">{{ __('reports.metrics.visitors') }}</th><th style="width: 28%"><span class="sr-only-dash">%</span></th><th class="tdash-num">{{ __('reports.metrics.submissions') }}</th><th class="tdash-num">{{ __('reports.metrics.conversion') }}</th><th class="tdash-num">{{ __('reports.metrics.closed') }}</th></tr></thead>
             <tbody>
@@ -28,7 +28,7 @@
     <div class="tdash-grid tdash-11">
         <section class="tdash-card" x-data="{ show: 'visits' }">
             <div class="tdash-head">
-                <h2>{{ __('reports.traffic.heatmap') }}</h2>
+                <x-dashboard.heading :title="__('reports.traffic.heatmap')" :info="__('dashboard-info.traffic.heatmap')" />
                 <div class="tdash-seg">
                     <button type="button" x-on:click="show = 'visits'" x-bind:aria-pressed="show === 'visits'">{{ __('reports.traffic.heatmap_visits') }}</button>
                     <button type="button" x-on:click="show = 'submissions'" x-bind:aria-pressed="show === 'submissions'">{{ __('reports.traffic.heatmap_submissions') }}</button>
@@ -39,9 +39,9 @@
         </section>
 
         <section class="tdash-card">
-            <h2 style="font-size: 1rem; font-weight: 600; margin: 0;">{{ __('reports.traffic.devices') }}</h2>
+            <x-dashboard.heading :title="__('reports.traffic.devices')" :info="__('dashboard-info.traffic.devices')" />
             <x-dashboard.hbars :rows="$devices" format="percent" :max="1" />
-            <h2 style="font-size: 1rem; font-weight: 600; margin: .5rem 0 0;">{{ __('reports.traffic.cities') }}</h2>
+            <x-dashboard.heading :title="__('reports.traffic.cities')" :info="__('dashboard-info.traffic.cities')" />
             <x-dashboard.hbars :rows="$data['cities']" />
             <p class="tdash-help">{{ __('reports.traffic.cities_help') }}</p>
         </section>
@@ -49,7 +49,7 @@
 
     <div class="tdash-grid tdash-11">
         <section class="tdash-card tdash-card--flush">
-            <div class="tdash-head"><div><h2>{{ __('reports.traffic.pages') }}</h2><p class="tdash-help">{{ __('reports.traffic.pages_help') }}</p></div></div>
+            <div class="tdash-head"><div><x-dashboard.heading :title="__('reports.traffic.pages')" :info="__('dashboard-info.traffic.pages')" /><p class="tdash-help">{{ __('reports.traffic.pages_help') }}</p></div></div>
             <div class="tdash-scroll"><table class="tdash-table">
                 <thead><tr><th>{{ __('reports.dimensions.page') }}</th><th class="tdash-num">{{ __('reports.traffic.views') }}</th><th style="width: 24%"><span class="sr-only-dash">%</span></th><th class="tdash-num">{{ __('reports.traffic.landings') }}</th><th class="tdash-num">{{ __('reports.metrics.conversion') }}</th></tr></thead>
                 <tbody>
@@ -70,7 +70,7 @@
 
         <div class="tdash-grid">
             <section class="tdash-card tdash-card--flush">
-                <div class="tdash-head"><div><h2>{{ __('reports.traffic.posts') }}</h2><p class="tdash-help">{{ __('reports.traffic.posts_help') }}</p></div></div>
+                <div class="tdash-head"><div><x-dashboard.heading :title="__('reports.traffic.posts')" :info="__('dashboard-info.traffic.posts')" /><p class="tdash-help">{{ __('reports.traffic.posts_help') }}</p></div></div>
                 <div class="tdash-scroll"><table class="tdash-table">
                     <thead><tr><th>{{ __('reports.dimensions.page') }}</th><th class="tdash-num">{{ __('reports.traffic.views') }}</th><th class="tdash-num">{{ __('reports.traffic.site') }}</th><th class="tdash-num">{{ __('reports.metrics.submissions') }}</th></tr></thead>
                     <tbody>
@@ -89,7 +89,7 @@
             </section>
 
             <section class="tdash-card tdash-card--flush">
-                <div class="tdash-head"><h2>{{ __('reports.traffic.campaigns') }}</h2></div>
+                <div class="tdash-head"><x-dashboard.heading :title="__('reports.traffic.campaigns')" :info="__('dashboard-info.traffic.campaigns')" /></div>
                 <div class="tdash-scroll"><table class="tdash-table">
                     <thead><tr><th>{{ __('reports.dimensions.campaign') }}</th><th>{{ __('reports.traffic.origin') }}</th><th class="tdash-num">{{ __('reports.metrics.visitors') }}</th><th class="tdash-num">{{ __('reports.metrics.submissions') }}</th><th class="tdash-num">{{ __('reports.metrics.conversion') }}</th></tr></thead>
                     <tbody>

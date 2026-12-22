@@ -67,4 +67,17 @@ enum ReportMetric: string implements HasLabel
     {
         return __("reports.metrics.{$this->value}");
     }
+
+    /**
+     * Explicação para o cliente, por parte: o que mostra, como é calculada, como ler.
+     *
+     * @return array<string, string>
+     */
+    public function info(): array
+    {
+        /** @var array<string, string> $info */
+        $info = __("dashboard-info.metrics.{$this->value}");
+
+        return $info;
+    }
 }

@@ -2,6 +2,8 @@
 @php
     use App\Support\Reports\Format;
     $change = $kpi['change'];
+    $info = $kpi['metric']->info();
+    $info['read'] .= ' '.__('dashboard-info.comparison');
     $higherIsBetter = $kpi['metric']->higherIsBetter();
     $tone = match (true) {
         $change === null, $change == 0, $higherIsBetter === null => '',
@@ -10,7 +12,10 @@
     };
 @endphp
 <div class="tdash-card tdash-kpi">
-    <span class="tdash-kpi__label">{{ $kpi['metric']->getLabel() }}</span>
+    <span class="tdash-title">
+        <span class="tdash-kpi__label">{{ $kpi['metric']->getLabel() }}</span>
+        <x-dashboard.info :title="$kpi['metric']->getLabel()" :info="$info" />
+    </span>
     <span class="tdash-kpi__row">
         <span class="tdash-kpi__value">{{ Format::metric($kpi['metric'], $kpi['value']) }}</span>
         <x-dashboard.sparkline :rows="$series" />

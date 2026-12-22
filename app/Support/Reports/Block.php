@@ -207,6 +207,31 @@ final readonly class Block
         };
     }
 
+    /**
+     * Explicação do quadro. Nos montados sobre o motor, vem da medida e da divisão.
+     *
+     * @return array<string, string>
+     */
+    public function info(): array
+    {
+        if ($this->view !== null) {
+            /** @var array<string, string> $info */
+            $info = __("dashboard-info.blocks.{$this->view}");
+
+            return $info;
+        }
+
+        $info = ($this->metric ?? ReportMetric::Submissions)->info();
+
+        if ($this->format === 'number' || $this->dimension === null) {
+            return $info;
+        }
+
+        $split = Value::string(__("dashboard-info.dimensions.{$this->dimension->value}", ['question' => Reports::questionLabel((string) $this->answerKey)]));
+
+        return ['what' => $info['what'], 'how' => $info['how'], 'split' => $split, 'read' => $info['read']];
+    }
+
     public function filterLabels(): string
     {
         return implode(', ', Reports::filterLabels($this->filters));

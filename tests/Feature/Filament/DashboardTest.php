@@ -1,10 +1,13 @@
 <?php
 
+use App\Enums\ReportDimension;
+use App\Enums\ReportMetric;
 use App\Filament\Pages\Dashboard;
 use App\Models\DashboardPreference;
 use App\Models\FormSubmission;
 use App\Models\PageView;
 use App\Models\User;
+use App\Support\Reports\Block;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -53,7 +56,7 @@ it('renders the overview with an empty database', function (): void {
     Livewire::test(Dashboard::class)
         ->assertOk()
         ->assertSee('Nenhuma resposta a esta pergunta no período.')
-        ->assertDontSee('sem resposta');
+        ->assertDontSeeHtml('<section class="tdash-attention"');
 });
 
 it('filters submissions by category without changing the visitors', function (): void {
@@ -220,4 +223,37 @@ it('never builds a block from an open question', function (): void {
         ->call('saveBlock');
 
     expect(DashboardPreference::for(auth()->user())->blockList()[0]->answerKey)->toBeNull();
+});
+
+it('explains every card of each tab', function (string $locale): void {
+    app()->setLocale($locale);
+    FormSubmission::factory()->create(['category_name' => 'Reforma']);
+
+    foreach (['overview', 'traffic', 'pipeline'] as $tab) {
+        $html = Livewire::test(Dashboard::class)->call('setTab', $tab)->html();
+
+        // Uma chave de tradução que falta apareceria no texto.
+        expect($html)->toContain('tdash-info__panel')->not->toContain('dashboard-info.');
+    }
+
+    foreach (ReportMetric::cases() as $metric) {
+        expect(array_keys($metric->info()))->toBe(['what', 'how', 'read']);
+    }
+
+    foreach (ReportDimension::cases() as $dimension) {
+        expect(__("dashboard-info.dimensions.{$dimension->value}"))->not->toContain('dashboard-info.');
+    }
+
+    foreach (['unanswered', 'stalled_contacted', 'stalled_qualified', 'abandoned'] as $item) {
+        expect(__("dashboard-info.attention.{$item}"))->toHaveKeys(['what', 'how', 'read']);
+    }
+})->with(['pt_BR', 'en']);
+
+it('explains a custom block by its metric and split', function (): void {
+    $block = Block::fromArray(['id' => 'c_abcd1234', 'size' => 4, 'metric' => 'closed', 'dimension' => 'source', 'format' => 'bars']);
+
+    expect($block?->info())->toMatchArray([
+        'how' => __('dashboard-info.metrics.closed.how'),
+        'split' => __('dashboard-info.dimensions.source'),
+    ]);
 });

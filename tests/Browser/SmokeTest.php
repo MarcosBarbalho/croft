@@ -68,3 +68,14 @@ it('keeps the filter menu in sync when a filter is removed elsewhere', function 
         ->assertDontSee('Limpar filtros')
         ->assertScript("[...document.querySelectorAll('.tdash-menu input')].filter(i => i.checked).length", 0);
 });
+
+it('opens the explanation of a dashboard card', function (bool $isMobile): void {
+    $this->actingAs(User::factory()->owner()->create());
+    $page = visit('/admin');
+
+    ($isMobile ? $page->on()->mobile() : $page)
+        ->click('[aria-label="O que significa: Visitantes"]')
+        ->assertSee('Cada pessoa conta uma vez por dia')
+        ->assertScript("(() => { const box = document.querySelector('.tdash-info__panel:popover-open').getBoundingClientRect(); return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })()")
+        ->assertNoSmoke();
+})->with(['desktop' => false, 'mobile' => true]);
