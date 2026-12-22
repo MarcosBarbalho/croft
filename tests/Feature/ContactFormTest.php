@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\BlockReason;
 use App\Http\Controllers\ContactController;
+use App\Models\BlockedSubmission;
 use App\Models\ContactCategory;
 use App\Models\Form;
 use App\Models\FormSubmission;
@@ -128,7 +130,8 @@ it('pretends success to bots that fill the honeypot', function (): void {
         ->assertRedirect(route('contact'))
         ->assertSessionHas(ContactController::SUBMITTED_SESSION_KEY, '');
 
-    expect(FormSubmission::count())->toBe(0);
+    expect(FormSubmission::count())->toBe(0)
+        ->and(BlockedSubmission::sole()->reason)->toBe(BlockReason::Honeypot);
 });
 
 it('limits submissions per hour from the same address', function (): void {
@@ -141,7 +144,8 @@ it('limits submissions per hour from the same address', function (): void {
         ->assertRedirect(route('contact'))
         ->assertSessionHasErrors('form');
 
-    expect(FormSubmission::count())->toBe(5);
+    expect(FormSubmission::count())->toBe(5)
+        ->and(BlockedSubmission::sole())->reason->toBe(BlockReason::RateLimit)->category->toBe('reforma');
 });
 
 it('checks the Turnstile token when the keys are configured', function (bool $success): void {
@@ -153,6 +157,7 @@ it('checks the Turnstile token when the keys are configured', function (bool $su
     $response = $this->post(route('contact.store'), validAnswers(['category' => 'reforma', 'cf-turnstile-response' => 'token']));
 
     $success ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('cf-turnstile-response');
-    expect(FormSubmission::count())->toBe($success ? 1 : 0);
+    expect(FormSubmission::count())->toBe($success ? 1 : 0)
+        ->and(BlockedSubmission::where('reason', BlockReason::Turnstile)->count())->toBe($success ? 0 : 1);
     Http::assertSent(fn ($request): bool => $request['secret'] === 'secret' && $request['response'] === 'token');
 })->with([true, false]);

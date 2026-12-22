@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\BlockReason;
+use App\Models\BlockedSubmission;
 use App\Rules\Turnstile;
 use App\Support\Forms\ContactChoice;
 use App\Support\Forms\ContactForms;
 use App\Support\Forms\FormAnswers;
 use App\Support\Forms\FormConditions;
 use App\Support\Value;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -68,6 +71,18 @@ class StoreContactSubmissionRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * Turnstile recusado conta como envio barrado (estatística da proteção).
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($validator->errors()->has(self::TURNSTILE)) {
+            BlockedSubmission::record(BlockReason::Turnstile, $this);
+        }
+
+        parent::failedValidation($validator);
     }
 
     /**

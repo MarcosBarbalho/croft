@@ -29,7 +29,7 @@
 - Conteúdo editável: `spatie/laravel-settings`. Mídia: `spatie/laravel-medialibrary` (GD/Imagick, sem sharp).
 - Filas: driver `database`. Cache/sessão: `file` ou `database`. Sem Redis, sem processos persistentes.
 - Email: SMTP externo (Brevo ou Resend).
-- Analytics: Cloudflare Web Analytics (sem cookies).
+- Analytics: estatística própria sem cookies nem IP (tabela `page_views`, visitante = hash diário de IP + navegador; país/cidade pelos cabeçalhos da Cloudflare; robôs, prévias e usuários do painel ficam de fora), com o Cloudflare Web Analytics como complemento.
 
 ## Modelo de dados inicial
 - `Post` (título, slug, resumo, conteúdo, capa, status, published_at), `Tag` (N:N com posts).
@@ -78,6 +78,7 @@ Serviços: `app` (PHP 8.3 + Apache, extensões pdo_mysql, gd/imagick, intl, zip,
 7. Funcionalidades em iterações: posts → mídia → settings do site inteiro (conteúdo e cores) → nova home → projetos → triagem (formulário, notificações email/Telegram, dashboard e tabela) → SEO.
 - Decisão (2026-12-20): home com carrossel em tela cheia e layout orgânico (prévia no canvas); `is_featured` sai de `Project` (a home destaca o projeto mais recente).
 - Decisão (2026-12-21): capa e galeria de `Project` ficam em JSON no próprio projeto (não no medialibrary), para ter alt, legenda e ponto focal por foto; galeria em ordem livre com fotos e vídeos (YouTube/Vimeo/Instagram), layout orgânico definido no código; `situation` com opções fixas (enum `ProjectSituation`). Capa de `Post` continua no medialibrary.
+- Decisão (2026-12-21): dados para o dashboard: cada resposta guarda a origem da visita do mesmo dia (fonte, UTM, página de entrada, páginas vistas, minutos até o envio, aparelho, cidade); status (`SubmissionStatus`), primeira resposta e anotações internas já existem no banco (a interface fica para o T4); envios barrados (isca, limite, Turnstile) são registrados sem IP. O seed gera um ano de uso coerente (TrafficSeeder) e cenários de formulários (FormScenarioSeeder).
 - Decisão (2026-12-20): passos 5 (deploy no staging) e 6 (backup no R2) **adiados**; seguir direto para o passo 7, desenvolvendo só localmente. Retomar deploy/backup quando o cliente estiver pronto para publicar.
 
 ## Convenções de trabalho

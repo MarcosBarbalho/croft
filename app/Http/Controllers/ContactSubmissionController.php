@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BlockReason;
 use App\Enums\FieldType;
 use App\Http\Requests\StoreContactSubmissionRequest;
+use App\Models\BlockedSubmission;
 use App\Models\FormSubmission;
+use App\Support\Analytics\Visitor;
+use App\Support\Analytics\VisitOrigin;
 use App\Support\Forms\FormAnswers;
 use App\Support\Value;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +16,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Recebe o formulário do Contato e guarda a resposta com uma cópia das perguntas
  * (chave, rótulo e valor), a categoria escolhida e a data do aceite (LGPD). Só
- * entram as perguntas que apareceram para o visitante (lógica condicional).
+ * entram as perguntas que apareceram para o visitante (lógica condicional). A
+ * origem (de onde veio, por onde entrou, páginas vistas) sai das visitas do dia.
  */
 class ContactSubmissionController extends Controller
 {
@@ -20,6 +25,8 @@ class ContactSubmissionController extends Controller
     {
         // Isca preenchida: robô. Mostra a tela de sucesso sem guardar nada.
         if ($request->isSpam()) {
+            BlockedSubmission::record(BlockReason::Honeypot, $request);
+
             return to_route('contact')->with(ContactController::SUBMITTED_SESSION_KEY, '');
         }
 
@@ -52,6 +59,7 @@ class ContactSubmissionController extends Controller
             'data' => $data,
             'ip' => $request->ip(),
             'consented_at' => now(),
+            ...VisitOrigin::for(Visitor::hash($request)),
         ]);
 
         return to_route('contact')->with(ContactController::SUBMITTED_SESSION_KEY, self::senderName($data, $fields));

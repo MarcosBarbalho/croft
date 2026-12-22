@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Enums\BlockReason;
+use App\Models\BlockedSubmission;
 use App\Policies\ActivityPolicy;
 use App\Support\Pages\PagePreview;
 use App\Support\Value;
@@ -48,7 +50,11 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('contact-form', fn (Request $request): Limit => Limit::perHour(self::CONTACT_FORM_PER_HOUR)
             ->by(Value::string($request->ip()))
-            ->response(fn (): RedirectResponse => back()->withInput()->withErrors(['form' => __('forms.public.too_many')])));
+            ->response(function (Request $request): RedirectResponse {
+                BlockedSubmission::record(BlockReason::RateLimit, $request);
+
+                return back()->withInput()->withErrors(['form' => __('forms.public.too_many')]);
+            }));
     }
 
     /**
