@@ -7,10 +7,12 @@ use Spatie\LaravelSettings\Events\SavingSettings;
 
 /**
  * Registra no log de auditoria cada alteração das configurações do site, com os
- * valores antes e depois (só das chaves que mudaram).
+ * valores antes e depois (só das chaves que mudaram). Segredos entram mascarados.
  */
 class LogSettingsChanges
 {
+    private const string MASK = '••••';
+
     public function handle(SavingSettings $event): void
     {
         // O histórico de cores acompanha a Aparência, que já registra a troca.
@@ -27,11 +29,14 @@ class LogSettingsChanges
             return;
         }
 
+        $secrets = $event->settings::encrypted();
+        $mask = fn (mixed $value, string $key): mixed => in_array($key, $secrets, true) && filled($value) ? self::MASK : $value;
+
         activity('default')
             ->event('updated')
             ->withProperties([
-                'old' => $old->only($changed)->all(),
-                'attributes' => $new->only($changed)->all(),
+                'old' => $old->only($changed)->map($mask)->all(),
+                'attributes' => $new->only($changed)->map($mask)->all(),
             ])
             ->log('settings.'.$event->settings::group());
     }

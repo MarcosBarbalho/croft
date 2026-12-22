@@ -2,7 +2,9 @@
 
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\User;
+use App\Settings\NotificationSettings;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -49,4 +51,17 @@ it('shows the audit log to support only', function (): void {
     $this->actingAs(User::factory()->owner()->create())
         ->get('/admin/activities')
         ->assertForbidden();
+});
+
+it('hides secrets in the settings log', function (): void {
+    app(NotificationSettings::class)->fill(['telegram_token' => '123:first-secret', 'telegram_chat_id' => '42'])->save();
+    app(NotificationSettings::class)->fill(['telegram_token' => '123:second-secret'])->save();
+
+    $logs = Activity::where('description', 'settings.notifications')->oldest('id')->get();
+
+    expect($logs)->toHaveCount(2)
+        ->and($logs->toJson())->not->toContain('secret')
+        ->and($logs[0]->properties['attributes'])->toBe(['telegram_token' => '••••', 'telegram_chat_id' => '42'])
+        ->and($logs[1]->properties['old'])->toBe(['telegram_token' => '••••'])
+        ->and(DB::table('settings')->where('group', 'notifications')->get()->toJson())->not->toContain('secret');
 });
