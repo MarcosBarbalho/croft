@@ -446,6 +446,7 @@
 
     @media (width >= 64rem) {
         & .content-figure--wide,
+        & .content-gallery,
         & .pull-quote {
             margin-inline: -7.5rem;
         }
@@ -488,6 +489,56 @@
         display: table;
         clear: both;
         content: '';
+    }
+}
+
+/* Galeria e antes e depois no meio do post: mesmas linhas da galeria dos projetos,
+   sem as margens de tela cheia do celular. */
+.prose .content-gallery {
+    display: grid;
+    gap: var(--space-12);
+    margin-block: var(--space-12);
+    clear: both;
+
+    & figure {
+        margin-block: 0;
+    }
+
+    & figcaption {
+        text-align: start;
+    }
+
+    & .gallery-row {
+        padding-inline: 0;
+    }
+
+    & .gallery-row--full .gallery-photo a {
+        border-radius: var(--radius-md);
+    }
+
+    & .gallery-row--pair > :nth-child(2) {
+        @media (width >= 48rem) {
+            margin-top: clamp(2rem, 1rem + 4vw, 6rem);
+        }
+    }
+}
+
+/* Card de projeto (fim do post e bloco no texto): mais baixo que o "próximo projeto". */
+.related-project {
+    min-height: clamp(14rem, 10rem + 8vw, 18rem);
+
+    & .next-project__title {
+        font-size: var(--text-2xl);
+    }
+}
+
+.prose .content-project {
+    margin-block: var(--space-12);
+    clear: both;
+
+    & a {
+        color: var(--color-text);
+        text-decoration: none;
     }
 }
 

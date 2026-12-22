@@ -17,6 +17,19 @@ return [
             'right' => 'Right',
         ],
     ],
+    'gallery' => [
+        'label' => 'Gallery',
+        'description' => 'Photos, videos and before-and-afters, in display order. The site lays them out and shows photos whole, in their original format.',
+        'preview' => '{0} Empty gallery|{1} Gallery: 1 item|[2,*] Gallery: :count items',
+    ],
+    'compare' => [
+        'description' => 'Two overlaid photos with a handle to compare. The before photo sets the format.',
+    ],
+    'project' => [
+        'label' => 'Portfolio project',
+        'description' => 'Shows a project card with cover and link. If the project is unpublished, the card disappears.',
+        'project' => 'Project',
+    ],
     'quote' => [
         'label' => 'Pull quote',
         'description' => 'A passage in large type, for emphasis. For a subtle quote, use the quote button in the toolbar.',

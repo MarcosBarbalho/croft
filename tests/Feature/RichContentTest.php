@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ImageBlock;
+use App\Models\Project;
 use App\Support\Embeds\EmbedThumbnails;
 use App\Support\Embeds\EmbedUrl;
 use App\Support\Images\ContentImage;
@@ -64,6 +65,27 @@ it('renders a pull quote with an optional author and keeps highlights', function
         ->toContain('<figcaption>Rafael</figcaption>')
         ->not->toContain('Ninguém')
         ->toContain('<mark>realce</mark>');
+});
+
+it('renders gallery, before-and-after and project blocks', function (): void {
+    $image = ['path' => 'pages/0f8fad5b-d9cb-469f-a165-70867728950e-1280.webp', 'alt' => 'Sala'];
+    $published = Project::factory()->published()->create(['title' => 'Casa Pública']);
+    $draft = Project::factory()->create(['title' => 'Casa Rascunho']);
+
+    $html = (string) RichContent::render(
+        customBlock('gallery', ['items' => [['type' => 'photo', 'data' => ['image' => $image, 'caption' => 'Estudo']]]]).
+        customBlock('compare', ['before' => $image, 'after' => $image]).
+        customBlock('project', ['project_id' => $published->id]).
+        customBlock('project', ['project_id' => $draft->id])
+    );
+
+    expect($html)
+        ->toContain('class="content-gallery"')
+        ->toContain('gallery-row--full')
+        ->toContain('Estudo')
+        ->toContain('x-data="beforeAfter"')
+        ->toContain('Casa Pública')
+        ->not->toContain('Casa Rascunho');
 });
 
 it('renders nothing for an embed with an unsupported link', function (): void {

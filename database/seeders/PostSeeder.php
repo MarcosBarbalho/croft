@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ImageAlignment;
 use App\Enums\PublicationStatus;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Tag;
 use Database\Seeders\Support\SeedImages;
 use Illuminate\Database\Seeder;
@@ -61,14 +62,38 @@ class PostSeeder extends Seeder
 
         $html = preg_replace_callback(
             '/\[\[citacao:([^|\]]+)(?:\|([^\]]*))?\]\]/u',
-            fn (array $match): string => sprintf(
-                '<div data-type="customBlock" data-config="%s" data-id="quote"></div>',
-                e((string) json_encode(['quote' => $match[1], 'author' => $match[2] ?? ''])),
-            ),
+            fn (array $match): string => $this->block('quote', ['quote' => $match[1], 'author' => $match[2] ?? '']),
+            (string) $html,
+        );
+
+        $html = preg_replace_callback(
+            '/\[\[galeria:([a-z,]+)\|(\d+)\]\]/',
+            fn (array $match): string => $this->block('gallery', ['items' => $images->galleryPhotos(explode(',', $match[1]), (int) $match[2])]),
+            (string) $html,
+        );
+
+        $html = preg_replace_callback(
+            '/\[\[antes-depois:([a-z0-9-]+)\|([a-z0-9-]+)\|([^\]]*)\]\]/u',
+            fn (array $match): string => $this->block('compare', $images->compare($match[1], $match[2], $match[3])['data']),
+            (string) $html,
+        );
+
+        $html = preg_replace_callback(
+            '/\[\[projeto:([^\]]+)\]\]/u',
             (string) $html,
         );
 
         // O editor salva sem quebras de linha entre os blocos.
         return str_replace("\n", '', (string) $html);
+    }
+
+    /**
+     * Bloco do editor como o Filament o salva.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function block(string $id, array $config): string
+    {
+        return sprintf('<div data-type="customBlock" data-config="%s" data-id="%s"></div>', e((string) json_encode($config)), $id);
     }
 }

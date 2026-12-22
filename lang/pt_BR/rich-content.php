@@ -17,6 +17,19 @@ return [
             'right' => 'À direita',
         ],
     ],
+    'gallery' => [
+        'label' => 'Galeria',
+        'description' => 'Fotos, vídeos e antes e depois, na ordem em que aparecem. O site monta o layout e mostra as fotos inteiras, no formato original.',
+        'preview' => '{0} Galeria vazia|{1} Galeria: 1 item|[2,*] Galeria: :count itens',
+    ],
+    'compare' => [
+        'description' => 'Duas fotos sobrepostas com uma alça para comparar. A foto de antes define o formato.',
+    ],
+    'project' => [
+        'label' => 'Projeto do portfólio',
+        'description' => 'Mostra um card do projeto, com capa e link. Se o projeto for despublicado, o card some.',
+        'project' => 'Projeto',
+    ],
     'quote' => [
         'label' => 'Citação em destaque',
         'description' => 'Um trecho em letras grandes, para dar ênfase. Para uma citação discreta, use o botão de citação da barra.',

@@ -12,6 +12,9 @@ return [
     'blog' => [
         'tag_title' => 'Posts sobre :tag',
         'filter_label' => 'Filtrar por tag',
+        'suggested_projects' => 'Projetos que podem interessar',
+        'related_project' => 'Veja o projeto',
+        'in_text_project' => 'Projeto',
         'filter_button' => 'Tag',
         'clear_filter' => 'Limpar filtro',
         'all' => 'Todos',

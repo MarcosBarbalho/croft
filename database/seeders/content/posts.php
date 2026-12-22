@@ -8,6 +8,9 @@
  *   [[imagem:arquivo|texto alternativo|legenda|posição]] bloco com aquela foto;
  *   [[foto:tipo,tipo|posição]] bloco com uma foto sorteada (alt e legenda do catálogo);
  *   [[citacao:texto|autor]] citação em destaque.
+ *   [[galeria:tipo,tipo|quantidade]] galeria com fotos sorteadas;
+ *   [[antes-depois:arquivo|arquivo|legenda]] antes e depois;
+ *   [[projeto:Título do projeto]] card do projeto no meio do texto.
  * posição (opcional): wide (padrão), column, left ou right. <mark> é o realce.
  * "days_ago" negativo = agendado para o futuro; null = rascunho.
  */
@@ -26,6 +29,7 @@ return [
 <h2>2. Estudo preliminar</h2>
 [[foto:drawing|right]]
 <p>É a fase das ideias. Apresentamos duas ou três maneiras de ocupar o terreno, com croquis, plantas simples e maquetes de estudo. O objetivo não é decidir acabamentos, e sim acertar a distribuição dos ambientes, a luz e a relação com o entorno.</p>
+[[galeria:model,drawing|3]]
 <h2>3. Anteprojeto</h2>
 <p>Com a ideia escolhida, o projeto ganha medidas, imagens em 3D e a definição dos principais materiais. Nesta etapa já é possível pedir uma <mark>estimativa de custo de obra mais confiável</mark>.</p>
 <h2>4. Projeto legal e executivo</h2>
@@ -62,6 +66,7 @@ HTML,
 <li>Nos dois casos: o orçamento deve prever de 10% a 15% para imprevistos.</li>
 </ul>
 <p>Na dúvida, um estudo de viabilidade de poucas semanas compara os dois cenários com números, e evita decidir no escuro.</p>
+[[projeto:Casa Cubo]]
 HTML,
     ],
     [
@@ -212,10 +217,11 @@ HTML,
 <li>Aprovamos amostras de materiais e acabamentos.</li>
 <li>Registramos tudo em um relatório com fotos para o cliente.</li>
 </ul>
-[[foto:construction]]
+[[galeria:construction|4]]
 <h2>Momentos críticos</h2>
 <p>Algumas etapas não admitem erro porque ficam escondidas depois: <mark>armaduras antes da concretagem, impermeabilizações, tubulações embutidas</mark>. Programamos as visitas para coincidir com elas.</p>
 [[citacao:O desenho termina no papel. A arquitetura termina no canteiro.|Rafael Moreira]]
+[[antes-depois:obra-estrutura-de-concreto|predio-tijolo-modulos-escuros|Da estrutura ao edifício pronto: o acompanhamento garante que o desenho vire obra.]]
 <p>O custo das visitas costuma representar uma fração pequena do valor da obra. Um único erro de nível no piso ou uma esquadria fora de medida já pagam o serviço.</p>
 HTML,
     ],

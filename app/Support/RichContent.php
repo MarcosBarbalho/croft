@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\CompareBlock;
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\EmbedBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\GalleryBlock;
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ImageBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ProjectBlock;
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\QuoteBlock;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
 use Filament\Forms\Components\RichEditor\RichContentRenderer;
@@ -20,7 +23,7 @@ class RichContent
      */
     public static function blocks(): array
     {
-        return [ImageBlock::class, QuoteBlock::class, EmbedBlock::class];
+        return [ImageBlock::class, GalleryBlock::class, CompareBlock::class, EmbedBlock::class, QuoteBlock::class, ProjectBlock::class];
     }
 
     /**
