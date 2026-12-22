@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\SocialNetwork;
+use App\Filament\Pages\Concerns\ManagesNotifications;
 use App\Models\Form;
 use App\Settings\ContactSettings;
 use App\Support\SocialLink;
@@ -20,10 +21,13 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Contato público (só email e redes sociais) e o link da Área do cliente.
+ * Contato público (só email e redes sociais), o link da Área do cliente e quem é
+ * avisado dos novos pedidos.
  */
 class ManageContact extends SettingsPage
 {
+    use ManagesNotifications;
+
     protected static string $settings = ContactSettings::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAtSymbol;
@@ -77,6 +81,7 @@ class ManageContact extends SettingsPage
                         ->helperText(__('settings.contact.form_help'))
                         ->options(fn (): array => Form::query()->orderBy('name')->pluck('name', 'id')->all()),
                 ]),
+            $this->notificationsSection(),
             Section::make(__('settings.social.title'))
                 ->description(__('settings.social.help'))
                 ->columnSpanFull()
@@ -124,13 +129,31 @@ class ManageContact extends SettingsPage
     }
 
     /**
-     * O Repeater indexa os itens por UUID; salva como lista simples.
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return [...$data, 'notifications' => $this->notificationsState()];
+    }
+
+    protected function afterSave(): void
+    {
+        $this->forgetTypedToken();
+    }
+
+    /**
+     * O Repeater indexa os itens por UUID; salva como lista simples. Os avisos têm a
+     * própria classe de configurações.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        $this->saveNotifications($data['notifications'] ?? null);
+        unset($data['notifications']);
+
         $links = $data['social_links'] ?? [];
         $data['social_links'] = is_array($links) ? array_values($links) : [];
 

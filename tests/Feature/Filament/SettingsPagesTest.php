@@ -5,11 +5,17 @@ use App\Filament\Pages\ManageAppearance;
 use App\Filament\Pages\ManageContact;
 use App\Filament\Pages\ManageLayout;
 use App\Models\User;
+use App\Notifications\TestNotice;
 use App\Settings\AppearanceSettings;
 use App\Settings\ColorHistorySettings;
 use App\Settings\ContactSettings;
 use App\Settings\LayoutSettings;
+use App\Settings\NotificationSettings;
+use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Repeater;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -149,4 +155,58 @@ it('turns pages off from the panel', function (): void {
         ->assertHasNoFormErrors();
 
     expect(app(LayoutSettings::class)->refresh()->isEnabled('blog'))->toBeFalse();
+});
+
+it('keeps the saved Telegram token when the field is left blank', function (): void {
+    $save = fn (array $state) => Livewire::test(ManageContact::class)
+        ->fillForm(['notifications' => $state])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertSet('data.notifications.telegram_token', null)
+        ->assertDontSee('secret');
+
+    $save(['emails' => ['a@croft.test'], 'telegram_enabled' => true, 'telegram_token' => '123:secret', 'telegram_chat_id' => '42']);
+    $save(['telegram_token' => null, 'telegram_chat_id' => '-10042']);
+
+    $settings = app(NotificationSettings::class)->refresh();
+    expect($settings->telegram_token)->toBe('123:secret')
+        ->and($settings->telegram_chat_id)->toBe('-10042')
+        ->and($settings->emails)->toBe(['a@croft.test']);
+
+    // Desligar o Telegram guarda os dados para religar depois.
+    $save(['telegram_enabled' => false]);
+    expect($settings->refresh())->telegram_token->toBe('123:secret')->telegram_chat_id->toBe('-10042')->usesTelegram()->toBeFalse();
+});
+
+it('validates who receives the notices', function (array $state, string $field): void {
+    Livewire::test(ManageContact::class)
+        ->fillForm(['notifications' => $state])
+        ->call('save')
+        ->assertHasFormErrors([$field]);
+})->with([
+    'invalid email' => [['emails' => ['sem-arroba']], 'notifications.emails.0'],
+    'too many emails' => [['emails' => ['a@x.test', 'b@x.test', 'c@x.test', 'd@x.test', 'e@x.test', 'f@x.test']], 'notifications.emails'],
+    'missing token' => [['telegram_enabled' => true, 'telegram_chat_id' => '42'], 'notifications.telegram_token'],
+    'malformed token' => [['telegram_enabled' => true, 'telegram_chat_id' => '42', 'telegram_token' => '1/../x'], 'notifications.telegram_token'],
+]);
+
+it('sends a test through each channel', function (): void {
+    Notification::fake();
+    Http::fake(['api.telegram.org/*' => Http::sequence()->push(['ok' => true])->push(status: 401)]);
+    app(NotificationSettings::class)->fill(['telegram_token' => '123:saved'])->save();
+    $action = fn (string $name): TestAction => TestAction::make($name)->schemaComponent('notifications', schema: 'form');
+
+    Livewire::test(ManageContact::class)
+        ->callAction($action('testEmail'))
+        ->assertNotified(__('notices.test.failed'))
+        ->fillForm(['notifications' => ['emails' => ['a@croft.test'], 'telegram_enabled' => true, 'telegram_chat_id' => '42']])
+        ->callAction($action('testEmail'))
+        ->assertNotified(__('notices.test.sent'))
+        ->callAction($action('testTelegram'))
+        ->assertNotified(__('notices.test.sent'))
+        ->callAction($action('testTelegram'))
+        ->assertNotified(__('notices.test.failed'));
+
+    Notification::assertSentOnDemandTimes(TestNotice::class, 1);
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'bot123:saved/') && $request['chat_id'] === '42');
 });

@@ -1,13 +1,18 @@
 <?php
 
+use App\Enums\NoticeChannel;
+use App\Enums\NoticeError;
+use App\Enums\NoticeStatus;
 use App\Enums\SubmissionStatus;
 use App\Filament\Resources\FormSubmissions\Pages\ListFormSubmissions;
 use App\Filament\Resources\FormSubmissions\Pages\ViewFormSubmission;
 use App\Filament\Resources\FormSubmissions\RelationManagers\NotesRelationManager;
+use App\Jobs\SendSubmissionNotice;
 use App\Models\FormSubmission;
 use App\Models\SubmissionNote;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -104,4 +109,23 @@ it('lets anyone add notes but only the author or Support change them', function 
     $this->actingAs(User::factory()->support()->create());
     Livewire::test(NotesRelationManager::class, ['ownerRecord' => $submission, 'pageClass' => ViewFormSubmission::class])
         ->assertActionVisible(TestAction::make('edit')->table($theirs));
+});
+
+it('shows the notices and resends the failed ones', function (): void {
+    Queue::fake();
+    $submission = submissionFrom('Ana Ribeiro');
+    $sent = $submission->notices()->create(['channel' => NoticeChannel::Email, 'recipient' => 'a@croft.test', 'status' => NoticeStatus::Sent, 'sent_at' => now()]);
+    $failed = $submission->notices()->create(['channel' => NoticeChannel::Telegram, 'status' => NoticeStatus::Failed, 'error' => NoticeError::InvalidToken]);
+
+    Livewire::test(ViewFormSubmission::class, ['record' => $submission->id])
+        ->assertSee('a@croft.test')
+        ->assertSee(NoticeError::InvalidToken->getLabel())
+        ->callAction('resendNotices')
+        ->assertNotified(__('notices.history.resent'))
+        ->assertDontSee(NoticeError::InvalidToken->getLabel())
+        ->assertActionHidden('resendNotices');
+
+    expect($failed->refresh())->status->toBe(NoticeStatus::Pending)->error->toBeNull()
+        ->and($sent->refresh()->status)->toBe(NoticeStatus::Sent);
+    Queue::assertPushed(SendSubmissionNotice::class, 1);
 });

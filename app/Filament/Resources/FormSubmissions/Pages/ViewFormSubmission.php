@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\FormSubmissions\Pages;
 
+use App\Enums\NoticeStatus;
 use App\Filament\Resources\FormSubmissions\Actions\ChangeStatusAction;
 use App\Filament\Resources\FormSubmissions\FormSubmissionResource;
 use App\Models\FormSubmission;
+use App\Support\Notifications\SubmissionNotices;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 
@@ -34,6 +37,16 @@ class ViewFormSubmission extends ViewRecord
                 ->url($email === null ? null : 'mailto:'.$email)
                 ->visible($email !== null),
             ChangeStatusAction::make(),
+            Action::make('resendNotices')
+                ->label(__('notices.history.resend'))
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->visible(fn (): bool => $this->record->notices()->where('status', NoticeStatus::Failed)->exists())
+                ->action(function (): void {
+                    SubmissionNotices::resendFailed($this->record);
+                    $this->record->unsetRelation('notices');
+                    Notification::make()->success()->title(__('notices.history.resent'))->send();
+                }),
             DeleteAction::make(),
         ];
     }

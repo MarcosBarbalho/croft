@@ -6,6 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Filament\Resources\FormSubmissions\FormSubmissionResource;
 use App\Models\FormSubmission;
 use App\Models\SubmissionNote;
+use App\Models\SubmissionNotice;
 use App\Support\Value;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -116,6 +117,29 @@ class FormSubmissionInfolist
                                     ->label(__('submissions.fields.consented_at'))
                                     ->dateTime('d/m/Y H:i')
                                     ->placeholder('—'),
+                            ]),
+                        Section::make(__('notices.history.title'))
+                            ->visible(fn (FormSubmission $record): bool => $record->notices->isNotEmpty())
+                            ->schema([
+                                RepeatableEntry::make('notices')
+                                    ->hiddenLabel()
+                                    ->contained(false)
+                                    ->columns(2)
+                                    ->schema([
+                                        TextEntry::make('recipient')
+                                            ->label(fn (SubmissionNotice $record): string => $record->channel->getLabel())
+                                            ->placeholder(__('notices.history.telegram_chat')),
+                                        TextEntry::make('status')
+                                            ->hiddenLabel()
+                                            ->badge()
+                                            ->tooltip(fn (SubmissionNotice $record): ?string => $record->sent_at?->format('d/m/Y H:i')),
+                                        TextEntry::make('error')
+                                            ->hiddenLabel()
+                                            ->color('danger')
+                                            ->size('sm')
+                                            ->columnSpanFull()
+                                            ->visible(fn (SubmissionNotice $record): bool => $record->error !== null),
+                                    ]),
                             ]),
                         Section::make(__('submissions.sections.history'))
                             ->schema([
