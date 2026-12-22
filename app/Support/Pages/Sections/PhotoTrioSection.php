@@ -7,7 +7,7 @@ use App\Support\Pages\ImageField;
 use Filament\Forms\Components\TextInput;
 
 /**
- * Três fotos em alturas diferentes, alinhadas pela base (ex.: "Bastidores").
+ * Três fotos com a mesma altura e larguras diferentes (ex.: "Bastidores").
  */
 class PhotoTrioSection extends SectionType
 {

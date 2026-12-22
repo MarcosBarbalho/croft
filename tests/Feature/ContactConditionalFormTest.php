@@ -58,7 +58,7 @@ it('validates and stores the questions the answers reveal', function (): void {
     $this->post(route('contact.store'), conditionalPost([
         'tem_terreno' => 'Sim',
         'ambientes' => ['Quarto', 'Sala'],
-        'prazo' => '2027-05-20',
+        'prazo' => '20/05/2027',
         'area' => '92.50',
         'construida' => ['from' => '180', 'to' => '240'],
         'compra' => ['month' => '1', 'year' => '2026'],
@@ -88,7 +88,7 @@ it('checks limits, periods and ranges', function (): void {
     $this->from(route('contact'))->post(route('contact.store'), conditionalPost([
         'tem_terreno' => 'Sim',
         'ambientes' => ['Sala', 'Cozinha', 'Quarto'],
-        'prazo' => '2027-01-01',
+        'prazo' => '01/01/2027',
         'area' => '20',
         'construida' => ['from' => '300', 'to' => '200'],
         'compra' => ['month' => '6', 'year' => '2027'],
@@ -114,3 +114,12 @@ it('renders conditional parts hidden and disabled until the answers reveal them'
         ->assertSee('<span class="field-number__unit" aria-hidden="true">m²</span>', false)
         ->assertSee('hidden disabled', false);
 });
+
+it('only accepts real dates in the Brazilian format', function (string $date): void {
+    $this->post(route('contact.store'), conditionalPost([
+        'tem_terreno' => 'Não',
+        'inclui_reforma' => '1',
+        'ambientes' => ['Sala'],
+        'prazo' => $date,
+    ]))->assertSessionHasErrors(['answers.prazo' => 'Informe uma data válida.']);
+})->with(['2027-05-20', '05/20/2027', '31/04/2027']);

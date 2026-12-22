@@ -21,7 +21,6 @@ use App\Support\Pages\Sections\PostsSection;
 use App\Support\Pages\Sections\ProfileSection;
 use App\Support\Pages\Sections\ProjectsSection;
 use App\Support\Pages\Sections\SectionType;
-use App\Support\Pages\Sections\StepsSection;
 use Filament\Support\Contracts\HasLabel;
 use Illuminate\Support\Arr;
 
@@ -66,7 +65,6 @@ enum SitePage: string implements HasLabel
                 'manifesto' => new ManifestoSection,
                 'numbers' => new NumbersSection,
                 'profile' => new ProfileSection,
-                'process' => new StepsSection,
                 'behind_the_scenes' => new PhotoTrioSection,
             ],
             self::Contact => [

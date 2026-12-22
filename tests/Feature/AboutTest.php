@@ -12,7 +12,7 @@ it('shows the about sections with the global architect block', function (): void
     $this->get(route('about'))
         ->assertOk()
         ->assertSee(__('pages.defaults.about.hero.title'))
-        ->assertSee(__('pages.defaults.about.process.steps.0.title'))
+        ->assertSee(__('pages.defaults.about.behind_the_scenes.title'))
         ->assertSee('Ana Croft');
 });
 

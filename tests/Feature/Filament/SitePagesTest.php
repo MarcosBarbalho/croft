@@ -28,7 +28,7 @@ it('opens the page editors', function (string $url, string $section): void {
     $this->get($url)->assertOk()->assertSee(__($section));
 })->with([
     ['/admin/pages/home', 'pages.sections.home.architect'],
-    ['/admin/pages/about', 'pages.sections.about.process'],
+    ['/admin/pages/about', 'pages.sections.about.behind_the_scenes'],
     ['/admin/pages/contact', 'pages.sections.contact.success'],
     ['/admin/pages/privacy', 'pages.sections.privacy.content'],
     ['/admin/pages/projects', 'pages.sections.projects.header'],

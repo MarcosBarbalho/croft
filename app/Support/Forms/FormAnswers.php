@@ -15,6 +15,9 @@ use Illuminate\Validation\Rule;
  */
 final class FormAnswers
 {
+    /** Data digitada pelo visitante e guardada na resposta. */
+    public const string DATE_FORMAT = 'd/m/Y';
+
     /** Anos oferecidos no campo de mês e ano, a partir do ano atual. */
     public const int YEARS_BACK = 50;
 
@@ -48,7 +51,7 @@ final class FormAnswers
                 '' => ['array', self::monthInRange(Value::string($field['date_range'] ?? 'any'))],
                 '.month' => [$presence, "required_with:{$attribute}.year", 'integer', 'between:1,12'],
                 '.year' => [$presence, "required_with:{$attribute}.month", 'integer', ...self::yearBounds(Value::string($field['date_range'] ?? 'any'))],
-            ] : ['' => [$presence, 'date_format:Y-m-d', ...match ($field['date_range'] ?? 'any') {
+            ] : ['' => [$presence, 'date_format:'.self::DATE_FORMAT, ...match ($field['date_range'] ?? 'any') {
                 'future' => ['after_or_equal:today'],
                 'past' => ['before_or_equal:today'],
                 default => [],
@@ -231,7 +234,7 @@ final class FormAnswers
 
         $date = Value::nullableString($answer);
 
-        return $date !== null && Carbon::canBeCreatedFromFormat($date, 'Y-m-d') ? Carbon::createFromFormat('Y-m-d', $date)?->format('d/m/Y') : null;
+        return $date !== null && Carbon::canBeCreatedFromFormat($date, self::DATE_FORMAT) ? $date : null;
     }
 
     /**

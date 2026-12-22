@@ -111,7 +111,14 @@
 
 .form-step {
     display: grid;
-    gap: var(--space-3);
+    gap: 1.25rem;
+}
+
+/* Flutuar tira a legenda da borda do fieldset: ela entra na grade como os outros
+   itens, com o mesmo espaço até o campo. */
+.contact-form legend {
+    float: left;
+    width: 100%;
 }
 
 .form-step__title {
@@ -210,7 +217,7 @@
     counter-increment: form-group;
 
     .contact-form__questions > & + &,
-    .form-step + .contact-form__questions > &:first-child {
+    .form-step ~ .contact-form__questions > &:first-child {
         padding-top: var(--space-8);
         border-top: 1px solid var(--color-border);
     }
@@ -220,7 +227,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-bottom: var(--space-4);
     padding: 0;
     font-size: 1.25rem;
     font-weight: var(--font-weight-bold);
@@ -245,11 +251,42 @@
 
 .field-row {
     display: grid;
-    gap: var(--space-4);
+    gap: 1.25rem var(--space-4);
 
+    /* Todas as perguntas escondidas pelas condições: a linha não ocupa espaço. */
+    &:not(:has(> :not([hidden]))) {
+        display: none;
+    }
+
+    /* Lado a lado: perguntas, campos e erros dividem as mesmas linhas, então os campos
+       ficam alinhados mesmo quando só uma das perguntas quebra em duas linhas. */
     &.field-row--pair {
         @media (width >= 40rem) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: var(--space-2);
+
+            & > .field,
+            & > .field-conditional,
+            & > .field-conditional > .field {
+                display: grid;
+                grid-row: span 2;
+                grid-template-rows: subgrid;
+            }
+
+            & .field > .field__label {
+                align-self: end;
+            }
+
+            /* Caixa de marcar: na linha do campo ao lado. */
+            & .field > .field-check {
+                grid-row: 2;
+                align-self: center;
+            }
+
+            &:has(.field__error) > *,
+            &:has(.field__error) > .field-conditional > .field {
+                grid-row: span 3;
+            }
         }
     }
 }
@@ -324,6 +361,116 @@ textarea.field__input {
     font-size: var(--text-sm);
     pointer-events: none;
     translate: 0 -50%;
+}
+
+/* Data: botão do calendário dentro do campo, à direita. */
+.field-date {
+    position: relative;
+
+    & .field__input {
+        padding-right: var(--space-12);
+    }
+}
+
+.field-date__toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--color-accent);
+    }
+
+    & svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.calendar {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    width: min(18.5rem, 100vw - 4rem);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.35);
+
+    & button {
+        display: grid;
+        place-items: center;
+        height: 2.25rem;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: none;
+        color: var(--color-text);
+        font: inherit;
+        font-size: var(--text-sm);
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            border-color: var(--color-accent);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+    }
+
+    & svg {
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
+.calendar__header {
+    display: grid;
+    grid-template-columns: 2rem 2rem 1fr 2rem 2rem;
+    align-items: center;
+    margin-bottom: var(--space-2);
+}
+
+.calendar__month {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+}
+
+.calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.calendar__weekday {
+    color: var(--color-text-soft);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+.calendar .calendar__day {
+    &[aria-current='date'] {
+        border-color: var(--color-border-strong);
+    }
+
+    &[aria-pressed='true'] {
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
+    }
 }
 
 /* Faixa: "De [ ] até [ ]" numa linha; empilha em telas estreitas. */

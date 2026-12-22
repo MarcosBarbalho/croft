@@ -107,7 +107,6 @@ return [
             'manifesto' => 'Manifesto',
             'numbers' => 'Números',
             'profile' => 'Perfil do arquiteto',
-            'process' => 'Como trabalhamos',
             'behind_the_scenes' => 'Bastidores',
         ],
         'contact' => [
@@ -283,18 +282,6 @@ return [
                 'timeline' => [
                     ['year' => '2012', 'text' => 'Formado em Arquitetura e Urbanismo'],
                     ['year' => '2016', 'text' => 'Abre o próprio escritório'],
-                ],
-            ],
-            'process' => [
-                'eyebrow' => 'Processo',
-                'title' => 'Como trabalhamos',
-                'intro' => 'Etapas claras, com entregas e prazos combinados desde o início. Você sabe o que acontece em cada fase.',
-                'steps' => [
-                    ['title' => 'Conversa inicial', 'text' => 'Entendemos o que você imagina, o terreno, o prazo e o orçamento.'],
-                    ['title' => 'Estudo preliminar', 'text' => 'Primeiras ideias de implantação, volumes e distribuição dos ambientes.'],
-                    ['title' => 'Anteprojeto', 'text' => 'Plantas, imagens 3D e escolha dos principais materiais.'],
-                    ['title' => 'Projeto executivo', 'text' => 'Detalhamento completo para orçar e construir sem surpresas.'],
-                    ['title' => 'Acompanhamento de obra', 'text' => 'Visitas periódicas para garantir que o projeto vire obra como pensado.'],
                 ],
             ],
             'behind_the_scenes' => [

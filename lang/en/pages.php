@@ -107,7 +107,6 @@ return [
             'manifesto' => 'Manifesto',
             'numbers' => 'Numbers',
             'profile' => 'Architect profile',
-            'process' => 'How we work',
             'behind_the_scenes' => 'Behind the scenes',
         ],
         'contact' => [
@@ -282,18 +281,6 @@ return [
                 'timeline' => [
                     ['year' => '2012', 'text' => 'Graduates in Architecture and Urbanism'],
                     ['year' => '2016', 'text' => 'Opens the studio'],
-                ],
-            ],
-            'process' => [
-                'eyebrow' => 'Process',
-                'title' => 'How we work',
-                'intro' => 'Clear steps, with deliverables and deadlines agreed from the start.',
-                'steps' => [
-                    ['title' => 'First talk', 'text' => 'We learn what you imagine, the site, the schedule and the budget.'],
-                    ['title' => 'Preliminary study', 'text' => 'First ideas for layout and volumes.'],
-                    ['title' => 'Schematic design', 'text' => 'Plans, 3D images and main materials.'],
-                    ['title' => 'Construction documents', 'text' => 'Full detailing to price and build without surprises.'],
-                    ['title' => 'Site follow-up', 'text' => 'Regular visits so the build matches the design.'],
                 ],
             ],
             'behind_the_scenes' => [

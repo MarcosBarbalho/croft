@@ -1,4 +1,4 @@
-{{-- Projeto com a legenda abaixo da capa (linha "trio" da listagem). --}}
+{{-- Projeto com a legenda abaixo da capa (projetos sugeridos). --}}
 @props(['project', 'heading' => 'h2'])
 
 <a {{ $attributes->class('project-card') }} href="{{ route('projects.show', $project->slug) }}">

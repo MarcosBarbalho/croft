@@ -1,4 +1,4 @@
-{{-- Portfólio: mosaico orgânico em linhas de três (destaque, trio, destaque espelhado). --}}
+{{-- Portfólio: linhas de três com a mesma altura; o destaque é mais largo (à esquerda, sem destaque, à direita). --}}
 @php
     $header = $sections['header'];
     $total = $counts->sum();
@@ -27,13 +27,9 @@
     <section class="container section-block">
         @forelse ($projects->chunk(3) as $row)
             @php $pattern = ['feature', 'trio', 'feature-mirror'][$loop->index % 3]; @endphp
-            <div class="project-row project-row--{{ $pattern }}" @if ($loop->index % 2 === 0) data-line="{{ $loop->index % 3 === 2 ? 'right' : 'left' }}" @endif>
+            <div class="project-line project-line--{{ $pattern }}" @if ($loop->index % 2 === 0) data-line="{{ $loop->index % 3 === 2 ? 'right' : 'left' }}" @endif>
                 @foreach ($row->values() as $project)
-                    @if ($pattern === 'trio')
-                        <x-project-card :project="$project" />
-                    @else
-                        <x-project-tile :project="$project" :size="$loop->first ? 'main' : 'small'" :latest="$isFirstPage && $loop->parent->first && $loop->first" />
-                    @endif
+                    <x-project-tile :project="$project" :size="$pattern !== 'trio' && $loop->first ? 'main' : 'small'" :latest="$isFirstPage && $loop->parent->first && $loop->first" />
                 @endforeach
             </div>
         @empty

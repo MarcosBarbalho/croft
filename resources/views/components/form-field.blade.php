@@ -126,12 +126,12 @@
         @elseif ($type === FieldType::Number)
             <x-form-number :field="$field" :id="$id" :name="$name" :value="is_string($old) ? $old : null" :required="$required" :invalid="(bool) $error" :described-by="$describedBy" />
         @elseif ($type === FieldType::Date)
-            <input {{ $attributes->merge([
-                'type' => 'date',
-                'value' => is_string($old) ? $old : null,
-                'min' => ($field['date_range'] ?? 'any') === 'future' ? now()->toDateString() : null,
-                'max' => ($field['date_range'] ?? 'any') === 'past' ? now()->toDateString() : null,
-            ]) }}>
+            <x-form-date
+                :attributes="$attributes->merge(['value' => is_string($old) ? $old : null])"
+                :label="$field['label']"
+                :min="($field['date_range'] ?? 'any') === 'future' ? now()->toDateString() : null"
+                :max="($field['date_range'] ?? 'any') === 'past' ? now()->toDateString() : null"
+            />
         @else
             <input {{ $attributes->merge([
                 'type' => match ($type) {

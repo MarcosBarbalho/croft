@@ -185,98 +185,7 @@
     font-weight: var(--font-weight-bold);
 }
 
-/* Como trabalhamos: cards numerados em escada. */
-.steps-heading {
-    display: grid;
-    gap: var(--space-4) var(--space-16);
-    margin-bottom: var(--space-12);
-
-    @media (width >= 64rem) {
-        grid-template-columns: 7fr 5fr;
-        align-items: end;
-    }
-
-    & .eyebrow {
-        margin-bottom: var(--space-3);
-    }
-}
-
-.steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-    gap: 20px;
-    padding: 0;
-    list-style: none;
-
-    @media (width >= 64rem) {
-        align-items: start;
-
-        /* Escada: sobe e desce (0, 60, 120, 60, 0...). */
-        & > :nth-child(4n + 2),
-        & > :nth-child(4n + 4) {
-            margin-top: 3.75rem;
-        }
-
-        & > :nth-child(4n + 3) {
-            margin-top: 7.5rem;
-        }
-    }
-
-    /* Celular: deslocamentos alternados. */
-    @media (width < 48rem) {
-        & > :nth-child(even) {
-            margin-inline-start: 10%;
-        }
-
-        & > :nth-child(odd) {
-            margin-inline-end: 10%;
-        }
-    }
-}
-
-.step-card {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    /* Sem min-width: 0 a palavra mais longa alarga o card além da coluna. */
-    min-width: 0;
-    min-height: 17rem;
-    /* O título se mede pela largura do card (ver .step-card__title). */
-    container-type: inline-size;
-    padding: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-}
-
-.step-card__number {
-    color: var(--color-accent);
-    font-size: var(--text-3xl);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -0.03em;
-    line-height: 1;
-}
-
-.step-card__title,
-.step-card__text {
-    /* Último recurso: só quebra uma palavra se ela não couber nem sozinha na linha. */
-    overflow-wrap: break-word;
-}
-
-.step-card__title {
-    /* Em card estreito o título diminui para "Acompanhamento" caber inteiro. */
-    font-size: min(var(--text-lg), 11.5cqi);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-}
-
-.step-card__text {
-    color: var(--color-text-muted);
-    font-size: var(--text-base);
-    line-height: 1.5;
-}
-
-/* Três fotos em alturas diferentes, alinhadas pela base. */
+/* Três fotos com larguras diferentes e a mesma altura. */
 .photo-trio__title {
     margin-bottom: var(--space-8);
 }
@@ -288,12 +197,7 @@
     /* Celular: duas fotos lado a lado e a terceira embaixo. */
     @media (width < 48rem) {
         grid-template-columns: 58fr 42fr;
-        align-items: end;
         gap: var(--space-3);
-
-        & > :nth-child(1) {
-            aspect-ratio: 3 / 4;
-        }
 
         & > :nth-child(3) {
             grid-column: 1 / -1;
@@ -302,21 +206,12 @@
 
     @media (width >= 48rem) {
         grid-template-columns: 5fr 4fr 3fr;
-        align-items: end;
-
-        & > :nth-child(1) { height: clamp(18rem, 10rem + 18vw, 28.75rem); }
-        & > :nth-child(2) { height: clamp(14rem, 8rem + 13vw, 21.25rem); }
-        & > :nth-child(3) { height: clamp(16rem, 9rem + 15vw, 25rem); }
     }
 }
 
 .photo-trio__image {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: clamp(14rem, 8rem + 20vw, 28.75rem);
     object-fit: cover;
     border-radius: var(--radius-md);
-
-    @media (width >= 48rem) {
-        aspect-ratio: auto;
-    }
 }

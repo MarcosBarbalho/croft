@@ -4,7 +4,7 @@
 @if ($projects->isNotEmpty())
     <section class="container section-block">
         <h2 class="heading-lg post-rows__title">{{ $title }}</h2>
-        <div class="project-row project-row--trio">
+        <div class="project-row">
             @foreach ($projects as $suggestedProject)
                 <x-project-card :project="$suggestedProject" heading="h3" />
             @endforeach

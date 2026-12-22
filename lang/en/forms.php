@@ -112,6 +112,16 @@ return [
         'month' => 'Month',
         'year' => 'Year',
         'months' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        'date_placeholder' => 'dd/mm/yyyy',
+        'calendar' => [
+            'open' => 'Open calendar: :label',
+            'title' => 'Choose a date',
+            'previous_year' => 'Previous year',
+            'previous_month' => 'Previous month',
+            'next_month' => 'Next month',
+            'next_year' => 'Next year',
+            'weekdays' => ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+        ],
         'validation' => [
             'required' => 'Required field.',
             'accepted' => 'Tick to continue.',

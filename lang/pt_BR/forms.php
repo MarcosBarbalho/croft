@@ -113,6 +113,16 @@ return [
         'month' => 'Mês',
         'year' => 'Ano',
         'months' => ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+        'date_placeholder' => 'dd/mm/aaaa',
+        'calendar' => [
+            'open' => 'Abrir calendário: :label',
+            'title' => 'Escolher data',
+            'previous_year' => 'Ano anterior',
+            'previous_month' => 'Mês anterior',
+            'next_month' => 'Próximo mês',
+            'next_year' => 'Próximo ano',
+            'weekdays' => ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],
+        ],
         'validation' => [
             'required' => 'Campo obrigatório.',
             'accepted' => 'Marque para continuar.',

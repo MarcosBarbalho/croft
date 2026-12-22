@@ -162,6 +162,6 @@ final class SubmissionAnswers
 
         return ($field['date_mode'] ?? 'date') === 'month'
             ? ['month' => $date->format('n'), 'year' => $date->format('Y')]
-            : $date->subDays(fake()->numberBetween(0, 27))->format('Y-m-d');
+            : $date->subDays(fake()->numberBetween(0, 27))->format('d/m/Y');
     }
 }
