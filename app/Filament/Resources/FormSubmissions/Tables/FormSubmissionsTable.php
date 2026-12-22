@@ -82,6 +82,10 @@ class FormSubmissionsTable
                     ->label(__('submissions.fields.source'))
                     ->options(TrafficSource::class)
                     ->multiple(),
+                Filter::make('stalled')
+                    ->label(__('submissions.fields.stalled', ['days' => FormSubmission::STALLED_DAYS]))
+                    ->toggle()
+                    ->query(fn (Builder $query): Builder => $query->whereRaw('COALESCE(status_changed_at, created_at) < ?', [now()->subDays(FormSubmission::STALLED_DAYS)])),
                 Filter::make('created_at')
                     ->schema([
                         DatePicker::make('from')->label(__('submissions.fields.from')),

@@ -1,4 +1,4 @@
-@props(['kpi', 'note' => null])
+@props(['kpi', 'note' => null, 'series' => []])
 @php
     use App\Support\Reports\Format;
     $change = $kpi['change'];
@@ -11,7 +11,10 @@
 @endphp
 <div class="tdash-card tdash-kpi">
     <span class="tdash-kpi__label">{{ $kpi['metric']->getLabel() }}</span>
-    <span class="tdash-kpi__value">{{ Format::metric($kpi['metric'], $kpi['value']) }}</span>
+    <span class="tdash-kpi__row">
+        <span class="tdash-kpi__value">{{ Format::metric($kpi['metric'], $kpi['value']) }}</span>
+        <x-dashboard.sparkline :rows="$series" />
+    </span>
     <span class="tdash-kpi__note">
         @if ($change !== null)
             <span class="{{ $tone }}">{{ Format::change($change) }}</span>

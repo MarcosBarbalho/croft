@@ -21,6 +21,7 @@ return [
         'project_value' => 'Project value',
         'project_value_help' => 'Optional. Counts towards closed value and average ticket on the dashboard.',
         'contacted_at' => 'First response',
+        'stalled' => 'Stalled for more than :days days',
         'status_changed_at' => 'Status changed at',
         'consented_at' => 'Privacy consent',
         'source' => 'Source',

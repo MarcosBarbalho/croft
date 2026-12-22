@@ -129,3 +129,13 @@ it('shows the notices and resends the failed ones', function (): void {
         ->and($sent->refresh()->status)->toBe(NoticeStatus::Sent);
     Queue::assertPushed(SendSubmissionNotice::class, 1);
 });
+
+it('filters the stalled submissions', function (): void {
+    $stalled = FormSubmission::factory()->create(['status' => SubmissionStatus::Contacted, 'status_changed_at' => now()->subDays(31)]);
+    $recent = FormSubmission::factory()->create(['status' => SubmissionStatus::Contacted, 'status_changed_at' => now()->subDays(29)]);
+
+    Livewire::test(ListFormSubmissions::class)
+        ->filterTable('stalled')
+        ->assertCanSeeTableRecords([$stalled])
+        ->assertCanNotSeeTableRecords([$recent]);
+});

@@ -6,6 +6,7 @@ use App\Support\Reports\DashboardData;
 use App\Support\Reports\Period;
 use BackedEnum;
 use Filament\Pages\Dashboard as BaseDashboard;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Url;
 
@@ -32,6 +33,14 @@ class Dashboard extends BaseDashboard
 
     #[Url]
     public ?string $until = null;
+
+    /**
+     * O dashboard usa a tela toda: os quadros se distribuem em 12 colunas.
+     */
+    public function getMaxContentWidth(): Width
+    {
+        return Width::Full;
+    }
 
     public static function getNavigationGroup(): string
     {

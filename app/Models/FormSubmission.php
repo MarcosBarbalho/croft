@@ -7,6 +7,8 @@ use App\Enums\SubmissionStatus;
 use App\Enums\TrafficSource;
 use Database\Factories\FormSubmissionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +39,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
 ])]
 class FormSubmission extends Model
 {
+    /** Dias sem mudança de status para um pedido em aberto contar como parado. */
+    public const STALLED_DAYS = 30;
+
+    /** Chaves da pergunta sobre a cidade do projeto. */
+    public const CITY_KEYS = ['cidade', 'city', 'cidade_do_imovel', 'cidade_da_obra', 'cidade_do_projeto'];
+
     /** @use HasFactory<FormSubmissionFactory> */
     use HasFactory, LogsActivity;
 
@@ -182,6 +190,17 @@ class FormSubmission extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Sem mudança de status há mais de STALLED_DAYS dias.
+     *
+     * @param  Builder<FormSubmission>  $query
+     */
+    #[Scope]
+    protected function stalled(Builder $query): void
+    {
+        $query->whereRaw('COALESCE(status_changed_at, created_at) < ?', [now()->subDays(self::STALLED_DAYS)]);
     }
 
     public function getActivitylogOptions(): LogOptions

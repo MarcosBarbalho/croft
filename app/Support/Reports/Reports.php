@@ -90,6 +90,14 @@ final class Reports
             }
 
             uasort($values, fn (float|int|null $a, float|int|null $b): int => ($b ?? 0) <=> ($a ?? 0));
+
+            // Perguntas de escolha seguem a ordem das opções no formulário (faixas de
+            // valor, por exemplo, só fazem sentido em ordem).
+            if ($dimension === ReportDimension::Answer) {
+                $order = array_flip(self::questionOptions((string) $answerKey));
+                uksort($values, fn (int|string $a, int|string $b): int => ($order[$a] ?? PHP_INT_MAX) <=> ($order[$b] ?? PHP_INT_MAX));
+            }
+
             $rows = [];
 
             foreach ($values as $key => $value) {
@@ -142,8 +150,14 @@ final class Reports
      */
     public static function base(string $table, Period $period, array $filters = []): Builder
     {
-        $query = DB::table($table)->whereBetween('created_at', [$period->from, $period->until]);
+        return self::applyFilters(DB::table($table)->whereBetween('created_at', [$period->from, $period->until]), $table, $filters);
+    }
 
+    /**
+     * @param  Filters  $filters
+     */
+    public static function applyFilters(Builder $query, string $table, array $filters): Builder
+    {
         foreach (self::FILTER_COLUMNS[$table] ?? [] as $key => $column) {
             $values = $filters[$key] ?? [];
 
@@ -297,6 +311,7 @@ final class Reports
     private static function answerValues(ReportMetric $metric, Period $period, array $filters, string $answerKey): array
     {
         $groups = [];
+        $spellings = [];
 
         foreach (self::base(ReportMetric::SUBMISSIONS, $period, $filters)->select(['data', 'status', 'project_value', 'created_at', 'contacted_at'])->get() as $row) {
             $data = json_decode(Value::string($row->data ?? '[]'), true);
@@ -306,13 +321,132 @@ final class Reports
                     continue;
                 }
 
+                // Respostas digitadas: "campinas " e "Campinas" são a mesma.
                 foreach ((array) ($answer['value'] ?? []) as $value) {
-                    $groups[Value::string($value)][] = $row;
+                    $text = trim(Value::string($value));
+
+                    if ($text !== '') {
+                        $group = mb_strtolower($text);
+                        $groups[$group][] = $row;
+                        $spellings[$group][$text] = ($spellings[$group][$text] ?? 0) + 1;
+                    }
                 }
             }
         }
 
-        return array_map(fn (array $rows): float|int|null => self::valueOf($metric, $rows), $groups);
+        $values = [];
+
+        foreach ($groups as $group => $rows) {
+            arsort($spellings[$group]);
+            $values[(string) array_key_first($spellings[$group])] = self::valueOf($metric, $rows);
+        }
+
+        return $values;
+    }
+
+    /**
+     * Opções de uma pergunta de escolha, na ordem dos formulários (inclusive os
+     * excluídos, que ainda têm respostas). Vazio para perguntas de texto.
+     *
+     * @return list<string>
+     */
+    public static function questionOptions(string $key): array
+    {
+        return array_values(array_unique(array_merge(...self::optionsByForm($key))));
+    }
+
+    /**
+     * Se a mesma pergunta tem opções diferentes de um formulário para outro: as
+     * respostas de tipos de pedido diferentes não podem ser comparadas entre si.
+     */
+    public static function hasMixedOptions(string $key): bool
+    {
+        return count(array_unique(array_map(fn (array $options): string => implode('|', $options), self::optionsByForm($key)))) > 1;
+    }
+
+    /**
+     * Rótulo atual de uma pergunta (o do formulário mais recente que a tem).
+     */
+    public static function questionLabel(string $key): string
+    {
+        foreach (self::questionFields($key) as $field) {
+            return Value::string($field['label'] ?? null, $key);
+        }
+
+        return $key;
+    }
+
+    /**
+     * Tipo de pedido com mais respostas a uma pergunta no período (OTHER = sem tipo).
+     *
+     * @param  Filters  $filters
+     */
+    public static function topCategoryFor(string $key, Period $period, array $filters = []): ?string
+    {
+        $row = self::base(ReportMetric::SUBMISSIONS, $period, $filters)
+            ->whereRaw('JSON_CONTAINS(data, ?)', [(string) json_encode(['key' => $key])])
+            ->selectRaw('category_name, COUNT(*) as total')
+            ->groupBy('category_name')
+            ->orderByDesc('total')
+            ->orderBy('category_name')
+            ->first();
+
+        return is_object($row) ? Value::string($row->category_name ?? self::OTHER) : null;
+    }
+
+    /**
+     * Valores dos filtros em português, para dizer o que um quadro mostra.
+     *
+     * @param  Filters  $filters
+     * @return list<string>
+     */
+    public static function filterLabels(array $filters): array
+    {
+        $labels = [];
+
+        foreach ($filters as $key => $values) {
+            $dimension = ReportDimension::tryFrom($key);
+
+            foreach ($values as $value) {
+                $labels[] = $dimension === null ? $value : self::label($dimension, $value);
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private static function optionsByForm(string $key): array
+    {
+        $options = [];
+
+        foreach (self::questionFields($key) as $field) {
+            if (is_array($field['options'] ?? null) && $field['options'] !== []) {
+                $options[] = array_values(array_map(fn (mixed $option): string => Value::string($option), $field['options']));
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function questionFields(string $key): array
+    {
+        $fields = [];
+
+        foreach (Form::withTrashed()->latest('id')->get() as $form) {
+            foreach ($form->fields() as $field) {
+                if (($field['key'] ?? null) === $key) {
+                    $fields[] = $field;
+                }
+            }
+        }
+
+        return $fields;
     }
 
     /**

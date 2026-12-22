@@ -2,6 +2,7 @@
 
 namespace App\Support\Reports;
 
+use App\Enums\DeviceType;
 use App\Enums\PublicationStatus;
 use App\Enums\ReportDimension;
 use App\Enums\ReportMetric;
@@ -11,8 +12,10 @@ use App\Models\ContactCategory;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\Post;
+use App\Models\Project;
 use App\Settings\ContactSettings;
 use App\Support\Value;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,6 +23,7 @@ use Illuminate\Support\Carbon;
  * é "medida × divisão" (funil, efeito dos posts, formulários) fica aqui.
  *
  * @phpstan-import-type Row from Reports
+ * @phpstan-import-type Filters from Reports
  *
  * @phpstan-type Kpi array{metric: ReportMetric, value: float|int|null, previous: float|int|null, change: ?float}
  */
@@ -30,15 +34,21 @@ final class DashboardData
 
     private const EXPLORE_ROUTES = ['projects.index', 'projects.show', 'posts.index', 'posts.show', 'posts.tag', 'about'];
 
-    public function __construct(private Period $period) {}
+    /** Linhas dos quadros curtos; o que passar entra em "Demais". */
+    private const ROW_LIMIT = 5;
+
+    /**
+     * @param  Filters  $filters  valem só para os indicadores e quadros da visão geral
+     */
+    public function __construct(private Period $period, private array $filters = []) {}
 
     /**
      * @return Kpi
      */
     public function kpi(ReportMetric $metric): array
     {
-        $value = Reports::total($metric, $this->period);
-        $previous = Reports::total($metric, $this->period->previous());
+        $value = Reports::total($metric, $this->period, $this->filters);
+        $previous = Reports::total($metric, $this->period->previous(), $this->filters);
 
         return ['metric' => $metric, 'value' => $value, 'previous' => $previous, 'change' => Reports::change($value, $previous)];
     }
@@ -49,29 +59,172 @@ final class DashboardData
     public function overview(): array
     {
         $granularity = $this->period->granularity();
-        $waiting = FormSubmission::query()->where('status', SubmissionStatus::New);
+        $series = fn (ReportMetric $metric): array => Reports::breakdown($metric, $granularity, $this->period, $this->filters);
 
         return [
-            'kpis' => [
-                $this->kpi(ReportMetric::Visitors),
-                $this->kpi(ReportMetric::Submissions),
-                $this->kpi(ReportMetric::Conversion),
-                $this->kpi(ReportMetric::FirstResponse),
-                $this->kpi(ReportMetric::Closed),
-                $this->kpi(ReportMetric::ClosedValue),
-            ],
-            'waiting' => ['count' => (clone $waiting)->count(), 'oldest' => (clone $waiting)->min('created_at')],
-            'visitors' => Reports::breakdown(ReportMetric::Visitors, $granularity, $this->period),
-            'submissions' => Reports::breakdown(ReportMetric::Submissions, $granularity, $this->period),
-            'posts' => $this->publishedPosts($granularity),
-            'funnel' => $this->funnel(),
-            'categories' => $this->categoryTotals(),
-            'latest' => FormSubmission::query()
-                ->whereIn('status', [SubmissionStatus::New, SubmissionStatus::Contacted])
-                ->latest()
-                ->limit(6)
-                ->get(),
+            'attention' => Attention::items($this->period),
+            'kpis' => array_map(fn (ReportMetric $metric): array => ['kpi' => $this->kpi($metric), 'series' => $metric === ReportMetric::FirstResponse ? [] : $series($metric)], [
+                ReportMetric::Visitors,
+                ReportMetric::Submissions,
+                ReportMetric::Conversion,
+                ReportMetric::Qualified,
+                ReportMetric::Closed,
+                ReportMetric::FirstResponse,
+            ]),
+            'blocks' => array_map(fn (Block $block): array => ['block' => $block, 'data' => $this->block($block)], Block::defaults()),
         ];
+    }
+
+    /**
+     * Dados de um quadro da visão geral.
+     *
+     * @return array<string, mixed>
+     */
+    public function block(Block $block): array
+    {
+        $granularity = $this->period->granularity();
+
+        return match ($block->view) {
+            null => $this->report($block),
+            'timeline' => [
+                'visitors' => Reports::breakdown(ReportMetric::Visitors, $granularity, $this->period, $this->filters),
+                'submissions' => Reports::breakdown(ReportMetric::Submissions, $granularity, $this->period, $this->filters),
+                'posts' => $this->publishedPosts($granularity),
+            ],
+            'funnel' => ['steps' => $this->funnel()],
+            'categories' => ['rows' => $this->categories()],
+            'sources' => ['rows' => $this->crossed(ReportDimension::Source)],
+            'devices' => ['rows' => $this->crossed(ReportDimension::Device)],
+            'statuses' => ['rows' => $this->statuses()],
+            'projects' => ['rows' => $this->mostViewed('projects.show', Project::class)],
+            'posts' => ['rows' => $this->mostViewed('posts.show', Post::class)],
+            'latest' => ['rows' => $this->latest()],
+            default => [],
+        };
+    }
+
+    /**
+     * Quadro montado sobre o motor. Os filtros do quadro vencem os da tela na mesma
+     * chave. Perguntas com opções diferentes por formulário mostram um tipo por vez.
+     *
+     * @return array{rows: list<Row>, total: float|int|null, format: string, filters: string}
+     */
+    private function report(Block $block): array
+    {
+        $metric = $block->metric ?? ReportMetric::Submissions;
+        $dimension = $block->dimension;
+        $own = $block->filters;
+        $filters = [...$this->filters, ...$own];
+
+        if ($dimension === ReportDimension::Answer && count($filters['category'] ?? []) !== 1 && Reports::hasMixedOptions((string) $block->answerKey)) {
+            $category = Reports::topCategoryFor((string) $block->answerKey, $this->period, $filters);
+
+            if ($category !== null) {
+                $own['category'] = $filters['category'] = [$category];
+            }
+        }
+
+        $isOpen = in_array($dimension, [ReportDimension::City, ReportDimension::Page, ReportDimension::Campaign], true)
+            || ($dimension === ReportDimension::Answer && Reports::questionOptions((string) $block->answerKey) === []);
+
+        return [
+            'rows' => $block->format === 'number' || $dimension === null ? [] : Reports::breakdown($metric, $dimension, $this->period, $filters, $isOpen ? self::ROW_LIMIT : 0, $block->answerKey),
+            'total' => $block->format === 'number' ? Reports::total($metric, $this->period, $filters) : null,
+            'format' => $metric->format(),
+            'filters' => implode(', ', Reports::filterLabels($own)),
+        ];
+    }
+
+    /**
+     * Visitantes, pedidos, conversão e fechados por origem ou aparelho.
+     *
+     * @return list<array{label: string, visitors: float|int, submissions: float|int, conversion: ?float, closed: float|int}>
+     */
+    private function crossed(ReportDimension $dimension): array
+    {
+        $values = fn (ReportMetric $metric): array => array_column(Reports::breakdown($metric, $dimension, $this->period, $this->filters), 'value', 'key');
+        $visitors = $values(ReportMetric::Visitors);
+        $submissions = $values(ReportMetric::Submissions);
+        $closed = $values(ReportMetric::Closed);
+        $rows = [];
+
+        foreach ($dimension === ReportDimension::Source ? TrafficSource::cases() : DeviceType::cases() as $case) {
+            $isExcluded = isset($this->filters[$dimension->value]) && ! in_array($case->value, $this->filters[$dimension->value], true);
+
+            // "Navegação interna" não é uma origem: a visita já estava no site.
+            if ($case === TrafficSource::Internal || $isExcluded) {
+                continue;
+            }
+
+            $rows[] = [
+                'label' => $case->getLabel(),
+                'visitors' => $visitors[$case->value] ?? 0,
+                'submissions' => $submissions[$case->value] ?? 0,
+                'conversion' => Reports::ratio($submissions[$case->value] ?? 0, $visitors[$case->value] ?? 0),
+                'closed' => $closed[$case->value] ?? 0,
+            ];
+        }
+
+        usort($rows, fn (array $a, array $b): int => $b['visitors'] <=> $a['visitors']);
+
+        return $rows;
+    }
+
+    /**
+     * Situação atual dos pedidos do período, na ordem do atendimento.
+     *
+     * @return list<array{label: string, value: float|int, share: ?float}>
+     */
+    private function statuses(): array
+    {
+        $values = array_column(Reports::breakdown(ReportMetric::Submissions, ReportDimension::Status, $this->period, $this->filters), 'value', 'key');
+        $total = array_sum($values);
+
+        return array_map(fn (SubmissionStatus $status): array => [
+            'label' => $status->getLabel(),
+            'value' => $values[$status->value] ?? 0,
+            'share' => Reports::ratio($values[$status->value] ?? 0, $total),
+        ], SubmissionStatus::cases());
+    }
+
+    /**
+     * Projetos ou posts com mais visitantes, pelo título.
+     *
+     * @param  class-string<Project>|class-string<Post>  $model
+     * @return list<Row>
+     */
+    private function mostViewed(string $route, string $model): array
+    {
+        $views = Reports::base(ReportMetric::VIEWS, $this->period, $this->filters)
+            ->where('route', $route)
+            ->selectRaw('path, COUNT(DISTINCT visitor) as total')
+            ->groupBy('path')
+            ->orderByDesc('total')
+            ->limit(self::ROW_LIMIT)
+            ->pluck('total', 'path');
+        $slugs = $views->keys()->map(fn (mixed $path): string => basename(Value::string($path)));
+        $titles = $model::query()->whereIn('slug', $slugs)->pluck('title', 'slug');
+        $rows = [];
+
+        foreach ($views as $path => $total) {
+            $slug = basename((string) $path);
+            $rows[] = ['key' => $slug, 'label' => Value::string($titles[$slug] ?? $slug), 'value' => (int) Value::string($total)];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Pedidos em aberto mais recentes, em qualquer data.
+     *
+     * @return Collection<int, FormSubmission>
+     */
+    private function latest(): Collection
+    {
+        $query = FormSubmission::query()->whereIn('status', [SubmissionStatus::New, SubmissionStatus::Contacted]);
+        Reports::applyFilters($query->getQuery(), ReportMetric::SUBMISSIONS, $this->filters);
+
+        return $query->latest()->limit(6)->get();
     }
 
     /**
@@ -79,29 +232,8 @@ final class DashboardData
      */
     public function traffic(): array
     {
-        $sources = [];
-
-        foreach (TrafficSource::cases() as $source) {
-            if ($source === TrafficSource::Internal) {
-                continue;
-            }
-
-            $filters = ['source' => [$source->value]];
-            $visitors = Reports::total(ReportMetric::Visitors, $this->period, $filters);
-            $submissions = Reports::total(ReportMetric::Submissions, $this->period, $filters);
-            $sources[] = [
-                'label' => $source->getLabel(),
-                'visitors' => $visitors ?? 0,
-                'submissions' => $submissions ?? 0,
-                'conversion' => Reports::ratio($submissions, $visitors),
-                'closed' => Reports::total(ReportMetric::Closed, $this->period, $filters) ?? 0,
-            ];
-        }
-
-        usort($sources, fn (array $a, array $b): int => $b['visitors'] <=> $a['visitors']);
-
         return [
-            'sources' => $sources,
+            'sources' => $this->crossed(ReportDimension::Source),
             'heatmap' => Reports::matrix(ReportMetric::Visitors, ReportDimension::Weekday, ReportDimension::Hour, $this->period),
             'heatmapSubmissions' => Reports::matrix(ReportMetric::Submissions, ReportDimension::Weekday, ReportDimension::Hour, $this->period),
             'devices' => Reports::breakdown(ReportMetric::Visitors, ReportDimension::Device, $this->period),
@@ -147,11 +279,11 @@ final class DashboardData
      */
     public function funnel(): array
     {
-        $visitors = fn (?array $routes = null): int => (int) Reports::base(ReportMetric::VIEWS, $this->period)
+        $visitors = fn (?array $routes = null): int => (int) Reports::base(ReportMetric::VIEWS, $this->period, $this->filters)
             ->when($routes !== null, fn ($query) => $query->whereIn('route', $routes))
             ->distinct()
             ->count('visitor');
-        $submissions = Reports::base(ReportMetric::SUBMISSIONS, $this->period);
+        $submissions = Reports::base(ReportMetric::SUBMISSIONS, $this->period, $this->filters);
 
         return [
             ['label' => Value::string(__('reports.funnel.visitors')), 'value' => $visitors()],
@@ -340,16 +472,23 @@ final class DashboardData
     }
 
     /**
-     * Pedidos do período por tipo, do maior para o menor, com a cor de cada um.
+     * Pedidos do período por tipo, do maior para o menor, com a cor de cada um e
+     * quantos viraram projeto.
      *
-     * @return list<array{key: string, label: string, value: float|int|null, color: string}>
+     * @return list<array{key: string, label: string, value: float|int|null, color: string, closed: float|int, share: ?float}>
      */
-    private function categoryTotals(): array
+    public function categories(): array
     {
-        $rows = Reports::breakdown(ReportMetric::Submissions, ReportDimension::Category, $this->period, limit: self::CATEGORY_LIMIT);
+        $rows = Reports::breakdown(ReportMetric::Submissions, ReportDimension::Category, $this->period, $this->filters, self::CATEGORY_LIMIT);
+        $closed = array_column(Reports::breakdown(ReportMetric::Closed, ReportDimension::Category, $this->period, $this->filters), 'value', 'key');
         $slots = CategoryColors::slots(array_column($rows, 'key'));
+        $named = array_sum(array_intersect_key($closed, array_column($rows, null, 'key')));
 
-        return array_map(fn (array $row): array => [...$row, 'color' => CategoryColors::css($slots[$row['key']] ?? null)], $rows);
+        return array_map(function (array $row) use ($closed, $slots, $named): array {
+            $won = $row['key'] === Reports::OTHER.'_rest' ? array_sum($closed) - $named : ($closed[$row['key']] ?? 0);
+
+            return [...$row, 'color' => CategoryColors::css($slots[$row['key']] ?? null), 'closed' => $won, 'share' => Reports::ratio($won, $row['value'])];
+        }, $rows);
     }
 
     /**

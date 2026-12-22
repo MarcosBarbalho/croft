@@ -23,8 +23,6 @@ final class SubmissionNotices
     /** Perguntas cuja resposta pode ir ao Telegram (chaves exatas). */
     private const array NAME_KEYS = ['nome', 'name', 'nome_completo', 'seu_nome'];
 
-    private const array CITY_KEYS = ['cidade', 'city', 'cidade_do_imovel', 'cidade_da_obra', 'cidade_do_projeto'];
-
     public static function dispatch(FormSubmission $submission): void
     {
         $settings = app(NotificationSettings::class);
@@ -71,7 +69,7 @@ final class SubmissionNotices
     public static function telegramText(FormSubmission $submission): string
     {
         $name = self::clean($submission->answerTo(self::NAME_KEYS));
-        $city = self::clean($submission->answerTo(self::CITY_KEYS) ?? $submission->city);
+        $city = self::clean($submission->answerTo(FormSubmission::CITY_KEYS) ?? $submission->city);
 
         return implode("\n", array_filter([
             __('notices.message.title', ['type' => self::type($submission)]),

@@ -3,9 +3,11 @@
 use App\Enums\ReportDimension;
 use App\Enums\ReportMetric;
 use App\Enums\SubmissionStatus;
+use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\PageView;
 use App\Models\Post;
+use App\Support\Reports\Attention;
 use App\Support\Reports\CategoryColors;
 use App\Support\Reports\DashboardData;
 use App\Support\Reports\Format;
@@ -128,7 +130,7 @@ it('sums the smaller categories into "Demais" so the charts match the total', fu
     expect($series)->toHaveCount(6)
         ->and($series[5]['label'])->toBe('Demais')
         ->and($totals)->toBe([3, 3, 3, 3, 3, 3])
-        ->and(array_sum(array_column($data->overview()['categories'], 'value')))->toBe(18);
+        ->and(array_sum(array_column($data->categories(), 'value')))->toBe(18);
 });
 
 it('shows the effect of a post only after its 7 days are complete', function (): void {
@@ -152,7 +154,7 @@ it('keeps the color of a category when its ranking or the period changes', funct
     $colors = function (string $period): array {
         $data = new DashboardData(Period::resolve($period));
 
-        return [array_column($data->overview()['categories'], 'color', 'label'), array_column($data->pipeline()['byCategory'], 'color', 'label')];
+        return [array_column($data->categories(), 'color', 'label'), array_column($data->pipeline()['byCategory'], 'color', 'label')];
     };
     $expected = ['Residencial' => 'var(--tdash-cat-1)', 'Reforma' => 'var(--tdash-cat-2)', 'Outro' => 'var(--tdash-cat-3)'];
 
@@ -167,4 +169,39 @@ it('never repeats a color among the categories shown together', function (): voi
     }
 
     expect(CategoryColors::slots(['Tipo 1', 'Tipo 2', 'Tipo 9']))->toBe(['Tipo 1' => 1, 'Tipo 2' => 2, 'Tipo 9' => 3]);
+});
+
+it('merges answers that differ only in case or spaces', function (): void {
+    foreach (['Campinas', 'campinas ', 'Campinas', 'Santos'] as $city) {
+        reportRequest('2026-12-10 09:00', ['data' => [['key' => 'cidade', 'label' => 'Cidade', 'value' => $city]]]);
+    }
+
+    $rows = Reports::breakdown(ReportMetric::Submissions, ReportDimension::Answer, Period::resolve('30d'), answerKey: 'cidade');
+
+    expect(array_column($rows, 'value', 'label'))->toBe(['Campinas' => 3, 'Santos' => 1]);
+});
+
+it('keeps the order of the options of a choice question', function (): void {
+    Form::factory()->create(['groups' => [['title' => null, 'fields' => [
+        ['key' => 'faixa', 'type' => 'select', 'label' => 'Faixa', 'options' => ['Baixa', 'Média', 'Alta']],
+    ]]]]);
+
+    foreach (['Alta', 'Alta', 'Média', 'Média', 'Média', 'Baixa'] as $answer) {
+        reportRequest('2026-12-10 09:00', ['data' => [['key' => 'faixa', 'label' => 'Faixa', 'value' => $answer]]]);
+    }
+
+    $rows = Reports::breakdown(ReportMetric::Submissions, ReportDimension::Answer, Period::resolve('30d'), answerKey: 'faixa');
+
+    expect(array_column($rows, 'label'))->toBe(['Baixa', 'Média', 'Alta']);
+});
+
+it('lists what needs attention and hides what is at zero', function (): void {
+    reportRequest('2026-06-01 09:00');
+    reportRequest('2026-06-01 09:00', ['status' => SubmissionStatus::Contacted, 'status_changed_at' => now()->subDays(31)]);
+    reportRequest('2026-06-01 09:00', ['status' => SubmissionStatus::Contacted, 'status_changed_at' => now()->subDays(29)]);
+
+    $items = Attention::items(Period::resolve('30d'));
+
+    expect(array_column($items, 'value', 'key'))->toBe(['unanswered' => '1', 'stalled_contacted' => '1'])
+        ->and($items[0]['help'])->toContain('01/06/2026');
 });

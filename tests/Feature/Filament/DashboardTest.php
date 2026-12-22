@@ -32,7 +32,7 @@ it('switches tabs and periods', function (string $tab, string $text): void {
         ->set('until', '2026-01-31')
         ->assertSee('01/01/2026 – 31/01/2026');
 })->with([
-    'overview' => ['overview', 'Pedidos por tipo'],
+    'overview' => ['overview', 'O que pedem e o que fecha'],
     'traffic' => ['traffic', 'Horários de pico'],
     'pipeline' => ['pipeline', 'Proteção contra spam'],
 ]);
@@ -45,4 +45,11 @@ it('is visible to Support too', function (): void {
 
 it('opens with an invalid date in the URL', function (): void {
     $this->get(Dashboard::getUrl(['period' => 'custom', 'from' => 'abc', 'until' => '2026-12-01']))->assertOk();
+});
+
+it('renders the overview with an empty database', function (): void {
+    Livewire::test(Dashboard::class)
+        ->assertOk()
+        ->assertSee('Nenhuma resposta a esta pergunta no período.')
+        ->assertDontSee('sem resposta');
 });

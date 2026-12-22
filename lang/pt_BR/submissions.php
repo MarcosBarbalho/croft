@@ -21,6 +21,7 @@ return [
         'project_value' => 'Valor do projeto',
         'project_value_help' => 'Opcional. Soma no valor fechado e no ticket médio do dashboard.',
         'contacted_at' => 'Primeira resposta',
+        'stalled' => 'Parados há mais de :days dias',
         'status_changed_at' => 'Status mudou em',
         'consented_at' => 'Aceite da privacidade',
         'source' => 'Origem',
