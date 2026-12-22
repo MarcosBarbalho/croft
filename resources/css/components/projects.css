@@ -421,26 +421,26 @@
     }
 }
 
+/* Fotos sempre inteiras, no formato original (sem recorte nem zoom). Fotos verticais
+   são limitadas pela altura da tela e ficam mais estreitas que a coluna. */
 .gallery-photo {
     margin: 0;
 
     & a {
         position: relative;
         display: block;
+        width: fit-content;
+        max-width: 100%;
         overflow: hidden;
         border-radius: var(--radius-md);
     }
 
     & img {
         display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.6s ease;
-    }
-
-    & a:hover img {
-        transform: scale(1.02);
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: min(85vh, 56rem);
     }
 
     & figcaption {
@@ -451,8 +451,7 @@
 }
 
 .gallery-row--full .gallery-photo a {
-    aspect-ratio: 16 / 9;
-    max-height: 45rem;
+    margin-inline: auto;
 
     @media (width < 48rem) {
         border-radius: 0;
@@ -473,16 +472,8 @@
     @media (width >= 48rem) {
         grid-template-columns: 7fr 5fr;
 
-        & > :nth-child(1) a {
-            aspect-ratio: 4 / 5;
-        }
-
         & > :nth-child(2) {
             margin-top: clamp(4rem, 2rem + 8vw, 12.5rem);
-
-            & a {
-                aspect-ratio: 4 / 3.2;
-            }
         }
     }
 
@@ -494,18 +485,10 @@
         & > :nth-child(1) {
             width: 82%;
             margin-left: auto;
-
-            & a {
-                aspect-ratio: 4 / 5;
-            }
         }
 
         & > :nth-child(2) {
             width: 70%;
-
-            & a {
-                aspect-ratio: 4 / 3;
-            }
         }
     }
 }
@@ -515,11 +498,10 @@
     justify-content: flex-end;
 
     & .gallery-photo {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
         width: 75%;
-    }
-
-    & a {
-        aspect-ratio: 3 / 2;
     }
 
     @media (width < 48rem) {
@@ -555,6 +537,13 @@
     }
 }
 
+/* Antes e depois ocupa a linha; no celular, com respiro nas laterais. */
+.gallery-row--compare {
+    @media (width < 48rem) {
+        padding-inline: var(--container-padding);
+    }
+}
+
 .gallery-row__text {
     display: grid;
     gap: var(--space-4);
@@ -564,4 +553,142 @@
     margin-top: var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+}
+
+/* Antes e depois: a foto de antes define o formato; a de depois aparece inteira por
+   cima, revelada a partir da alça. Sem JS (sem .is-ready), as duas lado a lado. */
+.before-after {
+    margin: 0;
+
+    & figcaption {
+        margin-top: var(--space-3);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+}
+
+.before-after__frame {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+
+    & img {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: min(85vh, 56rem);
+        border-radius: var(--radius-md);
+    }
+
+    .is-ready & {
+        display: block;
+        overflow: hidden;
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+        user-select: none;
+
+        & img {
+            border-radius: 0;
+        }
+
+        /* Linha da divisão. */
+        &::after {
+            position: absolute;
+            inset-block: 0;
+            left: var(--position);
+            width: 2px;
+            background: #e6edf3;
+            box-shadow: 0 0 0.5rem rgb(0 0 0 / 0.4);
+            content: '';
+            pointer-events: none;
+            transform: translateX(-50%);
+        }
+    }
+}
+
+.before-after__before,
+.before-after__after {
+    position: relative;
+}
+
+.is-ready .before-after__after {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--position));
+
+    & img {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+    }
+}
+
+.before-after__label {
+    position: absolute;
+    top: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: rgb(11 13 16 / 0.65);
+    color: #e6edf3;
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.before-after__label--before {
+    left: var(--space-4);
+}
+
+.before-after__label--after {
+    right: var(--space-4);
+}
+
+.before-after__range {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    appearance: none;
+}
+
+.before-after__handle {
+    display: none;
+
+    .is-ready & {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: var(--position);
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 2px solid #e6edf3;
+        border-radius: var(--radius-pill);
+        background: rgb(11 13 16 / 0.7);
+        color: #e6edf3;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+
+        & svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
+
+    .before-after__range:focus-visible + & {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+    }
 }

@@ -29,7 +29,7 @@ return [
         'cover' => 'Cover',
     ],
     'gallery' => [
-        'help' => 'Photos and videos in display order. The site lays them out on its own: one wide photo, two side by side, one offset, and repeat. Each video takes its own row.',
+        'help' => 'Photos and videos in display order. The site lays them out on its own: one wide photo, two side by side, one offset, and repeat. Each video and each before-and-after takes its own row. Photos appear whole, in their original format.',
         'add' => 'Add to gallery',
         'photo' => 'Photo',
         'video' => 'Video',
@@ -42,6 +42,14 @@ return [
     ],
     'categories' => [
         'residential' => 'Residential',
+        'compare' => 'Before and after',
+        'before_image' => 'Before photo',
+        'after_image' => 'After photo',
+        'before_label' => 'Before label',
+        'after_label' => 'After label',
+        'before_default' => 'Before',
+        'after_default' => 'After',
+        'compare_handle' => 'Drag to compare before and after',
         'commercial' => 'Commercial',
         'interiors' => 'Interiors',
     ],

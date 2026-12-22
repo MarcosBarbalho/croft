@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Support\Images\ContentImage;
 use App\Support\Images\SectionImage;
 use App\Support\Pages\ImageField;
+use App\Support\Projects\ProjectGallery;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 
@@ -97,6 +98,34 @@ final class SeedImages
     public function randomSection(array $kinds): array
     {
         return $this->section($this->one($kinds));
+    }
+
+    /**
+     * Itens de galeria (fotos) sorteados entre os tipos pedidos, com a legenda do catálogo.
+     *
+     * @param  list<string>  $kinds
+     * @param  list<string>  $except
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    public function galleryPhotos(array $kinds, int $count, array $except = []): array
+    {
+        return array_map(fn (string $name): array => [
+            'type' => ProjectGallery::PHOTO,
+            'data' => ['image' => $this->section($name), 'caption' => $this->caption($name)],
+        ], $this->random($kinds, $count, $except));
+    }
+
+    /**
+     * Item de antes e depois com duas fotos do catálogo.
+     *
+     * @return array{type: string, data: array<string, mixed>}
+     */
+    public function compare(string $before, string $after, ?string $caption = null): array
+    {
+        return [
+            'type' => ProjectGallery::COMPARE,
+            'data' => ['before' => $this->section($before), 'after' => $this->section($after), 'caption' => $caption],
+        ];
     }
 
     public function caption(string $name): ?string

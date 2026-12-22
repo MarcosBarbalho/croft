@@ -9,15 +9,17 @@ use App\Support\Value;
 
 /**
  * Monta as linhas da galeria a partir dos itens do painel. As fotos seguidas
- * entram no ciclo de layouts (larga, par, deslocada); um vídeo ocupa a própria
- * linha e não avança o ciclo. Itens inválidos (sem arquivo, link não suportado)
- * são ignorados.
+ * entram no ciclo de layouts (larga, par, deslocada); um vídeo ou um antes e depois
+ * ocupa a própria linha e não avança o ciclo. Itens inválidos (sem arquivo, link não
+ * suportado) são ignorados.
  */
 final class ProjectGallery
 {
     public const string PHOTO = 'photo';
 
     public const string VIDEO = 'video';
+
+    public const string COMPARE = 'compare';
 
     /** Máximo de itens na galeria de um projeto. */
     public const int MAX_ITEMS = 24;
@@ -50,6 +52,10 @@ final class ProjectGallery
                 array_push($rows, ...self::photoRows($pending, $step));
                 $pending = [];
                 $rows[] = new GalleryRow('video', video: $video);
+            } elseif ($type === self::COMPARE && ($compare = self::compare($data)) !== null) {
+                array_push($rows, ...self::photoRows($pending, $step));
+                $pending = [];
+                $rows[] = new GalleryRow('compare', compare: $compare);
             }
         }
 
@@ -105,6 +111,29 @@ final class ProjectGallery
         $image = SectionImage::resolve($data['image'] ?? null);
 
         return $image === null ? null : new GalleryPhoto($image, Value::string($data['caption'] ?? null));
+    }
+
+    /**
+     * Antes e depois a partir dos dados do painel (também usado pelo bloco do editor).
+     *
+     * @param  array<mixed>  $data
+     */
+    public static function compare(array $data): ?GalleryCompare
+    {
+        $before = SectionImage::resolve($data['before'] ?? null);
+        $after = SectionImage::resolve($data['after'] ?? null);
+
+        if ($before === null || $after === null) {
+            return null;
+        }
+
+        return new GalleryCompare(
+            before: $before,
+            after: $after,
+            beforeLabel: Value::string($data['before_label'] ?? null) ?: __('projects.gallery.before_default'),
+            afterLabel: Value::string($data['after_label'] ?? null) ?: __('projects.gallery.after_default'),
+            caption: Value::string($data['caption'] ?? null),
+        );
     }
 
     /**

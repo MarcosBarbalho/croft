@@ -29,7 +29,7 @@ return [
         'cover' => 'Capa',
     ],
     'gallery' => [
-        'help' => 'Fotos e vídeos na ordem em que aparecem. O site monta o layout sozinho: uma foto larga, duas lado a lado, uma deslocada, e repete. Cada vídeo ocupa uma linha própria.',
+        'help' => 'Fotos e vídeos na ordem em que aparecem. O site monta o layout sozinho: uma foto larga, duas lado a lado, uma deslocada, e repete. Cada vídeo e cada antes e depois ocupam uma linha própria. As fotos aparecem inteiras, no formato original.',
         'add' => 'Adicionar à galeria',
         'photo' => 'Foto',
         'video' => 'Vídeo',
@@ -42,6 +42,14 @@ return [
     ],
     'categories' => [
         'residential' => 'Residencial',
+        'compare' => 'Antes e depois',
+        'before_image' => 'Foto de antes',
+        'after_image' => 'Foto de depois',
+        'before_label' => 'Rótulo de antes',
+        'after_label' => 'Rótulo de depois',
+        'before_default' => 'Antes',
+        'after_default' => 'Depois',
+        'compare_handle' => 'Arraste para comparar antes e depois',
         'commercial' => 'Comercial',
         'interiors' => 'Interiores',
     ],

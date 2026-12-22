@@ -5,12 +5,8 @@ namespace App\Filament\Resources\Projects\Schemas;
 use App\Enums\ProjectCategory;
 use App\Enums\ProjectSituation;
 use App\Enums\PublicationStatus;
-use App\Support\Embeds\EmbedUrl;
+use App\Filament\Forms\Components\GalleryBuilder;
 use App\Support\Pages\ImageField;
-use App\Support\Projects\ProjectGallery;
-use Closure;
-use Filament\Forms\Components\Builder;
-use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -22,7 +18,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 class ProjectForm
@@ -78,7 +73,7 @@ class ProjectForm
                     Section::make(__('projects.sections.gallery'))
                         ->description(__('projects.gallery.help'))
                         ->schema([
-                            self::gallery(),
+                            GalleryBuilder::make('gallery'),
                         ]),
                 ])->columnSpan(['lg' => 2]),
 
@@ -133,57 +128,6 @@ class ProjectForm
                             ImageField::make('cover', __('projects.cover'), '2400 × 1600 px')->columns(1),
                         ]),
                 ])->columnSpan(['lg' => 1]),
-            ]);
-    }
-
-    /**
-     * Galeria: fotos e vídeos em ordem livre; o layout é definido pelo site.
-     */
-    private static function gallery(): Builder
-    {
-        return Builder::make('gallery')
-            ->hiddenLabel()
-            ->addActionLabel(__('projects.gallery.add'))
-            ->maxItems(ProjectGallery::MAX_ITEMS)
-            ->reorderableWithButtons()
-            ->collapsible()
-            ->blockNumbers(false)
-            ->blocks([
-                Block::make(ProjectGallery::PHOTO)
-                    ->label(__('projects.gallery.photo'))
-                    ->icon(Heroicon::OutlinedPhoto)
-                    ->schema([
-                        ImageField::make('image', __('projects.gallery.image'), '2400 × 1600 px', required: true),
-                        TextInput::make('caption')
-                            ->label(__('projects.gallery.caption'))
-                            ->maxLength(255),
-                    ]),
-                Block::make(ProjectGallery::VIDEO)
-                    ->label(__('projects.gallery.video'))
-                    ->icon(Heroicon::OutlinedPlayCircle)
-                    ->schema([
-                        TextInput::make('url')
-                            ->label(__('projects.gallery.video_url'))
-                            ->helperText(__('projects.gallery.video_url_help'))
-                            ->placeholder('https://www.youtube.com/watch?v=…')
-                            ->url()
-                            ->required()
-                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
-                                if (EmbedUrl::parse(is_string($value) ? $value : null) === null) {
-                                    $fail(__('rich-content.embed.unsupported'));
-                                }
-                            }),
-                        TextInput::make('title')
-                            ->label(__('projects.gallery.video_title'))
-                            ->maxLength(80),
-                        Textarea::make('text')
-                            ->label(__('projects.gallery.video_text'))
-                            ->rows(3)
-                            ->maxLength(400),
-                        TextInput::make('caption')
-                            ->label(__('projects.gallery.caption'))
-                            ->maxLength(255),
-                    ]),
             ]);
     }
 

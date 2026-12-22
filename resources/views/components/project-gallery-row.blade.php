@@ -4,7 +4,11 @@
 --}}
 @props(['row'])
 
-@if ($row->layout === 'video')
+@if ($row->layout === 'compare')
+    <div class="gallery-row gallery-row--compare">
+        <x-before-after :compare="$row->compare" />
+    </div>
+@elseif ($row->layout === 'video')
     <div class="gallery-row gallery-row--video">
         @if ($row->video->title !== '' || $row->video->text !== '')
             <div class="gallery-row__text">

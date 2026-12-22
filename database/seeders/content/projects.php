@@ -3,7 +3,8 @@
 /*
  * Projetos de exemplo do portfólio (dados fictícios, textos no contexto do escritório).
  * cover: foto fixa (combina com o texto); gallery: fotos sorteadas entre os tipos do
- * catálogo (database/seeders/content/images.php), com a legenda do catálogo.
+ * catálogo (database/seeders/content/images.php), com a legenda do catálogo;
+ * compare (opcional): [antes, depois, legenda], um antes e depois na galeria.
  */
 return [
     [
@@ -75,6 +76,7 @@ return [
         'days_ago' => 10,
         'cover' => 'predio-tijolo-modulos-escuros',
         'gallery' => ['kinds' => ['construction'], 'count' => 5],
+        'compare' => ['obra-estrutura-de-concreto', 'predio-tijolo-modulos-escuros', 'A estrutura de concreto e o edifício concluído, com tijolo aparente e volumes metálicos.'],
     ],
     [
         'title' => 'Torre Encaixe',

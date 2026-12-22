@@ -97,3 +97,21 @@ it('groups gallery photos into the layout cycle', function (): void {
     // Ciclo larga → par → deslocada; a foto com caminho inválido é ignorada.
     expect($layouts)->toBe(['full:1', 'pair:2', 'offset:1', 'full:1']);
 });
+
+it('puts a before-and-after in its own row without advancing the cycle', function (): void {
+    $image = ['path' => 'pages/0f8fad5b-d9cb-469f-a165-70867728950e-1280.webp', 'alt' => 'Foto'];
+    $photo = ['type' => 'photo', 'data' => ['image' => $image]];
+
+    $rows = ProjectGallery::rows([
+        $photo,
+        ['type' => 'compare', 'data' => ['before' => $image, 'after' => $image, 'before_label' => 'Obra']],
+        ['type' => 'compare', 'data' => ['before' => $image]],
+        $photo,
+        $photo,
+    ]);
+
+    // O antes e depois sem a segunda foto é ignorado; o rótulo vazio usa o padrão.
+    expect(array_map(fn (GalleryRow $row): string => $row->layout, $rows))->toBe(['full', 'compare', 'pair'])
+        ->and($rows[1]->compare?->beforeLabel)->toBe('Obra')
+        ->and($rows[1]->compare?->afterLabel)->toBe(__('projects.gallery.after_default'));
+});

@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import focus from '@alpinejs/focus';
+import beforeAfter from './components/before-after';
 import carousel from './components/carousel';
 import contactForm from './components/contact-form';
 import decorLine from './components/decor-line';
@@ -10,6 +11,7 @@ import toc from './components/toc';
 
 Alpine.plugin(collapse);
 Alpine.plugin(focus);
+Alpine.data('beforeAfter', beforeAfter);
 Alpine.data('carousel', carousel);
 Alpine.data('contactForm', contactForm);
 Alpine.data('decorLine', decorLine);
