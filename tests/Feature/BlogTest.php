@@ -84,7 +84,7 @@ it('lays out the first page as feature, two cards and rows', function (): void {
         ->assertSeeInOrder([$posts[0]->title, $posts[1]->title, $posts[2]->title, __('pages.blog.more'), $posts[3]->title]);
 });
 
-it('filters by tag with the pill marked as current', function (): void {
+it('filters by tag with a menu showing the active tag and post counts', function (): void {
     $tag = Tag::factory()->create(['name' => 'Materiais']);
     $tagged = Post::factory()->published()->create(['title' => 'Sobre pedra']);
     $tagged->tags()->attach($tag);
@@ -94,7 +94,12 @@ it('filters by tag with the pill marked as current', function (): void {
         ->assertOk()
         ->assertSee('Sobre pedra')
         ->assertDontSee('Outro assunto')
-        ->assertSeeInOrder(['aria-current="page"', 'Materiais'], false);
+        ->assertSeeInOrder(['tag-filter__value', 'Materiais', 'aria-current="page"', 'Materiais', 'tag-filter__count">1<'], false)
+        ->assertSee(__('pages.blog.clear_filter'));
+
+    $this->get(route('posts.index'))
+        ->assertSeeInOrder(['tag-filter__value', __('pages.blog.all'), 'aria-current="page"', 'tag-filter__count">2<'], false)
+        ->assertDontSee(__('pages.blog.clear_filter'));
 });
 
 it('shows the reading time, the author box and related posts on a post', function (): void {

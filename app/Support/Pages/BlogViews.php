@@ -35,8 +35,23 @@ final class BlogViews
             'posts' => $posts,
             'tag' => $tag,
             // Só tags com ao menos um post publicado viram filtro.
-            'tags' => Tag::query()->whereHas('posts', fn (Builder $posts) => $posts->published())->orderBy('name')->get(),
+            'tags' => Tag::query()
+                ->whereHas('posts', fn (Builder $posts) => $posts->published())
+                ->withCount(['posts' => self::onlyPublished(...)])
+                ->orderBy('name')
+                ->get(),
+            'publishedCount' => Post::published()->count(),
         ]);
+    }
+
+    /**
+     * Restringe a contagem de posts de cada tag aos publicados.
+     *
+     * @param  Builder<Post>  $posts
+     */
+    private static function onlyPublished(Builder $posts): void
+    {
+        $posts->published();
     }
 
     public static function post(Post $post, bool $isPreview): View

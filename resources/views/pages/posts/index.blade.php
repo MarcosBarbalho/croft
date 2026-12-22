@@ -12,12 +12,47 @@
 <x-layouts.app :title="$title" :description="$header->data['intro'] ?? null">
     @include($header->view, [...$header->data, 'count' => null])
 
+    {{-- Filtro por tag: botão com o filtro ativo que abre um menu flutuante (funciona sem JS via <details>). --}}
     @if ($tags->isNotEmpty())
-        <nav class="filter-pills container" aria-label="{{ __('pages.blog.filter_label') }}">
-            <a class="filter-pill" href="{{ route('posts.index') }}" @if (! $tag) aria-current="page" @endif>{{ __('pages.blog.all') }}</a>
-            @foreach ($tags as $option)
-                <a class="filter-pill" href="{{ route('posts.tag', $option->slug) }}" @if ($tag?->is($option)) aria-current="page" @endif>{{ $option->name }}</a>
-            @endforeach
+        <nav class="tag-filter container" aria-label="{{ __('pages.blog.filter_label') }}">
+            <details
+                class="tag-filter__menu"
+                x-data
+                x-on:click.outside="$el.open = false"
+                x-on:keydown.escape.prevent="$el.open = false; $el.querySelector('summary').focus()"
+                x-on:keydown.down.prevent="$focus.within($refs.options).wrap().next()"
+                x-on:keydown.up.prevent="$focus.within($refs.options).wrap().previous()"
+            >
+                <summary @class(['tag-filter__button', 'tag-filter__button--active' => $tag])>
+                    <span class="tag-filter__label">{{ __('pages.blog.filter_button') }}</span>
+                    <span class="tag-filter__value">{{ $tag?->name ?? __('pages.blog.all') }}</span>
+                    <x-heroicon-m-chevron-down class="tag-filter__chevron" />
+                </summary>
+
+                <ul class="tag-filter__options" x-ref="options" role="list">
+                    <li>
+                        <a class="tag-filter__option" href="{{ route('posts.index') }}" @if (! $tag) aria-current="page" @endif>
+                            <span>{{ __('pages.blog.all') }}</span>
+                            <span class="tag-filter__count">{{ $publishedCount }}</span>
+                        </a>
+                    </li>
+                    @foreach ($tags as $option)
+                        <li>
+                            <a class="tag-filter__option" href="{{ route('posts.tag', $option->slug) }}" @if ($tag?->is($option)) aria-current="page" @endif>
+                                <span>{{ $option->name }}</span>
+                                <span class="tag-filter__count">{{ $option->posts_count }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </details>
+
+            @if ($tag)
+                <a class="tag-filter__clear" href="{{ route('posts.index') }}">
+                    <x-heroicon-m-x-mark class="tag-filter__clear-icon" />
+                    {{ __('pages.blog.clear_filter') }}
+                </a>
+            @endif
         </nav>
     @endif
 

@@ -12,6 +12,8 @@ return [
     'blog' => [
         'tag_title' => 'Posts sobre :tag',
         'filter_label' => 'Filtrar por tag',
+        'filter_button' => 'Tag',
+        'clear_filter' => 'Limpar filtro',
         'all' => 'Todos',
         'empty' => 'Nenhum post publicado ainda.',
         'more' => 'Mais posts',
