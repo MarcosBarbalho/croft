@@ -20,6 +20,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 
@@ -149,4 +150,47 @@ it('processes the queue every minute', function (): void {
     $event = collect(app(Schedule::class)->events())->sole(fn (Event $event): bool => str_contains((string) $event->command, 'queue:work'));
 
     expect($event->expression)->toBe('* * * * *')->and($event->command)->toContain('--stop-when-empty');
+});
+
+it('never sends mixed answers, such as name and phone together, to Telegram', function (): void {
+    $text = SubmissionNotices::telegramText(requestWith(['nome_e_telefone' => 'Ana 98888-7777', 'cidade_e_endereco' => 'Rua X, 10', 'cidade_2' => 'Campinas'], ['city' => 'São Paulo']));
+
+    expect($text)->not->toContain('98888')->not->toContain('Rua X')->toContain('Cidade: Campinas');
+});
+
+it('emails only the addresses still on the list', function (): void {
+    Notification::fake();
+    notifyVia(['fica@croft.test']);
+    $submission = requestWith(['nome' => 'Ana']);
+    $removed = $submission->notices()->create(['channel' => NoticeChannel::Email, 'recipient' => 'saiu@croft.test', 'status' => NoticeStatus::Failed]);
+
+    SubmissionNotices::dispatch($submission);
+    SubmissionNotices::resendFailed($submission);
+
+    Notification::assertSentOnDemandTimes(NewSubmission::class, 1);
+    Notification::assertSentOnDemand(NewSubmission::class, fn (NewSubmission $notification, array $channels, AnonymousNotifiable $to): bool => $to->routes['mail'] === 'fica@croft.test');
+    expect($removed->refresh())->status->toBe(NoticeStatus::Failed)->error->toBe(NoticeError::NotConfigured);
+});
+
+it('tries five times in about an hour before giving up', function (): void {
+    config(['queue.default' => 'database']);
+    Http::fake(['api.telegram.org/*' => Http::response(status: 500)]);
+    notifyVia(telegram: true);
+    $submission = requestWith(['nome' => 'Ana']);
+    SubmissionNotices::dispatch($submission);
+    $work = fn () => $this->artisan('queue:work', ['--once' => true, '--sleep' => 0])->run();
+
+    $work();
+
+    foreach ([60, 300, 900, 2400] as $attempt => $seconds) {
+        expect($submission->notices()->sole()->status)->toBe(NoticeStatus::Pending);
+        $this->travel($seconds - 5)->seconds();
+        $work();
+        Http::assertSentCount($attempt + 1);
+        $this->travel(6)->seconds();
+        $work();
+        Http::assertSentCount($attempt + 2);
+    }
+
+    expect($submission->notices()->sole())->status->toBe(NoticeStatus::Failed)->error->toBe(NoticeError::Unavailable);
 });

@@ -185,6 +185,7 @@ it('validates who receives the notices', function (array $state, string $field):
         ->assertHasFormErrors([$field]);
 })->with([
     'invalid email' => [['emails' => ['sem-arroba']], 'notifications.emails.0'],
+    'accented domain' => [['emails' => ['contato@escritório.com.br']], 'notifications.emails.0'],
     'too many emails' => [['emails' => ['a@x.test', 'b@x.test', 'c@x.test', 'd@x.test', 'e@x.test', 'f@x.test']], 'notifications.emails'],
     'missing token' => [['telegram_enabled' => true, 'telegram_chat_id' => '42'], 'notifications.telegram_token'],
     'malformed token' => [['telegram_enabled' => true, 'telegram_chat_id' => '42', 'telegram_token' => '1/../x'], 'notifications.telegram_token'],

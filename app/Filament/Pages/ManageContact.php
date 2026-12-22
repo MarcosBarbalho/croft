@@ -36,6 +36,9 @@ class ManageContact extends SettingsPage
 
     protected static ?int $navigationSort = 21;
 
+    /** Duas classes de configurações: ou as duas são salvas, ou nenhuma. */
+    protected ?bool $hasDatabaseTransactions = true;
+
     /** Limite de redes na lista (definido no código). */
     private const int MAX_SOCIAL_LINKS = 12;
 

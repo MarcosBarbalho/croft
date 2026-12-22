@@ -166,17 +166,22 @@ class FormSubmission extends Model
     }
 
     /**
-     * Cidade do projeto: a resposta "Cidade" ou, sem ela, a aproximada da visita.
+     * Primeira resposta de texto a uma destas perguntas. A chave precisa ser exata
+     * (aceita o sufixo de repetição, "cidade_2"): "Nome e telefone" não vale como nome.
+     *
+     * @param  list<string>  $keys
      */
-    public function projectCity(): ?string
+    public function answerTo(array $keys): ?string
     {
         foreach ($this->data as $answer) {
-            if (str_starts_with($answer['key'], 'cidade') && is_string($answer['value']) && $answer['value'] !== '') {
+            $key = preg_replace('/_\d+$/', '', $answer['key']);
+
+            if (in_array($key, $keys, true) && is_string($answer['value']) && $answer['value'] !== '') {
                 return $answer['value'];
             }
         }
 
-        return $this->city;
+        return null;
     }
 
     public function getActivitylogOptions(): LogOptions

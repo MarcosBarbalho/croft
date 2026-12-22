@@ -47,7 +47,7 @@ class SendSubmissionNotice implements ShouldQueue
 
         try {
             match ($this->notice->channel) {
-                NoticeChannel::Email => $this->sendEmail($submission),
+                NoticeChannel::Email => $this->sendEmail($settings, $submission),
                 NoticeChannel::Telegram => $this->sendTelegram($settings, $submission),
             };
         } catch (NoticeFailed $exception) {
@@ -68,8 +68,13 @@ class SendSubmissionNotice implements ShouldQueue
         $this->notice->markAsFailed($exception instanceof NoticeFailed ? $exception->error : NoticeError::Unavailable);
     }
 
-    private function sendEmail(FormSubmission $submission): void
+    private function sendEmail(NotificationSettings $settings, FormSubmission $submission): void
     {
+        // Quem saiu da lista depois do pedido não recebe mais os dados do visitante.
+        if (! in_array($this->notice->recipient, $settings->emails, true)) {
+            throw new NoticeFailed(NoticeError::NotConfigured);
+        }
+
         try {
             Notification::route('mail', $this->notice->recipient)->notifyNow(new NewSubmission($submission));
         } catch (Throwable $exception) {

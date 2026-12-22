@@ -51,7 +51,7 @@ trait ManagesNotifications
                     ->placeholder(__('notices.settings.emails_placeholder'))
                     ->splitKeys([',', ';', ' ', 'Tab'])
                     ->rules(['array', 'max:'.self::MAX_EMAILS])
-                    ->nestedRecursiveRules(['email', 'max:255', 'distinct:ignore_case'])
+                    ->nestedRecursiveRules(['email:filter', 'max:255', 'distinct:ignore_case'])
                     ->live()
                     ->columnSpanFull(),
                 Toggle::make('telegram_enabled')
