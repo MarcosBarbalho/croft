@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ImageBlock;
 use App\Support\Embeds\EmbedThumbnails;
 use App\Support\Embeds\EmbedUrl;
 use App\Support\Images\ContentImage;
@@ -33,6 +34,36 @@ it('renders an embed as a click-to-load facade', function (): void {
         ->toContain('<template x-if="playing">')
         ->toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
         ->toContain('<figcaption>Visita à obra</figcaption>');
+});
+
+it('shows the zoom badge on the site but not in the editor preview', function (): void {
+    $config = ['image' => 'content/0f8fad5b-d9cb-469f-a165-70867728950e.webp', 'alt' => 'Sala', 'caption' => ''];
+
+    expect(ImageBlock::toHtml($config, []))->toContain('zoom-badge')->toContain('data-gallery-item')
+        ->and(ImageBlock::toPreviewHtml($config))->not->toContain('zoom-badge')->not->toContain('<a ')->toContain('<img');
+});
+
+it('positions an image block, defaulting to wide', function (): void {
+    $image = ['image' => 'content/0f8fad5b-d9cb-469f-a165-70867728950e.webp', 'alt' => 'Sala'];
+
+    expect((string) RichContent::render(customBlock('image', [...$image, 'align' => 'left'])))->toContain('content-figure--left')
+        ->and((string) RichContent::render(customBlock('image', [...$image, 'align' => 'invalid'])))->toContain('content-figure--wide')
+        ->and((string) RichContent::render(customBlock('image', $image)))->toContain('content-figure--wide');
+});
+
+it('renders a pull quote with an optional author and keeps highlights', function (): void {
+    $html = (string) RichContent::render(
+        customBlock('quote', ['quote' => 'Menos é <b>mais</b>', 'author' => 'Rafael']).
+        customBlock('quote', ['quote' => '', 'author' => 'Ninguém']).
+        '<p>Texto com <mark>realce</mark>.</p>'
+    );
+
+    expect($html)
+        ->toContain('class="pull-quote"')
+        ->toContain('Menos é &lt;b&gt;mais&lt;/b&gt;')
+        ->toContain('<figcaption>Rafael</figcaption>')
+        ->not->toContain('Ninguém')
+        ->toContain('<mark>realce</mark>');
 });
 
 it('renders nothing for an embed with an unsupported link', function (): void {

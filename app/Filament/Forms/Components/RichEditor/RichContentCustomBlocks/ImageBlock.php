@@ -2,17 +2,20 @@
 
 namespace App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks;
 
+use App\Enums\ImageAlignment;
 use App\Support\Images\ContentImage;
 use App\Support\Value;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * Imagem no meio do texto, com texto alternativo obrigatório e legenda opcional.
+ * Imagem no meio do texto, com texto alternativo obrigatório, legenda opcional e
+ * posição (larga, na coluna, à esquerda ou à direita do parágrafo seguinte).
  */
 class ImageBlock extends RichContentCustomBlock
 {
@@ -52,6 +55,13 @@ class ImageBlock extends RichContentCustomBlock
                 TextInput::make('caption')
                     ->label(__('rich-content.caption'))
                     ->maxLength(255),
+                ToggleButtons::make('align')
+                    ->label(__('rich-content.image.align'))
+                    ->helperText(__('rich-content.image.align_help'))
+                    ->options(ImageAlignment::class)
+                    ->default(ImageAlignment::Wide->value)
+                    ->inline()
+                    ->required(),
             ]);
     }
 
@@ -68,7 +78,8 @@ class ImageBlock extends RichContentCustomBlock
      */
     public static function toPreviewHtml(array $config): string
     {
-        return static::toHtml($config, []);
+        // No editor o CSS do site não carrega: a prévia vai sem a lupa e sem o link de ampliar.
+        return static::toHtml($config, ['preview' => true]);
     }
 
     /**
@@ -87,6 +98,8 @@ class ImageBlock extends RichContentCustomBlock
             'url' => $url,
             'alt' => Value::string($config['alt'] ?? null),
             'caption' => Value::string($config['caption'] ?? null),
+            'align' => ImageAlignment::tryFrom(Value::string($config['align'] ?? null)) ?? ImageAlignment::Wide,
+            'isPreview' => (bool) ($data['preview'] ?? false),
         ])->render();
     }
 

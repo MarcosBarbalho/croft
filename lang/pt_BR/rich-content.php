@@ -8,6 +8,21 @@ return [
         'file' => 'Imagem',
         'alt' => 'Texto alternativo',
         'alt_help' => 'Descreva a imagem para quem não pode vê-la. Ex.: "Sala com pé-direito duplo e luz natural".',
+        'align' => 'Posição',
+        'align_help' => 'Nas laterais, a imagem fica ao lado do parágrafo seguinte, que a contorna. No celular, ocupa a largura toda.',
+        'alignments' => [
+            'wide' => 'Larga',
+            'column' => 'Na coluna',
+            'left' => 'À esquerda',
+            'right' => 'À direita',
+        ],
+    ],
+    'quote' => [
+        'label' => 'Citação em destaque',
+        'description' => 'Um trecho em letras grandes, para dar ênfase. Para uma citação discreta, use o botão de citação da barra.',
+        'text' => 'Citação',
+        'author' => 'Autor',
+        'author_help' => 'Opcional. Ex.: "Lina Bo Bardi" ou "Cliente da Casa Mirante".',
     ],
     'embed' => [
         'label' => 'Vídeo ou post incorporado',

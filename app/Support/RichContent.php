@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\EmbedBlock;
 use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\ImageBlock;
+use App\Filament\Forms\Components\RichEditor\RichContentCustomBlocks\QuoteBlock;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
 use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Support\HtmlString;
@@ -19,7 +20,7 @@ class RichContent
      */
     public static function blocks(): array
     {
-        return [ImageBlock::class, EmbedBlock::class];
+        return [ImageBlock::class, QuoteBlock::class, EmbedBlock::class];
     }
 
     /**

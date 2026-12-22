@@ -8,6 +8,21 @@ return [
         'file' => 'Image',
         'alt' => 'Alternative text',
         'alt_help' => 'Describe the image for people who cannot see it.',
+        'align' => 'Position',
+        'align_help' => 'On the sides, the image sits next to the following paragraph, which wraps around it. On phones it spans the full width.',
+        'alignments' => [
+            'wide' => 'Wide',
+            'column' => 'Column',
+            'left' => 'Left',
+            'right' => 'Right',
+        ],
+    ],
+    'quote' => [
+        'label' => 'Pull quote',
+        'description' => 'A passage in large type, for emphasis. For a subtle quote, use the quote button in the toolbar.',
+        'text' => 'Quote',
+        'author' => 'Author',
+        'author_help' => 'Optional. E.g. "Lina Bo Bardi".',
     ],
     'embed' => [
         'label' => 'Embedded video or post',

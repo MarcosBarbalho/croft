@@ -28,7 +28,7 @@ class PostForm
      * @var list<list<string>>
      */
     private const array TOOLBAR = [
-        ['bold', 'italic', 'link'],
+        ['bold', 'italic', 'highlight', 'link'],
         ['h2', 'h3'],
         ['bulletList', 'orderedList', 'blockquote'],
         ['customBlocks'],

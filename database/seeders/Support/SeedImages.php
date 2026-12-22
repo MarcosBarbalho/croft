@@ -3,6 +3,7 @@
 namespace Database\Seeders\Support;
 
 use App\Enums\FocalPoint;
+use App\Enums\ImageAlignment;
 use App\Models\Post;
 use App\Support\Images\ContentImage;
 use App\Support\Images\SectionImage;
@@ -106,7 +107,7 @@ final class SeedImages
     /**
      * Bloco de imagem no meio do texto de um post (como o editor salva).
      */
-    public function contentBlock(?string $name, ?string $alt = null, ?string $caption = null): string
+    public function contentBlock(?string $name, ?string $alt = null, ?string $caption = null, ImageAlignment $align = ImageAlignment::Wide): string
     {
         if ($name === null || ! isset($this->catalog[$name])) {
             return '';
@@ -116,6 +117,7 @@ final class SeedImages
             'image' => app(ContentImage::class)->store($this->upload($name)),
             'alt' => $alt ?? $this->catalog[$name]['alt'],
             'caption' => $caption ?? $this->caption($name),
+            'align' => $align->value,
         ];
 
         return sprintf('<div data-type="customBlock" data-config="%s" data-id="image"></div>', e((string) json_encode($config)));

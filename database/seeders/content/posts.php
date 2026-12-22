@@ -4,8 +4,11 @@
  * Posts de exemplo do blog (textos escritos para o contexto do escritório).
  * cover: nome de uma foto (capa que o texto descreve) ou lista de tipos do catálogo
  * (database/seeders/content/images.php) para sortear.
- * Em "content", [[imagem:arquivo|texto alternativo|legenda]] vira um bloco com aquela
- * foto e [[foto:tipo,tipo]], um bloco com uma foto sorteada (alt e legenda do catálogo).
+ * Em "content":
+ *   [[imagem:arquivo|texto alternativo|legenda|posição]] bloco com aquela foto;
+ *   [[foto:tipo,tipo|posição]] bloco com uma foto sorteada (alt e legenda do catálogo);
+ *   [[citacao:texto|autor]] citação em destaque.
+ * posição (opcional): wide (padrão), column, left ou right. <mark> é o realce.
  * "days_ago" negativo = agendado para o futuro; null = rascunho.
  */
 return [
@@ -21,10 +24,10 @@ return [
 <h2>1. Conversa inicial e briefing</h2>
 <p>Começamos ouvindo. Quem vai morar na casa? Como é a rotina da família? O que funciona e o que incomoda no lugar onde vocês vivem hoje? Visitamos o terreno ou o imóvel e reunimos documentos como matrícula, levantamento topográfico e as regras da prefeitura.</p>
 <h2>2. Estudo preliminar</h2>
+[[foto:drawing|right]]
 <p>É a fase das ideias. Apresentamos duas ou três maneiras de ocupar o terreno, com croquis, plantas simples e maquetes de estudo. O objetivo não é decidir acabamentos, e sim acertar a distribuição dos ambientes, a luz e a relação com o entorno.</p>
-[[foto:drawing]]
 <h2>3. Anteprojeto</h2>
-<p>Com a ideia escolhida, o projeto ganha medidas, imagens em 3D e a definição dos principais materiais. Nesta etapa já é possível pedir uma estimativa de custo de obra mais confiável.</p>
+<p>Com a ideia escolhida, o projeto ganha medidas, imagens em 3D e a definição dos principais materiais. Nesta etapa já é possível pedir uma <mark>estimativa de custo de obra mais confiável</mark>.</p>
 <h2>4. Projeto legal e executivo</h2>
 <p>O projeto legal é o conjunto de desenhos aprovado na prefeitura. O executivo é o que vai para a obra: detalhes de esquadrias, paginação de pisos, marcenaria e a compatibilização com os projetos de estrutura, elétrica e hidráulica.</p>
 <ul>
@@ -34,7 +37,7 @@ return [
 </ul>
 <h2>5. Acompanhamento de obra</h2>
 <p>Durante a construção, visitamos a obra periodicamente para garantir que o que foi desenhado vire, de fato, a casa que vocês imaginaram. Falamos mais disso em outro texto do blog.</p>
-<blockquote><p>Um bom projeto não é o que fica pronto mais rápido, e sim o que evita surpresas depois que a obra começa.</p></blockquote>
+[[citacao:Um bom projeto não é o que fica pronto mais rápido, e sim o que evita surpresas depois que a obra começa.|Rafael Moreira]]
 HTML,
     ],
     [
@@ -72,7 +75,7 @@ HTML,
 <p>Quando se fala em fachada, a primeira coisa que vem à cabeça é a aparência. Mas a pele de um edifício é também a sua principal defesa contra o sol, a chuva e o ruído.</p>
 <h2>O que é uma fachada ventilada</h2>
 <p>É uma segunda camada, de metal, cerâmica ou madeira, instalada a alguns centímetros da parede. O ar circula nesse espaço e leva embora boa parte do calor antes que ele chegue ao interior.</p>
-[[imagem:fachada-ripada-cobre|Edifício com fachada curva de réguas metálicas na cor cobre|No Edifício Ripado, as réguas ficam a 60 cm do vidro.]]
+[[imagem:fachada-ripada-cobre|Edifício com fachada curva de réguas metálicas na cor cobre|No Edifício Ripado, as réguas ficam a 60 cm do vidro.|left]]
 <h2>Ripados: quando usar</h2>
 <p>Ripados funcionam melhor nas fachadas que recebem sol da tarde, a oeste e a noroeste aqui no hemisfério sul. O espaçamento entre as réguas define quanto de luz e de vista passa: mais fechado onde o sol é mais forte, mais aberto onde ele é mais suave.</p>
 <h2>Cuidados</h2>
@@ -160,13 +163,13 @@ HTML,
         'content' => <<<'HTML'
 <p>Repetição, ritmo, variação: os padrões que encontramos na natureza raramente são só decorativos. Quase sempre resolvem um problema, seja proteger, atrair, resfriar ou sustentar.</p>
 <h2>Repetição com variação</h2>
-<p>A cauda do pavão repete o mesmo desenho dezenas de vezes, mas nenhum “olho” é idêntico ao outro. É exatamente o que buscamos numa fachada de módulos: um sistema simples de produzir, que não pareça monótono.</p>
-[[imagem:peixe-amarelo-pintas-azuis|Peixe amarelo com pintas azuis sobre fundo escuro|A pele de muitos peixes combina proteção e cor em uma única camada.]]
+<p>A cauda do pavão repete o mesmo desenho dezenas de vezes, mas nenhum “olho” é idêntico ao outro. É exatamente o que buscamos numa fachada de módulos: <mark>um sistema simples de produzir, que não pareça monótono</mark>.</p>
 <h2>Cor como informação</h2>
+[[imagem:peixe-amarelo-pintas-azuis|Peixe amarelo com pintas azuis sobre fundo escuro|A pele de muitos peixes combina proteção e cor em uma única camada.|left]]
 <p>Na natureza, a cor comunica: avisa, camufla, atrai. Na arquitetura, ela pode orientar, destacar a entrada de um edifício ou indicar a passagem de uma área pública para uma privada.</p>
 <h2>Paisagismo que se mantém sozinho</h2>
 <p>Gramíneas nativas, como o capim de plumas da foto abaixo, pedem pouca água, resistem ao sol forte e mudam de cor ao longo do ano. Um jardim vivo, que não depende de irrigação constante.</p>
-[[imagem:capim-ornamental|Capim ornamental de plumas douradas balançando ao vento|Gramíneas no paisagismo da Casa Mirante.]]
+[[imagem:capim-ornamental|Capim ornamental de plumas douradas balançando ao vento|Gramíneas no paisagismo da Casa Mirante.|column]]
 HTML,
     ],
     [
@@ -179,6 +182,7 @@ HTML,
         'content' => <<<'HTML'
 <p>Em outubro passamos duas semanas visitando templos e santuários no Japão. Voltamos com cadernos cheios e algumas ideias que já estão aparecendo nos nossos projetos.</p>
 <h2>Estruturas que balançam</h2>
+[[foto:landscape|right]]
 <p>Os pagodes de cinco andares sobrevivem a terremotos há séculos. O segredo é um pilar central que não sustenta os pavimentos, mas funciona como um pêndulo, e encaixes de madeira que permitem pequenos movimentos sem quebrar.</p>
 <h2>A paisagem como parte do edifício</h2>
 <p>Nenhum templo é pensado sozinho. O caminho até ele, a mata, a cachoeira ao fundo: tudo faz parte da experiência. A arquitetura é só uma pausa no percurso.</p>
@@ -210,7 +214,8 @@ HTML,
 </ul>
 [[foto:construction]]
 <h2>Momentos críticos</h2>
-<p>Algumas etapas não admitem erro porque ficam escondidas depois: armaduras antes da concretagem, impermeabilizações, tubulações embutidas. Programamos as visitas para coincidir com elas.</p>
+<p>Algumas etapas não admitem erro porque ficam escondidas depois: <mark>armaduras antes da concretagem, impermeabilizações, tubulações embutidas</mark>. Programamos as visitas para coincidir com elas.</p>
+[[citacao:O desenho termina no papel. A arquitetura termina no canteiro.|Rafael Moreira]]
 <p>O custo das visitas costuma representar uma fração pequena do valor da obra. Um único erro de nível no piso ou uma esquadria fora de medida já pagam o serviço.</p>
 HTML,
     ],

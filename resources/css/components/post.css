@@ -445,10 +445,104 @@
     }
 
     @media (width >= 64rem) {
-        & .content-figure {
+        & .content-figure--wide,
+        & .pull-quote {
             margin-inline: -7.5rem;
         }
     }
+}
+
+/* Imagem ao lado do parágrafo seguinte, que a contorna (só a partir do tablet). */
+@media (width >= 48rem) {
+    .prose .content-figure--left,
+    .prose .content-figure--right {
+        width: 40%;
+        margin-block: var(--space-2) var(--space-4);
+
+        & + * {
+            margin-top: 0;
+        }
+    }
+
+    .prose .content-figure--left {
+        float: left;
+        margin-inline-end: var(--space-8);
+    }
+
+    .prose .content-figure--right {
+        float: right;
+        margin-inline-start: var(--space-8);
+    }
+
+    .prose .content-figure--left figcaption,
+    .prose .content-figure--right figcaption {
+        text-align: start;
+    }
+
+    /* Títulos, listas e outros blocos começam abaixo da imagem flutuante. */
+    .prose :is(h2, h3, ul, ol, blockquote, figure:not(.content-figure--left, .content-figure--right)) {
+        clear: both;
+    }
+
+    .prose::after {
+        display: table;
+        clear: both;
+        content: '';
+    }
+}
+
+/* Citação em destaque: bem maior que o texto, com aspas na cor de destaque. */
+.post__body .pull-quote {
+    margin-block: var(--space-16);
+    padding-block: var(--space-8);
+    border-block: 1px solid var(--color-border);
+
+    & blockquote {
+        position: relative;
+        padding: 0;
+        border: 0;
+        color: var(--color-text);
+        font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+        font-style: normal;
+        font-weight: var(--font-weight-medium);
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+
+        &::before {
+            display: block;
+            height: 0.55em;
+            color: var(--color-accent);
+            font-size: 2.2em;
+            line-height: 1;
+            content: '\201C';
+        }
+    }
+
+    & blockquote p {
+        color: inherit;
+    }
+
+    & figcaption {
+        margin-top: var(--space-6);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        letter-spacing: 0.08em;
+        text-align: start;
+        text-transform: uppercase;
+
+        &::before {
+            content: '— ';
+        }
+    }
+}
+
+/* Realce (marca-texto) num trecho do parágrafo. */
+.prose mark {
+    padding: 0.05em 0.2em;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    color: var(--color-text);
+    box-decoration-break: clone;
 }
 
 /* Foto ampliável: ícone de lupa no canto. */
