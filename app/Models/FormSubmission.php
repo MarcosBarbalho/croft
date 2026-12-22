@@ -26,11 +26,12 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property SubmissionStatus $status
  * @property ?Carbon $status_changed_at
  * @property ?Carbon $contacted_at
+ * @property ?int $project_value valor do projeto em centavos, informado ao fechar
  * @property ?TrafficSource $source
  * @property ?DeviceType $device
  */
 #[Fillable([
-    'form_id', 'form_version', 'contact_category_id', 'category_name', 'status', 'status_changed_at', 'contacted_at',
+    'form_id', 'form_version', 'contact_category_id', 'category_name', 'status', 'status_changed_at', 'contacted_at', 'project_value',
     'data', 'ip', 'consented_at', 'source', 'referrer_host', 'utm_source', 'utm_medium', 'utm_campaign',
     'landing_path', 'pages_viewed', 'minutes_to_submit', 'device', 'country', 'city',
 ])]
@@ -42,11 +43,12 @@ class FormSubmission extends Model
     public const UPDATED_AT = null;
 
     /**
-     * Só a exclusão é auditada; o envio vem de visitantes e já é o próprio registro.
+     * A triagem (status e valor) e a exclusão são auditadas; o envio vem de visitantes
+     * e já é o próprio registro.
      *
      * @var list<string>
      */
-    protected static array $recordEvents = ['deleted'];
+    protected static array $recordEvents = ['updated', 'deleted'];
 
     /**
      * Espelha o default do banco, para o status já estar no model logo após o create.
@@ -69,6 +71,7 @@ class FormSubmission extends Model
             'status' => SubmissionStatus::class,
             'status_changed_at' => 'datetime',
             'contacted_at' => 'datetime',
+            'project_value' => 'integer',
             'source' => TrafficSource::class,
             'device' => DeviceType::class,
             'pages_viewed' => 'integer',
@@ -102,9 +105,61 @@ class FormSubmission extends Model
         return $this->hasMany(SubmissionNote::class)->latest();
     }
 
+    /**
+     * Muda o status da triagem. Sair de "Novo" pela primeira vez marca a primeira
+     * resposta; o valor do projeto só é gravado ao fechar (pode ficar em branco).
+     */
+    public function moveTo(SubmissionStatus $status, ?int $projectValue = null): void
+    {
+        if ($status !== $this->status) {
+            $this->status = $status;
+            $this->status_changed_at = now();
+        }
+
+        if ($status !== SubmissionStatus::New && $this->contacted_at === null) {
+            $this->contacted_at = now();
+        }
+
+        if ($status === SubmissionStatus::Closed) {
+            $this->project_value = $projectValue;
+        }
+
+        $this->save();
+    }
+
+    /**
+     * Nome de quem enviou: a resposta "Nome" (ou a primeira cuja chave começa com "nome").
+     */
+    public function contactName(): ?string
+    {
+        foreach ($this->data as $answer) {
+            if (in_array($answer['key'], ['nome', 'name'], true) || str_starts_with($answer['key'], 'nome')) {
+                return is_string($answer['value']) && $answer['value'] !== '' ? $answer['value'] : null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Email de quem enviou: a primeira resposta que é um email válido.
+     */
+    public function contactEmail(): ?string
+    {
+        foreach ($this->data as $answer) {
+            if (is_string($answer['value']) && filter_var($answer['value'], FILTER_VALIDATE_EMAIL) !== false) {
+                return $answer['value'];
+            }
+        }
+
+        return null;
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['form_id', 'form_version', 'created_at']);
+            ->logOnly(['status', 'project_value', 'form_id', 'form_version', 'created_at'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\FormSubmissions\FormSubmissionResource;
 use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\User;
@@ -63,13 +64,15 @@ it('blocks permanent deletion of a form with submissions', function (): void {
         ->and(fn () => $form->forceDelete())->toThrow(QueryException::class);
 });
 
-it('does not let anyone create or edit submissions from the panel', function (): void {
+it('does not let anyone create submissions from the panel, only triage them', function (): void {
     $submission = FormSubmission::factory()->create();
     $support = User::factory()->support()->make();
 
+    // "update" é a triagem (status e valor); as respostas em si não têm tela de edição.
     expect($support->can('create', FormSubmission::class))->toBeFalse()
-        ->and($support->can('update', $submission))->toBeFalse()
-        ->and($support->can('delete', $submission))->toBeTrue();
+        ->and($support->can('update', $submission))->toBeTrue()
+        ->and($support->can('delete', $submission))->toBeTrue()
+        ->and(array_keys(FormSubmissionResource::getPages()))->toBe(['index', 'view']);
 });
 
 it('audits only the deletion of submissions', function (): void {

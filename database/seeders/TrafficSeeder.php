@@ -435,6 +435,7 @@ class TrafficSeeder extends Seeder
             ...$this->followUp($at, $source, $category === null),
         ]);
         $submission->created_at = $at;
+        $submission->project_value = $submission->status === SubmissionStatus::Closed ? $this->projectValue($submission->data) : null;
         $submission->save();
         $this->submissions++;
 
@@ -516,6 +517,34 @@ class TrafficSeeder extends Seeder
         };
 
         return ['como_nos_conheceu' => $answer];
+    }
+
+    /**
+     * Valor fechado (em centavos), dentro da faixa de investimento respondida; sem a
+     * pergunta, entre R$ 60 mil e R$ 400 mil. Arredondado ao milhar.
+     *
+     * @param  list<array{key: string, label: string, value: mixed}>  $data
+     */
+    private function projectValue(array $data): int
+    {
+        [$min, $max] = [60_000, 400_000];
+
+        foreach ($data as $answer) {
+            if (str_contains($answer['key'], 'investimento') && is_string($answer['value'])) {
+                preg_match_all('/([\d.,]+)\s*(mil|milh)/u', $answer['value'], $matches, PREG_SET_ORDER);
+                $values = array_map(fn (array $match): float => (float) str_replace(',', '.', $match[1]) * ($match[2] === 'mil' ? 1_000 : 1_000_000), $matches);
+
+                if ($values !== []) {
+                    [$min, $max] = match (true) {
+                        str_starts_with($answer['value'], 'Até') => [$values[0] * 0.5, $values[0]],
+                        str_starts_with($answer['value'], 'Acima') => [$values[0], $values[0] * 1.6],
+                        default => [$values[0], end($values)],
+                    };
+                }
+            }
+        }
+
+        return fake()->numberBetween((int) ($min / 1_000), (int) ($max / 1_000)) * 1_000 * 100;
     }
 
     /**
