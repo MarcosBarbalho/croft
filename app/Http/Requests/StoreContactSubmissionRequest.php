@@ -2,17 +2,19 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\FieldType;
 use App\Rules\Turnstile;
 use App\Support\Forms\ContactChoice;
 use App\Support\Forms\ContactForms;
+use App\Support\Forms\FormAnswers;
+use App\Support\Forms\FormConditions;
 use App\Support\Value;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Envio do formulário do Contato. As regras saem da definição do formulário da
- * categoria escolhida (obrigatoriedade, email, telefone, opções da lista).
+ * categoria escolhida (App\Support\Forms\FormAnswers). Perguntas escondidas pelas
+ * condições não são validadas nem guardadas.
  */
 class StoreContactSubmissionRequest extends FormRequest
 {
@@ -55,8 +57,8 @@ class StoreContactSubmissionRequest extends FormRequest
             'consent' => ['accepted'],
         ];
 
-        foreach ($this->choice()?->form->fields() ?? [] as $field) {
-            $rules['answers.'.Value::string($field['key'])] = self::fieldRules($field);
+        foreach ($this->visibleFields() as $field) {
+            $rules = [...$rules, ...FormAnswers::rules($field, 'answers.'.Value::string($field['key']))];
         }
 
         $secretKey = config('services.turnstile.secret_key');
@@ -69,14 +71,29 @@ class StoreContactSubmissionRequest extends FormRequest
     }
 
     /**
-     * @return array<string, string>
+     * Perguntas do formulário escolhido que aparecem com as respostas enviadas.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function visibleFields(): array
+    {
+        $answers = $this->input('answers');
+
+        return FormConditions::visibleFields($this->choice()->form->groups ?? [], is_array($answers) ? $answers : []);
+    }
+
+    /**
+     * @return array<string, string|array<string, string>>
      */
     public function messages(): array
     {
         $messages = [];
+        $rules = ['required', 'required_with', 'accepted', 'email', 'in', 'max', 'min', 'between', 'regex', 'string', 'numeric', 'integer', 'array', 'date_format', 'after_or_equal', 'before_or_equal'];
 
-        foreach (['required', 'accepted', 'email', 'in', 'max', 'regex', 'string'] as $rule) {
-            $messages[$rule] = __("forms.public.validation.{$rule}");
+        foreach ($rules as $rule) {
+            /** @var string|array<string, string> $message */
+            $message = __("forms.public.validation.{$rule}");
+            $messages[$rule] = $message;
         }
 
         return [
@@ -85,29 +102,5 @@ class StoreContactSubmissionRequest extends FormRequest
             'category.in' => __('forms.public.validation.category'),
             'consent.accepted' => __('forms.public.validation.consent'),
         ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $field
-     * @return list<mixed>
-     */
-    private static function fieldRules(array $field): array
-    {
-        $type = FieldType::tryFrom(Value::string($field['type'] ?? null));
-        $required = (bool) ($field['required'] ?? false);
-
-        if ($type === FieldType::Checkbox) {
-            return $required ? ['accepted'] : ['nullable', 'boolean'];
-        }
-
-        $rules = [$required ? 'required' : 'nullable', 'string'];
-
-        return [...$rules, ...match ($type) {
-            FieldType::Email => ['email', 'max:255'],
-            FieldType::Tel => ['max:30', 'regex:/^[0-9\s()+.\-]{8,30}$/'],
-            FieldType::Textarea => ['max:5000'],
-            FieldType::Select, FieldType::Choice => [Rule::in(is_array($field['options'] ?? null) ? $field['options'] : [])],
-            default => ['max:255'],
-        }];
     }
 }

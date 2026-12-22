@@ -55,6 +55,40 @@ it('creates a form with grouped questions', function (): void {
         ->and($form->fields()[1]['options'])->toBe(['Projeto', 'Obra']);
 });
 
+it('creates a question that shows only for some answers', function (): void {
+    Repeater::fake();
+
+    Livewire::test(CreateForm::class)
+        ->fillForm([
+            'name' => 'Com condição',
+            'groups' => [
+                ['title' => 'Terreno', 'fields' => [
+                    ['id' => 'terreno001', 'label' => 'Tem terreno?', 'type' => 'choice', 'options' => ['Sim', 'Não'], 'required' => true],
+                    ['id' => 'area000001', 'label' => 'Área', 'type' => 'number', 'unit' => 'm²', 'required' => false, 'conditions' => [
+                        ['field' => 'terreno001', 'values' => ['Sim']],
+                    ]],
+                ]],
+            ],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Form::where('name', 'Com condição')->sole()->fields()[1])
+        ->toMatchArray(['unit' => 'm²', 'conditions' => [['field' => 'terreno001', 'values' => ['Sim']]], 'match' => 'all']);
+});
+
+it('opens the installed forms, with their conditions, for editing', function (): void {
+    foreach (Form::all() as $form) {
+        Livewire::test(EditForm::class, ['record' => $form->getRouteKey()])
+            ->assertOk()
+            ->assertFormSet(['name' => $form->name]);
+    }
+
+    $conditional = array_filter(Form::where('name', 'Reforma')->sole()->fields(), fn (array $field): bool => $field['conditions'] !== []);
+
+    expect($conditional)->toHaveCount(2);
+});
+
 it('requires options on choice questions', function (): void {
     Repeater::fake();
 

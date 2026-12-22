@@ -61,27 +61,56 @@
     @endif
 
     @foreach ($forms as $formId => $form)
+        @php
+            // Condições: o que aparece de início (com as respostas de um envio com erro) e,
+            // no HTML, as regras que o Alpine (formLogic) reavalia a cada resposta.
+            $fieldsById = App\Support\Forms\FormConditions::fieldsById($form->groups);
+            $oldAnswers = old('answers');
+            $visibility = App\Support\Forms\FormConditions::visibility($form->groups, is_array($oldAnswers) ? $oldAnswers : []);
+        @endphp
         {{-- Desabilitado = não é validado nem enviado; o Alpine liga só o da categoria escolhida. --}}
         <fieldset
             class="contact-form__questions"
             data-form="{{ $formId }}"{{ $formId !== $activeFormId ? ' disabled hidden' : '' }}
+            {{-- Com categorias, a escolha é o passo 1 e os grupos seguem dali (contador no CSS,
+                 que pula os grupos escondidos pelas condições). --}}
+            @if ($hasChoices) style="--group-start: 1" @endif
+            x-data="formLogic"
             @if ($hasChoices)
                 x-bind:disabled="formId !== {{ $formId }}"
                 x-bind:hidden="formId !== {{ $formId }}"
             @endif
         >
             @foreach ($form->groups as $group)
-                <fieldset class="form-group">
+                @php($groupConditions = App\Support\Forms\FormConditions::forView($group, $fieldsById))
+                <fieldset
+                    class="form-group"
+                    @if ($groupConditions)
+                        data-conditions="{{ json_encode($groupConditions) }}"
+                        @unless ($visibility['groups'][$loop->index]) hidden disabled @endunless
+                    @endif
+                >
                     <legend class="form-group__title">
-                        {{-- Com categorias, a escolha é o passo 1 e os grupos seguem dali. --}}
-                        <span class="form-group__number" aria-hidden="true">{{ $loop->iteration + ($hasChoices ? 1 : 0) }}</span>
+                        <span class="form-group__number form-group__number--auto" aria-hidden="true"></span>
                         {{ $group['title'] }}
                     </legend>
 
                     @foreach (App\Support\Forms\FormFields::rows($group['fields']) as $row)
                         <div @class(['field-row', 'field-row--pair' => count($row) === 2])>
                             @foreach ($row as $field)
-                                <x-form-field :field="$field" :form-id="$formId" />
+                                @php($fieldConditions = App\Support\Forms\FormConditions::forView($field, $fieldsById))
+                                @if ($fieldConditions)
+                                    {{-- Pergunta condicional: o fieldset desabilitado tira as respostas do envio. --}}
+                                    <fieldset
+                                        class="field-conditional"
+                                        data-conditions="{{ json_encode($fieldConditions) }}"
+                                        @unless ($visibility['fields'][$field['id']] ?? false) hidden disabled @endunless
+                                    >
+                                        <x-form-field :field="$field" :form-id="$formId" />
+                                    </fieldset>
+                                @else
+                                    <x-form-field :field="$field" :form-id="$formId" />
+                                @endif
                             @endforeach
                         </div>
                     @endforeach

@@ -94,3 +94,52 @@ it('pairs consecutive half-width questions in one row', function (): void {
     expect(array_map(fn (array $row): array => array_column($row, 'key'), $rows))
         ->toBe([['a', 'b'], ['c'], ['d'], ['e']]);
 });
+
+it('keeps settings only on the types they apply to', function (): void {
+    $form = Form::factory()->create(['groups' => [
+        ['title' => 'A', 'fields' => [
+            ['label' => 'Área', 'type' => 'number', 'min' => 300, 'max' => '50.5', 'unit' => ' m² ', 'range' => true, 'max_choices' => 2],
+            ['label' => 'Quando', 'type' => 'date', 'date_mode' => 'month', 'date_range' => 'invalid', 'placeholder' => 'x'],
+            ['label' => 'Ambientes', 'type' => 'multi_choice', 'options' => ['Sala', 'Cozinha', 'Quarto'], 'max_choices' => 3, 'half' => true],
+        ]],
+    ]]);
+
+    [$number, $date, $multiple] = $form->fields();
+
+    // Sem decimais, os limites são inteiros (e trocados se vierem invertidos).
+    expect($number)->toMatchArray(['min' => 50, 'max' => 300, 'unit' => 'm²', 'range' => true, 'decimals' => false])
+        ->not->toHaveKey('max_choices')
+        ->and($date)->toMatchArray(['date_mode' => 'month', 'date_range' => 'any', 'placeholder' => null])
+        // Limite igual ao número de opções não limita nada; escolha múltipla não fica em meia largura.
+        ->and($multiple)->toMatchArray(['max_choices' => null, 'half' => false]);
+});
+
+it('keeps only conditions on earlier option questions, with values they have', function (): void {
+    $form = Form::factory()->create(['groups' => [
+        ['title' => 'A', 'fields' => [
+            ['id' => 'terreno001', 'label' => 'Tem terreno?', 'type' => 'choice', 'options' => ['Sim', 'Não']],
+            ['id' => 'aceite0001', 'label' => 'Aceita visita?', 'type' => 'checkbox'],
+            ['id' => 'cidade0001', 'label' => 'Cidade', 'type' => 'text', 'conditions' => [
+                ['field' => 'terreno001', 'values' => ['Sim', 'Talvez']],
+                ['field' => 'aceite0001', 'values' => ['yes']],
+                ['field' => 'depois0001', 'values' => ['Sim']],
+            ], 'match' => 'any'],
+            ['id' => 'depois0001', 'label' => 'Depois', 'type' => 'choice', 'options' => ['Sim'], 'conditions' => [['field' => 'cidade0001', 'values' => ['x']]]],
+        ]],
+        ['title' => 'B', 'conditions' => [['field' => 'terreno001', 'values' => ['Não']]], 'fields' => [
+            ['label' => 'Área', 'type' => 'number'],
+        ]],
+    ]]);
+
+    $fields = $form->fields();
+
+    // Pergunta posterior e pergunta de texto não servem de condição; valor inexistente sai.
+    expect($fields[2]['conditions'])->toBe([
+        ['field' => 'terreno001', 'values' => ['Sim']],
+        ['field' => 'aceite0001', 'values' => ['yes']],
+    ])
+        ->and($fields[2]['match'])->toBe('any')
+        ->and($fields[3]['conditions'])->toBe([])
+        ->and($form->groups[1]['conditions'])->toBe([['field' => 'terreno001', 'values' => ['Não']]])
+        ->and(array_column($fields, 'id'))->toContain('terreno001', 'cidade0001');
+});

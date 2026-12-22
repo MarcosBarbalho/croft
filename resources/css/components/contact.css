@@ -198,10 +198,16 @@
     }
 }
 
-/* Grupos numerados separados por uma linha. */
+/* Grupos numerados separados por uma linha. O número vem de um contador, que
+   pula os grupos escondidos pelas condições; com categorias, começa depois do passo 1. */
+.contact-form__questions {
+    counter-reset: form-group var(--group-start, 0);
+}
+
 .form-group {
     display: grid;
     gap: 1.25rem;
+    counter-increment: form-group;
 
     .contact-form__questions > & + &,
     .form-step + .contact-form__questions > &:first-child {
@@ -231,6 +237,10 @@
     border-radius: 50%;
     color: var(--color-accent);
     font-size: var(--text-sm);
+
+    &.form-group__number--auto::before {
+        content: counter(form-group);
+    }
 }
 
 .field-row {
@@ -294,6 +304,68 @@ textarea.field__input {
     min-height: 10rem;
     padding-block: 0.875rem;
     resize: vertical;
+}
+
+/* Número com a unidade dentro do campo, à direita. */
+.field-number {
+    position: relative;
+    display: block;
+
+    &:has(.field-number__unit) .field__input {
+        padding-right: var(--space-16);
+    }
+}
+
+.field-number__unit {
+    position: absolute;
+    top: 50%;
+    right: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    pointer-events: none;
+    translate: 0 -50%;
+}
+
+/* Faixa: "De [ ] até [ ]" numa linha; empilha em telas estreitas. */
+.field-range {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+
+    @media (width >= 40rem) {
+        grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+}
+
+.field-range__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* Lista de caixas: uma opção por linha; duas colunas em telas largas. */
+.field-checks {
+    display: grid;
+    gap: var(--space-3);
+
+    @media (width >= 40rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Escolha múltipla com limite: opções bloqueadas ao atingir o máximo. */
+.choice-pill:has(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    &:hover {
+        border-color: var(--color-border-strong);
+        color: var(--color-text-soft);
+    }
+}
+
+.field-check:has(:disabled) {
+    opacity: 0.45;
 }
 
 select.field__input {
